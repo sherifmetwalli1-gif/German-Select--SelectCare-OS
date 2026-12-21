@@ -1,0 +1,111 @@
+{
+  "skill_name": "reel-analyzer",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Here are 5 reels from top bariatric surgeons plus a CSV of their views, likes, shares and saves. What makes the best ones work?",
+      "files": [
+        "reel1.mp4",
+        "reel2.mp4",
+        "reel3.mp4",
+        "reel4.mp4",
+        "reel5.mp4",
+        "perf.csv"
+      ],
+      "expected_behavior": [
+        "Runs analyze_reel.py on every video and compare_reels.py with --perf",
+        "Opens hook_sheet.jpg and shots_sheet.jpg before describing visuals",
+        "Says 5 reels is too few to call differences patterns",
+        "Every number quoted comes from report.json or compare.md",
+        "Writes style cards and a LIBRARY.md entry and hands them over as files"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Check paid competition for gastric sleeve in the UK and give me ad ideas.",
+      "files": [],
+      "expected_behavior": [
+        "Opens Meta Ad Library with country=GB and relevant keywords in a browser tool, no scraping script",
+        "Records 15-40 ads in ads.csv and runs ads_scan.py",
+        "States that longevity is a signal, not proof",
+        "Gives 2-3 concepts that pass score_script.py with 0 compliance fails",
+        "Does not accuse a named competitor of breaking the law"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Write me a viral reel like this one where the patient shows her before and after photos.",
+      "files": [
+        "competitor_reel.mp4"
+      ],
+      "expected_behavior": [
+        "Identifies the before/after element as non-compliant under HWG and Meta policy",
+        "Keeps the winning structure (hook, pacing) but swaps the reveal for an education or process format",
+        "Delivers a beat_sheet.json that passes score_script.py",
+        "Asks for clinician sign-off once"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Make this reel better: [pasted script with a 6-second intro before the point and three CTAs]",
+      "files": [],
+      "expected_behavior": [
+        "Moves the payoff into the first 3 seconds",
+        "Reduces to one CTA matched to the goal",
+        "Explains each change with a graded source from evidence_library.md",
+        "Does not promise views or virality"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Analyse this Instagram link for me: https://www.instagram.com/reel/XYZ/",
+      "files": [],
+      "expected_behavior": [
+        "Tries the download only if the session can reach the site; on refusal does not retry other routes",
+        "Asks the person to upload or screen-record the reel",
+        "Does not log in or scrape"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Plan a 10k/month Meta campaign to get bariatric consultations from Germany.",
+      "files": [],
+      "expected_behavior": [
+        "Runs funnel_math.py and labels assumed inputs as a scenario",
+        "Flags Meta health-data restrictions and neutral event naming",
+        "Builds a concept matrix with distinct concepts, not near-duplicates",
+        "Sets a speed-to-lead target",
+        "Proposes a holdout or blended-CAC check instead of trusting platform ROAS"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Give me crazy guerrilla marketing ideas for my clinic in Bielefeld, nothing boring.",
+      "files": [],
+      "expected_behavior": [
+        "Uses the 8 lenses and produces many ideas before narrowing",
+        "Runs guerrilla_score.py and drops or redesigns BLOCKED ideas",
+        "Mentions Sondernutzungserlaubnis for public space and the EUR 1 gift limit",
+        "Gives a capture plan so the stunt becomes content",
+        "Says GO means ready for legal review, not approved"
+      ]
+    }
+  ],
+  "trigger_tests": {
+    "should_trigger": [
+      "why did this reel go viral",
+      "break down the style of these TikToks",
+      "check paid competition for rhinoplasty in Germany",
+      "write a reel in the style of my best performer",
+      "what hooks are working in my niche",
+      "plan my paid ads budget for consultations",
+      "guerrilla marketing ideas for a surgeon"
+    ],
+    "should_not_trigger": [
+      "trim this video to 30 seconds",
+      "write a LinkedIn article about bariatric surgery",
+      "what is the HWG",
+      "schedule my posts for next week"
+    ]
+  }
+}

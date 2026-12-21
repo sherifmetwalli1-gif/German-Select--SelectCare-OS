@@ -1,0 +1,33 @@
+{
+  "title": "3 questions to ask before booking bariatric surgery abroad",
+  "goal": "authority",
+  "platform": "instagram",
+  "beats": [
+    {"start": 0.0, "end": 2.5, "role": "hook",
+     "visual": "Dr. {{name}} in scrubs, close-up, holding up three fingers",
+     "on_screen": "Ask these 3 before you book",
+     "voice": "Before you book surgery abroad, ask these three questions."},
+    {"start": 2.5, "end": 4.5, "role": "body",
+     "visual": "Name and title lower third: Dr. {{name}}, German-trained surgeon",
+     "on_screen": "Dr. {{name}} · {{credential}}",
+     "voice": "I'm a German-trained surgeon, and these are the ones I'd ask."},
+    {"start": 4.5, "end": 12.0, "role": "body",
+     "visual": "Desk, writing question 1 on a card",
+     "on_screen": "1. Who operates, and who follows up?",
+     "voice": "One: who actually operates on you, and who looks after you when you are home again?"},
+    {"start": 12.0, "end": 19.0, "role": "body",
+     "visual": "Card 2",
+     "on_screen": "2. What happens if there is a complication?",
+     "voice": "Two: what happens if there is a complication after you have flown back?"},
+    {"start": 19.0, "end": 26.0, "role": "body",
+     "visual": "Card 3",
+     "on_screen": "3. What does aftercare include?",
+     "voice": "Three: what nutrition and follow-up support is included, and for how long?"},
+    {"start": 26.0, "end": 30.0, "role": "cta",
+     "visual": "Doctor to camera, smiling",
+     "on_screen": "Send this to someone who is deciding",
+     "voice": "Send this to someone who is weighing it up."}
+  ],
+  "caption": "Three questions worth asking any clinic. Medical content reviewed by Dr. {{name}}.",
+  "cta": "Send to a friend"
+}
