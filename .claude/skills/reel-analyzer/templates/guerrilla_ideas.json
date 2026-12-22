@@ -1,0 +1,26 @@
+[
+  {
+    "name": "The 150 ml cup",
+    "description": "Surgeon hands passers-by an empty 150 ml espresso-size cup at a permitted info stand: 'this is roughly how much your stomach holds after a sleeve'. Filmed reactions with consent, then the surgeon explains what that means for eating.",
+    "message": "Bariatric surgery changes how you eat for life; that is why aftercare matters",
+    "scores": {"surprise": 4, "message_fit": 5, "sendability": 4, "earned_media": 3, "cost_efficiency": 5, "capture_ready": 4},
+    "public_space": true, "permit_plan": "Ordnungsamt application 6 weeks before; info stand 1 day",
+    "gift_value_eur": 0.3, "prize_draw": false, "uses_patients": false, "third_party_marks": false, "can_damage_property": false
+  },
+  {
+    "name": "Questions-only billboard reel",
+    "description": "A reel series with no patients and no clinic shots: only the real questions people type at 2 a.m., answered by the surgeon in 20 seconds each.",
+    "message": "Ask a German-trained surgeon anything before you decide",
+    "scores": {"surprise": 3, "message_fit": 5, "sendability": 5, "earned_media": 1, "cost_efficiency": 5, "capture_ready": 5},
+    "public_space": false, "permit_plan": "",
+    "gift_value_eur": 0, "prize_draw": false, "uses_patients": false, "third_party_marks": false, "can_damage_property": false
+  },
+  {
+    "name": "Win a free consultation",
+    "description": "Sticker campaign on lamp posts: scan to win a free consultation and flight voucher.",
+    "message": "Book with us",
+    "scores": {"surprise": 2, "message_fit": 2, "sendability": 2, "earned_media": 1, "cost_efficiency": 3, "capture_ready": 2},
+    "public_space": true, "permit_plan": "",
+    "gift_value_eur": 400, "prize_draw": true, "uses_patients": false, "third_party_marks": false, "can_damage_property": true
+  }
+]
