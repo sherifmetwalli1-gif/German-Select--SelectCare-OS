@@ -12,7 +12,7 @@ import re, sys
 # name -> (regex, why it matters)
 RULES = {
     "before/after": (
-        r"vorher|nachher|before\s*(and|&|/|-)?\s*after|transformation|verwandlung|قبل\s*و\s*بعد",
+        r"vorher[\s/&-]*(und\s*)?nachher|nachher[\s-]*bild|before\s*(and|&|/|-)?\s*after|transformation|verwandlung|قبل\s*و\s*بعد",
         "HWG §11(1) s.3 no.1 bans before/after for non-necessary plastic-surgical procedures (BGH I ZR 170/24 incl. injections); Meta bans before/after weight-loss imagery"),
     "weight-loss figure": (
         r"[-–]\s?\d{1,3}\s?(kg|kilo|lbs?)\b|\d{1,3}\s?(kg|kilo|lbs?)\s*(weniger|abgenommen|verloren|lost|down)|خسارة\s*\d+|\d+\s*كيلو",
@@ -39,7 +39,7 @@ RULES = {
         r"gratis|kostenlos\w*\s+(op|behandlung|beratung|konsultation)|geschenk|gewinnspiel|verlosung|gutschein|zu gewinnen|free (consultation|treatment|surgery)|giveaway|win a|voucher|مجان",
         "HWG § 7: advertising gifts > EUR 1 (BGH I ZR 43/24) and treatment prizes are high-risk"),
     "superlative / comparison": (
-        r"\bbeste[rn]?\b|nr\.?\s?1|nummer eins|best in|#1|führend|leading|besser als|better than|الأفضل",
+        r"\bbeste[rn]?\b|\bnr\.?\s?1\b|nummer eins|best in|(?<!\w)#\s?1\s+(in|bei|für|clinic|klinik|surgeon|chirurg)|führend|leading|besser als|better than|الأفضل",
         "UWG/MBO-Ä § 27: promotional or comparative claims by doctors need proof or are not allowed"),
     "minors": (
         r"teen|jugendlich|schüler|unter 18|under 18|kids?\b",
