@@ -166,6 +166,11 @@ which covers German, English and Arabic. A viral style that depends on a reveal 
 file, and you say you made it. Medical statements need the clinician's sign-off, so say that once per
 delivery.
 
+## Brand marks
+
+When the repository has `docs/brand/BRAND_ASSETS.md`, read it before making a creative. Show the brand only with the original
+logo and emblem files it lists, for example on end cards, and never retype the brand name as a logo.
+
 ## References (read only what the task needs)
 
 | File | Read when |
