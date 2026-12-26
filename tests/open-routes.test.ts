@@ -14,13 +14,22 @@ const pages = [...new Set(routes.filter((r) => r.method === 'GET' && !r.path.sta
 const fill = (p: string) => p.replace(/:\w+(\{[^}]*\})?/g, 'some-id')
 const call = (method: string, path: string, body = '{}') => app.request(path, { method, headers: { 'Content-Type': 'application/json' }, body: method === 'GET' ? undefined : body }, t.env)
 
+describe('page scripts', () => {
+  // The files are joined into one script: a missing separator or a syntax error stops the whole page.
+  it.each(['/ehr', '/booking', '/video', '/account'])('%s parses, and the files stay separate', async (path) => {
+    const html = await (await app.request(path, {}, t.env)).text(), script = /<script nonce="[^"]+">([\s\S]*)<\/script>/.exec(html)![1]
+    expect(() => new Function(script)).not.toThrow()
+    expect(script.match(/[\])}]\s*\n(?:\s*\/\/.*\n|\s*\/\*[\s\S]*?\*\/\s*)*\(\(\) => \{/)).toBeNull()
+  })
+})
+
 describe('without login', () => {
   it('finds the routes it is meant to check', () => { expect(api.length).toBeGreaterThan(200); expect(pages.length).toBeGreaterThan(40) })
 
   it('guarded routes give nothing away', async () => {
     const open: string[] = []
     for (const r of api.filter((r) => kindOf(r.method, fill(r.path)) === 'guarded')) if ((await call(r.method, fill(r.path))).status < 400) open.push(`${r.method} ${r.path}`)
-    expect(open).toEqual(['GET /api/instant-connect/stats'])
+    expect(open).toEqual(['GET /api/bookings/options', 'GET /api/video/status'])
   })
   it('unlisted routes are closed, unknown ones do not exist', async () => {
     const unlisted = api.filter((r) => !kindOf(r.method, fill(r.path)))
@@ -67,5 +76,5 @@ describe('pages', () => {
     if (r.status === 200) expect((await r.text()).match(/data-sample/g)?.length).toBe(1)
     else expect(r.status).toBe(404)
   })
-  it.each(['/booking', '/instant-doctor', '/account', '/ehr', '/doctors'])('%s is real and carries no such note', async (p) => { expect(await (await app.request(p, {}, t.env)).text()).not.toContain('data-sample') })
+  it.each(['/booking', '/video', '/instant-doctor', '/account', '/ehr', '/doctors'])('%s is real and carries no such note', async (p) => { expect(await (await app.request(p, {}, t.env)).text()).not.toContain('data-sample') })
 })

@@ -776,29 +776,6 @@ export function instantDoctorPage(c: Context): string {
         </section>
     </main>
 
-    <!-- Connection Modal -->
-    <div id="connectionModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center">
-            <div class="w-24 h-24 mx-auto bg-gold/10 rounded-full flex items-center justify-center mb-6">
-                <i class="fas fa-user-md text-gold text-4xl"></i>
-            </div>
-            <h3 class="text-xl font-bold text-navy mb-2">Connecting you now...</h3>
-            <p class="text-gray-600 mb-6">Finding the best available doctor</p>
-            
-            <div class="connecting-dots text-4xl text-gold mb-6">
-                <span class="inline-block w-3 h-3 bg-gold rounded-full mx-1"></span>
-                <span class="inline-block w-3 h-3 bg-gold rounded-full mx-1"></span>
-                <span class="inline-block w-3 h-3 bg-gold rounded-full mx-1"></span>
-            </div>
-            
-            <p class="text-sm text-gray-500">Estimated wait: <span id="modalWaitTime">1:30</span></p>
-            
-            <button onclick="cancelConnection()" class="mt-6 text-gray-500 hover:text-gray-700">
-                Cancel
-            </button>
-        </div>
-    </div>
-
     <!-- Bottom Navigation -->
     <nav class="bottom-nav">
         <div class="flex justify-around items-center max-w-md mx-auto">
@@ -822,76 +799,16 @@ export function instantDoctorPage(c: Context): string {
 
     <script>
         const LANG = '${['en', 'de', 'ar', 'fr'].includes(lang) ? lang : 'en'}';
-        const modal = document.getElementById('connectionModal');
-        const box = modal.firstElementChild;
-        let requestId = null, timer = null;
-
         function changeLang(l) { window.location.href = '/instant-doctor?lang=' + l; }
         function selectDoctor(id) { window.location.href = '/doctor/' + id; }
-
-        async function api(path, body) {
-            const r = await fetch('/api' + path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-            const j = await r.json().catch(() => ({}));
-            if (!r.ok) throw Object.assign(new Error(j.message || 'Connection failed. Please try again.'), j);
-            return j.data;
-        }
+        // The waiting room and the call live on their own page, which loads no outside scripts.
+        function startInstantConnect() { window.location.href = '/video?lang=' + LANG; }
         // Real numbers only: doctors who are signed in and taking calls, patients who are waiting.
         async function updateLiveStats() {
-            const s = await api('/instant-connect/stats').catch(() => null);
+            const s = await fetch('/api/video/status').then((r) => (r.ok ? r.json() : null)).then((j) => j && j.data).catch(() => null);
             document.getElementById('doctorsOnline').textContent = s ? s.doctorsOnline : '–';
             document.getElementById('queueCount').textContent = s ? s.waiting : '–';
         }
-
-        // Text is set with textContent, never as HTML.
-        function show(title, message, ...extra) {
-            const h = document.createElement('h3'); h.className = 'text-xl font-bold text-navy mb-2'; h.textContent = title;
-            const p = document.createElement('p'); p.className = 'text-gray-600 mb-4'; p.setAttribute('role', 'status'); p.textContent = message;
-            box.replaceChildren(h, p, ...extra);
-            modal.classList.remove('hidden'); modal.classList.add('flex');
-        }
-        function action(label, onClick, cls) {
-            const b = document.createElement('button'); b.type = 'button'; b.className = cls || 'btn-gold w-full mb-3'; b.textContent = label; b.onclick = onClick; return b;
-        }
-        const quiet = 'w-full text-gray-600 py-2 px-4 border border-gray-300 rounded-lg';
-        function closeModal() { clearInterval(timer); timer = null; modal.classList.add('hidden'); modal.classList.remove('flex'); }
-        function failed(e) {
-            clearInterval(timer);
-            if (e.error === 'signed_out') { window.location.href = '/account?next=/instant-doctor'; return; }
-            show('Not connected', e.message, action('Book an appointment', () => { window.location.href = '/booking'; }), action('Close', closeModal, quiet));
-        }
-
-        async function startInstantConnect() {
-            try { await api('/account/me'); } catch (e) { return failed(e); }
-            const reason = document.createElement('textarea');
-            reason.className = 'w-full border rounded-lg p-3 mb-3'; reason.rows = 4; reason.maxLength = 1000; reason.setAttribute('aria-label', 'What is it about?');
-            const err = document.createElement('p'); err.className = 'text-red-600 mb-3'; err.setAttribute('role', 'alert');
-            show('What is it about?', 'In an emergency do not wait here. Call 112 (Germany), 123 (Egypt) or 998 (UAE).', reason, err,
-                action('Request a doctor', async () => {
-                    if (!reason.value.trim()) { err.textContent = 'Please describe your question in a few words.'; return; }
-                    try {
-                        requestId = (await api('/instant-connect/connect', { reason: reason.value, language: LANG })).id;
-                        await poll(); if (timer === null && requestId) timer = setInterval(poll, 5000);
-                    } catch (e) { failed(e); }
-                }), action('Close', closeModal, quiet));
-            reason.focus();
-        }
-        async function poll() {
-            if (!requestId) return;
-            try {
-                const r = await api('/instant-connect/request/' + requestId);
-                if (r.status === 'waiting') {
-                    if (box.dataset.ahead !== String(r.ahead) || timer === null) { box.dataset.ahead = r.ahead; show('Waiting for a doctor', r.ahead ? r.ahead + ' patients are before you. Keep this page open.' : 'You are next. Keep this page open.', action('Cancel request', cancelRequest, quiet)); }
-                } else if (r.status === 'accepted') {
-                    clearInterval(timer); timer = null; requestId = null;
-                    show(r.doctor + ' is ready', 'Allow camera and microphone when the browser asks.', action('Join the video call', () => { window.open(r.room, '_blank', 'noopener,noreferrer'); }), action('Close', closeModal, quiet));
-                } else { requestId = null; closeModal(); }
-            } catch (e) { if (e.error) { requestId = null; failed(e); } }
-        }
-        async function cancelRequest() {
-            const id = requestId; requestId = null; closeModal();
-            if (id) await api('/instant-connect/request/' + id + '/cancel', {}).catch(() => {});
-        }
-
         updateLiveStats();
         setInterval(updateLiveStats, 15000);
     </script>

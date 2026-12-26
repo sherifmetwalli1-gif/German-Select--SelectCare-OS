@@ -1,0 +1,712 @@
+// Staff workspace in German. One line per text: English as written in the code | German. tests/texts.test.ts finds missing lines.
+const EHR_TEXTS = { de: Object.fromEntries(String.raw`
+ Reason given: {0}| Begründung: {0}
+, resolved|, abgeklungen
+, {0} days|, {0} Tage
+. Reviewed by {0}: {1}|. Geprüft von {0}: {1}
+. Stopped: {0}|. Abgesetzt: {0}
+Absences|Abwesenheiten
+Accept|Annehmen
+Access|Zugriff
+Access log|Zugriffsprotokoll
+Access log ({0} to review)|Zugriffsprotokoll ({0} zu prüfen)
+Action|Aktion
+Activate|Aktivieren
+Add|Hinzufügen
+Add a colleague to the care team|Kollegin oder Kollegen ins Behandlungsteam aufnehmen
+Add absence|Abwesenheit eintragen
+Add addendum|Nachtrag schreiben
+Add allergy|Allergie eintragen
+Add diagnosis|Diagnose eintragen
+Add history|Anamnese ergänzen
+Add hours|Zeiten hinzufügen
+Add insurance|Versicherung eintragen
+Add or replace|Anlegen oder ersetzen
+Add procedure|Eingriff eintragen
+Add product|Produkt eintragen
+Add staff member|Teammitglied anlegen
+Add vaccination|Impfung eintragen
+Add value|Wert hinzufügen
+Add visit type|Terminart anlegen
+Added|Angelegt
+Addendum (signed when saved)|Nachtrag (wird beim Speichern unterzeichnet)
+Addendum signed|Nachtrag unterzeichnet
+Addendum, {0}, {1}|Nachtrag, {0}, {1}
+Address|Adresse
+Administrators can change these.|Ändern können dies nur Administratoren.
+All activity|Alle Vorgänge
+All notes are signed.|Alle Notizen sind unterzeichnet.
+Allergies|Allergien
+Allergies:|Allergien:
+Allergies: |Allergien: 
+Allergy status not recorded|Allergiestatus nicht erfasst
+Allow access to camera and microphone in your browser, then try again.|Erlauben Sie im Browser den Zugriff auf Kamera und Mikrofon und versuchen Sie es erneut.
+An administrator can connect you with your public profile under "Staff". Then you get a personal link.|Ein Administrator kann Sie unter „Team“ mit Ihrem öffentlichen Profil verbinden. Dann bekommen Sie einen persönlichen Link.
+Appointment|Termin
+Appointments only|Nur mit Termin
+Arrived|Angekommen
+Ask a member of the care team.|Fragen Sie jemanden aus dem Behandlungsteam.
+At prescribing: |Bei der Verordnung: 
+Back|Zurück
+Batch recall|Chargenrückruf
+Birth date|Geburtsdatum
+Body site|Körperstelle
+Book|Termin eintragen
+Book a time|Termin vergeben
+Book for {0}|Termin für {0} eintragen
+Bookable|Online buchbar
+Booked. Tell the patient, no message is sent.|Eingetragen. Sagen Sie Bescheid, es wird keine Nachricht verschickt.
+Booked. The text for the patient is copied.|Eingetragen. Der Text für die Patientin oder den Patienten ist kopiert.
+Born|Geboren
+CDT (dental)|CDT (Zahnmedizin)
+CVX code|CVX-Code
+Calendar|Kalender
+Cancel|Absagen
+Cancel this appointment? Tell the patient yourself, no message is sent.|Diesen Termin absagen? Sagen Sie selbst Bescheid, es wird keine Nachricht verschickt.
+Cancelled ({0})|Abgesagt ({0})
+Cannot scan? Enter this key by hand:|Scannen klappt nicht? Geben Sie diesen Schlüssel von Hand ein:
+Changed at entry {0}|Verändert ab Eintrag {0}
+Charts opened outside the care team|Akten, die außerhalb des Behandlungsteams geöffnet wurden
+Check and prescribe|Prüfen und verordnen
+Check integrity|Unversehrtheit prüfen
+Clinical question|Fragestellung
+Clinical record|Patientenakte
+Clinician|Behandelnde Person
+Code|Code
+Code (CPT / LOINC)|Code (CPT / LOINC)
+Code system|Codesystem
+Colleague|Kollegin oder Kollege
+Comment|Kommentar
+Compared with {0} copies in the second store. Fingerprint: |Verglichen mit {0} Kopien im zweiten Speicher. Prüfwert: 
+Complete|Vollständig
+Confirm|Bestätigen
+Confirm: no known allergies|Bestätigen: keine bekannten Allergien
+Connected, end-to-end encrypted|Verbunden, Ende-zu-Ende verschlüsselt
+Connecting…|Verbinden…
+Connection interrupted…|Verbindung unterbrochen…
+Consciousness|Bewusstsein
+Consents|Einwilligungen
+Consultation with {0}|Gespräch mit {0}
+Contact|Kontakt
+Continue|Weiter
+Controlled|BtM
+Controlled medicine|Betäubungsmittel oder vergleichbar kontrolliert
+Copied|Kopiert
+Copy|Kopieren
+Copy text for the patient|Text für die Patientin oder den Patienten kopieren
+Copy this text:|Diesen Text kopieren:
+Create a new record|Neue Akte anlegen
+Critical|Kritisch
+Critical finding|Kritischer Befund
+Current medication:|Aktuelle Medikation:
+Data missing|Daten fehlen
+Date|Datum
+Day|Tag
+Days|Tage
+Days between them|Abstand in Tagen
+Deactivate|Deaktivieren
+Dear colleagues,|Sehr geehrte Kolleginnen und Kollegen,
+Decision|Entscheidung
+Delete|Löschen
+Delete this text module?|Diesen Textbaustein löschen?
+Description|Beschreibung
+Detail|Einzelheit
+Details|Einzelheiten
+Diagnoses|Diagnosen
+Diagnoses:|Diagnosen:
+Diagnosis:\n\nProcedure and course:\n\nMedication at discharge:\n\nWound and activity advice:\n\nWarning signs and who to call:\n\nFlight and travel advice:\n\nFollow-up:\n|Diagnose:\n\nEingriff und Verlauf:\n\nEntlassmedikation:\n\nWundpflege und Belastung:\n\nWarnzeichen und Ansprechpartner:\n\nFlug- und Reiseempfehlung:\n\nNachsorge:\n
+Diastolic (mmHg)|Diastolisch (mmHg)
+Did not come|Nicht erschienen
+Direct link for patients:|Direkter Buchungslink:
+Doctor|Ärztin/Arzt
+Done|Erledigt
+Dose|Dosis
+Draft saved|Entwurf gespeichert
+Egyptian national ID|Ägyptische Personalausweisnummer
+Email|E-Mail
+Emergency|Notfall
+Emergency access|Notfallzugriff
+Emergency access has not been used.|Der Notfallzugriff wurde nicht genutzt.
+Emergency access is active. Every view is recorded.|Notfallzugriff aktiv. Jeder Aufruf wird protokolliert.
+Emergency access lasts 4 hours. Your name and reason are recorded permanently.|Der Notfallzugriff gilt 4 Stunden. Ihr Name und der Grund werden dauerhaft protokolliert.
+Emergency contact|Notfallkontakt
+Emergency phone|Notfalltelefon
+Emirates ID|Emirates ID
+End call|Gespräch beenden
+Enter result|Befund eintragen
+Enter the 6-digit code from your authenticator app, or one of your recovery codes.|Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein oder einen Ihrer Wiederherstellungscodes.
+Entered by mistake|Irrtümlich eingetragen
+Entry withdrawn|Eintrag zurückgezogen
+Everyone|Alle
+Everyone in the room introduces themselves at the start. Recording is not allowed.|Zu Beginn stellen sich alle Anwesenden vor. Aufzeichnen ist nicht erlaubt.
+Everything|Alles
+Everything here is waiting for you.|Alles hier wartet auf Sie.
+Exchange|Datenaustausch
+Existing patient|Vorhandene Akte
+Export (FHIR)|Export (FHIR)
+Family and social history|Familien- und Sozialanamnese
+Family name|Nachname
+Fill Monday to Friday, 9–12 and 14–17|Montag bis Freitag, 9–12 und 14–17 Uhr einsetzen
+Filter|Filtern
+Find every patient who received a product from one lot.|Findet alle, die ein Produkt aus einer Charge erhalten haben.
+Finish|Abschließen
+Finish letter|Brief abschließen
+Finish this letter? It cannot be changed afterwards.|Diesen Brief abschließen? Danach kann er nicht mehr geändert werden.
+First day away|Erster Tag abwesend
+First password (12+ characters)|Erstes Passwort (mindestens 12 Zeichen)
+Flag|Bewertung
+For|Wofür
+For {0}, answered {1}|Für {0}, beantwortet {1}
+Forward|Weiter
+Free times on {0}|Freie Zeiten am {0}
+Free times:|Freie Zeiten:
+Frequency|Häufigkeit
+From|Von
+German insurance number|Krankenversichertennummer
+Given here (needs the lot number)|Hier verabreicht (Chargennummer nötig)
+Given name|Vorname
+Health details: visible to clinical staff|Gesundheitsangaben: nur für medizinisches Personal sichtbar
+Health information exchange|Elektronischer Datenaustausch
+Heart rate (/min)|Herzfrequenz (/min)
+Height (cm)|Größe (cm)
+History|Verlauf
+Hours and visit types|Sprechzeiten und Terminarten
+How|Wie
+I have saved them|Ich habe sie gesichert
+If you lose your phone, each of these codes signs you in once. Print them or write them down now. They are not shown again.|Wenn Sie Ihr Telefon verlieren, können Sie sich mit jedem dieser Codes einmal anmelden. Drucken oder notieren Sie sie jetzt. Sie werden nicht noch einmal gezeigt.
+Immediately|Sofort
+Implants, injectables and batches|Implantate, Injektionen und Chargen
+In person|Vor Ort
+In use|In Gebrauch
+Indication:\n\nProcedure:\n\nTeam:\n\nAnaesthesia:\n\nFindings:\n\nTechnique:\n\nImplants / batches (record under Implants):\n\nBlood loss / complications:\n\nPost-operative orders:\n|Indikation:\n\nEingriff:\n\nTeam:\n\nAnästhesie:\n\nBefund:\n\nOperationstechnik:\n\nImplantate / Chargen (unter Implantate erfassen):\n\nBlutverlust / Komplikationen:\n\nPostoperative Anordnungen:\n
+Instructions|Hinweise
+Insurance|Versicherung
+Insurer|Versicherer
+Insurer code|Kostenträgerkennung
+Intact, {0} entries|Unversehrt, {0} Einträge
+Keep this page open to see who arrives. Check who the patient is before you give advice, and record the call as a telehealth visit in the chart.|Lassen Sie diese Seite geöffnet, um zu sehen, wer kommt. Prüfen Sie die Identität, bevor Sie beraten, und dokumentieren Sie das Gespräch in der Akte als Videobesuch.
+Kind regards|Mit freundlichen kollegialen Grüßen
+Language|Sprache
+Last day away|Letzter Tag abwesend
+Last saved|Zuletzt gespeichert
+Letter saved|Brief gespeichert
+Letters|Briefe
+Licence|Approbation
+Licence number|Approbationsnummer
+Link|Verknüpfen
+Link the booking to this record?|Termin mit dieser Akte verknüpfen?
+Linked|Verknüpft
+Lot|Charge
+Lot / batch|Charge
+Lot / batch number|Chargennummer
+Main|Hauptmenü
+Make a new link for this patient? Earlier links stop working.|Neuen Link erstellen? Frühere Links funktionieren dann nicht mehr.
+Manufacturer|Hersteller
+Mark as resolved|Als abgeklungen markieren
+Mark as reviewed|Als geprüft markieren
+Marked as resolved|Als abgeklungen markiert
+Marked as reviewed|Als geprüft markiert
+Medication|Medikation
+Medicine|Arzneimittel
+Member number|Versichertennummer
+Member {0}|Versichertennummer {0}
+Message|Nachricht
+Message (not stored)|Nachricht (wird nicht gespeichert)
+Middle or father's name|Zweiter Name oder Vatersname
+Minutes|Minuten
+Missing|Fehlt
+Mobile number|Mobilnummer
+Move|Verschieben
+Moved. Tell the patient, no message is sent.|Verschoben. Sagen Sie Bescheid, es wird keine Nachricht verschickt.
+Mute microphone|Mikrofon aus
+My work|Meine Aufgaben
+NEWS2 needs respiratory rate, SpO2, oxygen, systolic, heart rate, temperature and consciousness, age 16 or over. It uses the standard oxygen scale: do not rely on it for patients with an 88-92 % target.|NEWS2 braucht Atemfrequenz, SpO2, Sauerstoffgabe, systolischen Druck, Herzfrequenz, Temperatur und Bewusstsein, ab 16 Jahren. Es gilt die Standardskala für Sauerstoff: nicht verwenden bei einem Zielbereich von 88–92 %.
+Name|Name
+Name in English|Name auf Englisch
+Name in German|Name auf Deutsch
+Name, MRN, birth date (YYYY-MM-DD) or ID number|Name, Aktennummer, Geburtsdatum (JJJJ-MM-TT) oder Ausweisnummer
+National drug code (optional)|PZN (freiwillig)
+Nationality (2 letters, e.g. DE)|Staatsangehörigkeit (2 Buchstaben, z. B. DE)
+New appointment|Neuer Termin
+New confusion|Neu aufgetretene Verwirrtheit
+New letter|Neuer Brief
+New note|Neue Notiz
+New order|Neue Anforderung
+New requests ({0})|Neue Anfragen ({0})
+No appointments.|Keine Termine.
+No code|Kein Code
+No consents recorded.|Keine Einwilligungen erfasst.
+No diagnoses.|Keine Diagnosen.
+No direct connection possible. Trying again…|Keine direkte Verbindung möglich. Neuer Versuch…
+No free times in these two weeks.|In diesen zwei Wochen ist nichts frei.
+No hours|Keine Zeiten
+No insurance recorded.|Keine Versicherung erfasst.
+No known allergies|Keine bekannten Allergien
+No known allergies.|Keine bekannten Allergien.
+No letters yet.|Noch keine Briefe.
+No medication.|Keine Medikation.
+No messages yet.|Noch keine Nachrichten.
+No new requests.|Keine neuen Anfragen.
+No notes yet.|Noch keine Notizen.
+No open visits.|Keine offenen Besuche.
+No orders yet.|Noch keine Anforderungen.
+No patient matches this search.|Keine Akte passt zu dieser Suche.
+No patients yet.|Noch keine Akten.
+No procedures recorded.|Keine Eingriffe erfasst.
+No public profile|Kein öffentliches Profil
+No results waiting.|Keine Befunde offen.
+No second copy is set up. Write this fingerprint down somewhere else: |Es ist keine zweite Kopie eingerichtet. Notieren Sie diesen Prüfwert an anderer Stelle: 
+No text modules yet.|Noch keine Textbausteine.
+No vaccinations recorded.|Keine Impfungen erfasst.
+No visit|Ohne Besuch
+No visits yet.|Noch keine Besuche.
+No vitals yet.|Noch keine Vitalwerte.
+No, room air|Nein, Raumluft
+Nobody has working hours yet, so patients cannot book online. Set them under "Hours and visit types".|Es sind noch keine Sprechzeiten hinterlegt, deshalb ist keine Online-Buchung möglich. Tragen Sie sie unter „Sprechzeiten und Terminarten“ ein.
+Nobody is waiting for a time.|Niemand wartet auf einen Termin.
+Nobody is waiting.|Niemand wartet.
+Nobody received this lot here.|Niemand hat hier diese Charge erhalten.
+Normal|Normal
+Not booked because the time is taken: {0}|Nicht eingetragen, weil die Zeit belegt ist: {0}
+Not connected yet.|Noch nicht verbunden.
+Not in use|Nicht in Gebrauch
+Not recorded|Nicht erfasst
+Not recorded.|Nicht erfasst.
+Not set up|Nicht eingerichtet
+Note|Notiz
+Notes|Notizen
+Nothing recorded.|Nichts erfasst.
+Number of appointments|Anzahl der Termine
+OPS (Germany)|OPS (Deutschland)
+On|An
+Only doctors with working hours can be booked online, from tomorrow and up to 12 weeks ahead.|Online buchbar ist nur, wer Sprechzeiten hat, ab morgen und bis zu 12 Wochen im Voraus.
+Open|Öffnen
+Open record|Akte öffnen
+Open record beside the call|Akte neben dem Gespräch öffnen
+Open visits ({0})|Offene Besuche ({0})
+Open with emergency access|Mit Notfallzugriff öffnen
+Or link an existing record (MRN)|Oder vorhandene Akte verknüpfen (Aktennummer)
+Order|Anforderung
+Ordered|Angefordert
+Orders and results|Anforderungen und Befunde
+Pain (0-10)|Schmerz (0–10)
+Passport|Reisepass
+Password|Passwort
+Patient|Patient/in
+Patient is pregnant (no NEWS2 score)|Schwangerschaft (kein NEWS2-Wert)
+Patient link|Link für Patient/in
+Patient name|Vor- und Nachname
+Patient opted out|Widerspruch liegt vor
+Patient opts out of health information exchange|Widerspruch gegen den elektronischen Datenaustausch
+Patient records need a second step when you sign in: a code from an authenticator app on your phone, for example Google Authenticator or Microsoft Authenticator.|Für Patientenakten ist beim Anmelden ein zweiter Schritt nötig: ein Code aus einer Authenticator-App auf Ihrem Telefon, zum Beispiel Google Authenticator oder Microsoft Authenticator.
+Patients|Akten
+Patients can book this online|Online buchbar
+Patients without an appointment can reach you|Auch ohne Termin erreichbar
+People who want an earlier time. Call them, agree on a time and book it here.|Hier stehen alle, die einen früheren Termin möchten. Rufen Sie an, vereinbaren Sie eine Zeit und tragen Sie sie hier ein.
+Performed by|Durchgeführt von
+Personal details|Persönliche Angaben
+Phone|Telefon
+Plan|Tarif
+Please check first: |Bitte zuerst prüfen: 
+Please fill in all required fields.|Bitte füllen Sie alle Pflichtfelder aus.
+Preferred language|Bevorzugte Sprache
+Preparation only: messages are drafted and checked here, but nothing is sent to NABIDH yet.|Nur Vorbereitung: Nachrichten werden hier entworfen und geprüft, aber noch nicht an NABIDH gesendet.
+Prescribe|Verordnen
+Prescribed. |Verordnet. 
+Prescribed. No alerts.|Verordnet. Keine Warnungen.
+Presenting complaint:\n\nHistory:\n\nExamination:\n\nAssessment:\n\nPlan:\n|Beschwerden:\n\nAnamnese:\n\nUntersuchung:\n\nBeurteilung:\n\nProcedere:\n
+Price in euros (empty: not shown)|Preis in Euro (leer: wird nicht angezeigt)
+Print or save as PDF|Drucken oder als PDF speichern
+Priority|Dringlichkeit
+Private patients only: this video service is not certified under Annex 31b BMV-Ä and must not be billed to statutory health insurance.|Nur für Privatpatienten und Selbstzahler: Dieser Videodienst ist nicht nach Anlage 31b BMV-Ä zertifiziert und darf nicht mit der gesetzlichen Krankenversicherung abgerechnet werden.
+Private to the author.|Nur für die verfassende Person sichtbar.
+Procedure|Eingriff
+Procedures|Eingriffe
+Product|Produkt
+Public profile|Öffentliches Profil
+Public profile of {0}|Öffentliches Profil von {0}
+QR code for the authenticator app|QR-Code für die Authenticator-App
+Questionnaire|Fragebogen
+Questionnaires from the patient|Fragebögen
+Reaction|Reaktion
+Reason|Grund
+Reason for emergency access|Grund für den Notfallzugriff
+Reason for overriding a safety alert|Begründung, falls eine Warnung übergangen wird
+Received|Eingegangen
+Recipient and address|Empfänger und Anschrift
+Record|Akte
+Record (MRN)|Akte (Aktennummer)
+Record consent|Einwilligung erfassen
+Record vitals|Vitalwerte erfassen
+Reference|Referenz
+Refused|Abgelehnt
+Refused access and failed logins|Verweigerte Zugriffe und Fehlanmeldungen
+Register|Anlegen
+Register patient|Akte anlegen
+Registered with MRN {0}|Angelegt mit Aktennummer {0}
+Rejoin call|Zurück ins Gespräch
+Relative, or topic such as tobacco|Angehörige Person oder Thema, z. B. Tabak
+Remove|Entfernen
+Remove this person from the waiting list?|Diese Person von der Warteliste entfernen?
+Report|Befund
+Requests from the website. No email or text message is sent: call or write to the patient, then confirm here.|Anfragen von der Website. Es wird keine E-Mail oder SMS verschickt: Rufen Sie an oder schreiben Sie, dann bestätigen Sie hier.
+Reset two-step login|Zwei-Schritt-Anmeldung zurücksetzen
+Reset two-step login for {0}? Make sure it is really them who asked.|Zwei-Schritt-Anmeldung für {0} zurücksetzen? Vergewissern Sie sich, dass die Bitte wirklich von dieser Person kommt.
+Reset. They set it up again at the next sign-in.|Zurückgesetzt. Bei der nächsten Anmeldung wird sie neu eingerichtet.
+Respiratory rate (/min)|Atemfrequenz (/min)
+Responds to pain|Reagiert auf Schmerz
+Responds to voice|Reagiert auf Ansprache
+Restrict this record to the care team|Akte auf das Behandlungsteam beschränken
+Restricted|Eingeschränkt
+Restricted record|Eingeschränkte Akte
+Restricted records|Eingeschränkte Akten
+Result|Ergebnis
+Result saved|Befund gespeichert
+Results to review ({0})|Befunde zu prüfen ({0})
+Review|Prüfen
+Reviewed|Geprüft
+Role|Rolle
+Route|Verabreichung
+Safety check|Sicherheitsprüfung
+Safety number:|Sicherheitsnummer:
+Save|Speichern
+Save and sign|Speichern und unterzeichnen
+Save draft|Entwurf speichern
+Save result|Befund speichern
+Save review|Prüfung speichern
+Save vitals|Vitalwerte speichern
+Save working hours|Sprechzeiten speichern
+Saved|Gespeichert
+Saved. NEWS2 not scored.|Gespeichert. NEWS2 nicht berechnet.
+Saved. NEWS2 {0} ({1} risk)|Gespeichert. NEWS2 {0} (Risiko: {1})
+Search|Suchen
+Search patients|Akten durchsuchen
+Send|Senden
+Serial|Seriennr.
+Serial number|Seriennummer
+Set up two-step login|Zwei-Schritt-Anmeldung einrichten
+Severity|Schweregrad
+Sex|Geschlecht
+Share screen|Bildschirm teilen
+Shortcut, one word|Kürzel, ein Wort
+Show|Anzeigen
+Sign addendum|Nachtrag unterzeichnen
+Sign in|Anmelden
+Sign out|Abmelden
+Sign this note? Signed notes cannot be changed.|Diese Notiz unterzeichnen? Danach kann sie nicht mehr geändert werden.
+Signed|Unterzeichnet
+Since|Seit
+Since {0}|Seit {0}
+Site|Stelle
+Situation:\n\nObservation:\n\nCare given:\n\nHandover:\n|Situation:\n\nBeobachtung:\n\nPflegemaßnahmen:\n\nÜbergabe:\n
+Someone is in the waiting room|Jemand ist im Wartezimmer
+Something went wrong.|Etwas ist schiefgegangen.
+SpO2 (%)|SpO2 (%)
+Staff|Team
+Staff member|Teammitglied
+Staff only|Nur intern
+Start a visit|Besuch beginnen
+Start a visit first. Prescriptions belong to a visit.|Beginnen Sie zuerst einen Besuch. Verordnungen gehören zu einem Besuch.
+Start visit|Besuch beginnen
+Started|Begonnen
+State|Stand
+Status|Status
+Stop|Absetzen
+Stop medicine|Arzneimittel absetzen
+Stop sharing|Teilen beenden
+Stop taking requests|Nicht mehr annehmen
+Stopped|Abgesetzt
+Subject|Betreff
+Subjective:\n\nObjective:\n\nAssessment:\n\nPlan:\n|Subjektiv:\n\nObjektiv:\n\nBeurteilung:\n\nProcedere:\n
+Substance|Substanz
+Supplemental oxygen|Sauerstoffgabe
+Systolic (mmHg)|Systolisch (mmHg)
+Take requests|Ohne Termin annehmen
+Telehealth only: identity checked and consent given for this visit|Nur bei Video: Identität geprüft und Einwilligung für diesen Besuch erteilt
+Temperature (°C)|Temperatur (°C)
+Test|Untersuchung
+Text|Text
+Text modules|Textbausteine
+The consultation has ended|Das Gespräch ist beendet
+The draft is put together from this record. Read it and complete it before you finish it.|Der Entwurf wird aus dieser Akte zusammengestellt. Lesen und ergänzen Sie ihn, bevor Sie ihn abschließen.
+The interaction database covers 21 medicines. Anything else is reported as not checked.|Die Wechselwirkungsprüfung kennt 21 Arzneimittel. Alles andere wird als nicht geprüft gemeldet.
+The other side has left.|Die andere Seite hat das Gespräch verlassen.
+The password needs at least 12 characters.|Das Passwort braucht mindestens 12 Zeichen.
+The server did not answer properly.|Der Server hat nicht richtig geantwortet.
+This is a different person, register anyway|Das ist eine andere Person, trotzdem anlegen
+This time is free now. {0} on the waiting list could take it.|Diese Zeit ist jetzt frei. Auf der Warteliste passt sie für {0}.
+Time|Uhrzeit
+To|Bis
+To review|Zu prüfen
+Turn camera off|Kamera aus
+Turn camera on|Kamera an
+Turn on|Einschalten
+Two-step login|Zwei-Schritt-Anmeldung
+Type|Art
+Type # and the shortcut in a note or letter, then a space. The text replaces it. Shared by the whole clinic, so never store patient data here.|Tippen Sie in Notiz oder Brief # und das Kürzel, dann ein Leerzeichen. Der Text ersetzt es. Alle in der Praxis sehen die Bausteine, speichern Sie hier also nie Patientendaten.
+Undo|Rückgängig
+Unit|Einheit
+Unmute microphone|Mikrofon an
+Unsigned draft of a colleague.|Nicht unterzeichneter Entwurf einer anderen Person.
+Unsigned notes ({0})|Nicht unterzeichnete Notizen ({0})
+Use this private link to see, move or cancel it, to answer the questionnaire and to join a video consultation:|Mit diesem privaten Link können Sie ihn ansehen, verschieben oder absagen, den Fragebogen beantworten und an einer Videosprechstunde teilnehmen:
+Used on|Verwendet am
+Vaccinations|Impfungen
+Vaccine|Impfstoff
+Valid from|Gültig ab
+Valid until|Gültig bis
+Value|Wert
+Video|Video
+Video consultations|Videosprechstunde
+Visit|Besuch
+Visit finished|Besuch abgeschlossen
+Visit started|Besuch begonnen
+Visit type|Terminart
+Visit types|Terminarten
+Visits|Besuche
+Waiting for review|Wartet auf Prüfung
+Waiting list|Warteliste
+Waiting room ({0})|Wartezimmer ({0})
+Week|Woche
+Weekday|Wochentag
+Weight (kg)|Gewicht (kg)
+When|Wann
+Where|Wo
+Who|Wer
+Withdraw entry|Eintrag zurückziehen
+Without appointment|Ohne Termin
+Working hours|Sprechzeiten
+Yes|Ja
+You|Sie
+You were signed out because nothing happened for a while.|Sie wurden abgemeldet, weil länger nichts passiert ist.
+You will be signed out in a minute. Move on to stay signed in.|Sie werden in einer Minute abgemeldet. Arbeiten Sie weiter, um angemeldet zu bleiben.
+Your appointment with {0}: {1}, {2}|Ihr Termin bei {0}: {1}, {2} Uhr
+Your personal link:|Ihr persönlicher Link:
+Your recovery codes|Ihre Wiederherstellungscodes
+Your session has ended. Please sign in again.|Ihre Sitzung ist beendet. Bitte melden Sie sich erneut an.
+for {0}|für {0}
+from {0}|ab {0}
+given here|hier verabreicht
+lot {0}|Charge {0}
+no phone|kein Telefon
+opened {0}|öffnete {0}
+reported|berichtet
+since {0}|seit {0}
+thank you for referring {0} {1}, born {2}.|vielen Dank für die Überweisung von {0} {1}, geboren am {2}.
+until {0}|bis {0}
+{0} appointments fall into this time. They stay booked until you move them.|{0} Termine liegen in dieser Zeit. Sie bleiben bestehen, bis Sie sie verschieben.
+{0} booked|{0} eingetragen
+{0} found|{0} gefunden
+{0} {1}, born {2}|{0} {1}, geboren am {2}
+{0}, born {1} ({2}), {3}|{0}, geboren {1} ({2}), {3}
+{0}, {1} recorded actions|{0}, {1} protokollierte Aktionen
+{0}, {1}, born {2}|{0}, {1}, geboren {2}
+New|Neu
+Confirmed|Bestätigt
+In the waiting room|Im Wartezimmer
+Cancelled|Abgesagt
+Reason for visit|Anlass
+Known illnesses|Bekannte Erkrankungen
+Operations|Operationen
+Blood thinners|Blutverdünner
+Smoking|Rauchen
+Possible pregnancy|Mögliche Schwangerschaft
+Other|Sonstiges
+Overview|Übersicht
+Background|Vorgeschichte
+Vitals|Vitalwerte
+Orders|Anforderungen
+Implants|Implantate
+Privacy|Datenschutz
+Admin|Administration
+Physician|Ärztin/Arzt
+Nurse|Pflege
+Reception|Empfang
+Auditor|Datenschutzprüfung
+Consultation|Konsultation
+Progress|Verlauf
+Operative|Operation
+Nursing|Pflege
+Discharge|Entlassung
+Psychotherapy|Psychotherapie
+Addendum|Nachtrag
+Draft|Entwurf
+Family|Familie
+Social|Sozial
+Given|Verabreicht
+Granted|Erteilt
+Withdrawn|Widerrufen
+Implant|Implantat
+Injectable|Injektion
+Stapler|Klammernahtgerät
+Mesh|Netz
+Justified|Berechtigt
+Not justified|Nicht berechtigt
+Lab|Labor
+Imaging|Bildgebung
+Referral|Überweisung
+Low|Niedrig
+Low-medium|Niedrig bis mittel
+Medium|Mittel
+High|Hoch
+Abnormal|Auffällig
+Male|Männlich
+Female|Weiblich
+Unknown|Unbekannt
+Mild|Leicht
+Moderate|Mäßig
+Severe|Schwer
+Outpatient|Ambulant
+Telehealth|Video
+Inpatient|Stationär
+Follow up|Nachsorge
+Routine|Routine
+Urgent|Dringend
+Stat|Sofort
+Treatment|Behandlung
+Photography|Fotografie
+Recording|Aufzeichnung
+Cross border sharing|Weitergabe ins Ausland
+Marketing|Werbung
+Written|Schriftlich
+Electronic|Elektronisch
+Verbal|Mündlich
+Active|Aktiv
+Resolved|Abgeklungen
+Finished|Abgeschlossen
+Resulted|Befund da
+Alert|Wach
+Unresponsive|Nicht ansprechbar
+Oral|Oral
+Subcutaneous|Subkutan
+Intramuscular|Intramuskulär
+Intravenous|Intravenös
+Topical|Lokal
+Inhaled|Inhalativ
+Rectal|Rektal
+Ophthalmic|Am Auge
+Systolic BP|Blutdruck systolisch
+Diastolic BP|Blutdruck diastolisch
+Heart rate|Herzfrequenz
+Respiratory rate|Atemfrequenz
+Temperature|Temperatur
+Weight|Gewicht
+Height|Größe
+Consciousness (ACVPU)|Bewusstsein (ACVPU)
+yes|ja
+no|nein
+alert|wach
+confused|verwirrt
+voice|auf Ansprache
+pain|auf Schmerz
+unresponsive|nicht ansprechbar
+View|Ansehen
+Create|Anlegen
+Update|Ändern
+Sign|Unterzeichnen
+Withdraw|Zurückziehen
+Login|Anmeldung
+Logout|Abmeldung
+Login failed|Anmeldung fehlgeschlagen
+Access denied|Zugriff verweigert
+Break glass|Notfallzugriff
+Chart|Akte
+Demographics|Stammdaten
+Bookings|Termine
+Booking|Termin
+Video requests|Video-Wartezimmer
+Video request|Videosprechstunde
+Worklist|Aufgabenliste
+Letter|Brief
+Recorded allergy: {0}.|Erfasste Allergie: {0}.
+Already prescribed: {0}.|Bereits verordnet: {0}.
+Interactions NOT checked for: {0}. Not in the interaction database.|Wechselwirkungen NICHT geprüft für: {0}. Nicht in der Datenbank enthalten.
+Allergy status has not been recorded for this patient.|Der Allergiestatus wurde noch nicht erfasst.
+Controlled medicine in a telehealth visit.|Betäubungsmittel in einer Videosprechstunde.
+Something went wrong. Nothing was saved.|Etwas ist schiefgegangen. Es wurde nichts gespeichert.
+A date lies in the future.|Ein Datum liegt in der Zukunft.
+Please enter a valid date.|Bitte geben Sie ein gültiges Datum ein.
+Please enter a valid time.|Bitte geben Sie eine gültige Uhrzeit ein.
+Please choose one of the options.|Bitte wählen Sie eine der Möglichkeiten.
+One of the texts is too long.|Ein Text ist zu lang.
+The ID number has the wrong format.|Die Ausweisnummer hat das falsche Format.
+{0} must be between {1} and {2}.|{0} muss zwischen {1} und {2} liegen.
+A patient with this ID number is already registered.|Zu dieser Ausweisnummer gibt es schon eine Akte.
+A series has 1 to 20 appointments, 1 to 365 days apart.|Eine Serie hat 1 bis 20 Termine im Abstand von 1 bis 365 Tagen.
+A shortcut is one word made of letters and digits.|Ein Kürzel ist ein Wort aus Buchstaben und Ziffern.
+A similar patient with the same birth date exists.|Es gibt eine ähnliche Akte mit demselben Geburtsdatum.
+Addenda can only be added to a signed note.|Nachträge sind nur zu unterzeichneten Notizen möglich.
+Already reviewed.|Bereits geprüft.
+Already stopped.|Bereits abgesetzt.
+Already withdrawn.|Bereits zurückgezogen.
+Another admin has to reset yours, or use a recovery code.|Ein anderer Administrator muss Ihre zurücksetzen, oder nutzen Sie einen Wiederherstellungscode.
+Another doctor took this request, or the patient left.|Jemand anderes hat das Gespräch übernommen, oder das Wartezimmer wurde verlassen.
+Another patient already has this ID number.|Diese Ausweisnummer gehört schon zu einer anderen Akte.
+Another staff member already has this profile.|Dieses Profil ist schon einem anderen Teammitglied zugeordnet.
+Booking not found.|Termin nicht gefunden.
+Choose an active physician or nurse.|Wählen Sie eine aktive ärztliche oder pflegerische Person.
+Diastolic pressure must be lower than systolic.|Der diastolische Druck muss unter dem systolischen liegen.
+Doctor not found.|Praxisprofil nicht gefunden.
+Email or password is wrong, or the account is locked for a few minutes.|E-Mail oder Passwort ist falsch, oder das Konto ist für einige Minuten gesperrt.
+Enter at least one value.|Geben Sie mindestens einen Wert ein.
+Enter the code from your authenticator app.|Geben Sie den Code aus Ihrer Authenticator-App ein.
+Enter values or a report.|Geben Sie Werte oder einen Befundtext ein.
+No open call with this patient.|Kein laufendes Gespräch.
+Not possible with emergency access.|Mit Notfallzugriff nicht möglich.
+Only physicians can have a public profile.|Nur Ärztinnen und Ärzte können ein öffentliches Profil haben.
+Only the author can add to this note.|Nur die verfassende Person kann diese Notiz ergänzen.
+Only the author can change or sign this note.|Nur die verfassende Person kann diese Notiz ändern oder unterzeichnen.
+Open a visit first. Prescriptions belong to a visit.|Beginnen Sie zuerst einen Besuch. Verordnungen gehören zu einem Besuch.
+Patient not found.|Akte nicht gefunden.
+Please describe the reason (at least 10 characters).|Bitte beschreiben Sie den Grund (mindestens 10 Zeichen).
+Please sign in.|Bitte melden Sie sich an.
+Record not found.|Eintrag nicht gefunden.
+Safety alerts need a documented reason (at least 10 characters).|Um eine Sicherheitswarnung zu übergehen, ist eine Begründung nötig (mindestens 10 Zeichen).
+Set up two-step login first.|Richten Sie zuerst die Zwei-Schritt-Anmeldung ein.
+Sign all notes of this visit first.|Unterzeichnen Sie zuerst alle Notizen dieses Besuchs.
+Staff member not found.|Teammitglied nicht gefunden.
+Start the setup again.|Beginnen Sie die Einrichtung von vorn.
+Telehealth needs the patient's consent and an identity check for every visit.|Ein Videobesuch braucht jedes Mal eine Einwilligung und eine Identitätsprüfung.
+That code is wrong or was already used. Wait for the next one.|Der Code ist falsch oder wurde schon benutzt. Warten Sie auf den nächsten.
+That code is wrong. Check the clock of your phone and try the next code.|Der Code ist falsch. Prüfen Sie die Uhrzeit Ihres Telefons und versuchen Sie den nächsten Code.
+That email is already used.|Diese E-Mail wird schon verwendet.
+That visit does not belong to this patient.|Dieser Besuch gehört zu einer anderen Akte.
+That visit is already finished.|Dieser Besuch ist bereits abgeschlossen.
+The appointment must end before midnight.|Der Termin muss vor Mitternacht enden.
+The call has ended.|Das Gespräch ist beendet.
+The current password is wrong.|Das aktuelle Passwort ist falsch.
+The date is in the past.|Das Datum liegt in der Vergangenheit.
+The last day must not be before the first day.|Der letzte Tag darf nicht vor dem ersten liegen.
+There is no result waiting for review.|Es wartet kein Befund auf Prüfung.
+This appointment can no longer be changed.|Dieser Termin kann nicht mehr geändert werden.
+This appointment was changed in the meantime. Please reload.|Dieser Termin wurde inzwischen geändert. Bitte neu laden.
+This booking was cancelled.|Dieser Termin wurde abgesagt.
+This diagnosis is not active.|Diese Diagnose ist nicht aktiv.
+This note is signed. Add an addendum instead.|Diese Notiz ist unterzeichnet. Schreiben Sie einen Nachtrag.
+This note was changed in another window. Reload before saving.|Diese Notiz wurde in einem anderen Fenster geändert. Laden Sie neu, bevor Sie speichern.
+This note was changed in another window. Reload before signing.|Diese Notiz wurde in einem anderen Fenster geändert. Laden Sie neu, bevor Sie unterzeichnen.
+This order already has a result.|Zu dieser Anforderung gibt es schon einen Befund.
+This patient has recorded allergies.|In dieser Akte sind Allergien erfasst.
+This prescription is not allowed.|Diese Verordnung ist nicht zulässig.
+This record is restricted to the care team.|Diese Akte ist auf das Behandlungsteam beschränkt.
+This record is restricted. The clinician must already be on the care team.|Diese Akte ist eingeschränkt. Die behandelnde Person muss schon zum Behandlungsteam gehören.
+This service is not set up yet.|Dieser Dienst ist noch nicht eingerichtet.
+This time has just been taken. Please choose another one.|Diese Zeit ist belegt. Bitte wählen Sie eine andere.
+Two-step login is already on. An admin can reset it.|Die Zwei-Schritt-Anmeldung ist schon aktiv. Ein Administrator kann sie zurücksetzen.
+Working hours must end after they start.|Sprechzeiten müssen nach ihrem Beginn enden.
+Working hours on one day must not overlap.|Sprechzeiten an einem Tag dürfen sich nicht überschneiden.
+You cannot deactivate your own account.|Sie können Ihr eigenes Konto nicht deaktivieren.
+Your role does not allow this.|Ihre Rolle erlaubt das nicht.
+cvx is a number with up to three digits.|Der CVX-Code ist eine Zahl mit bis zu drei Stellen.
+durationDays must be a whole number from 1 to 365.|Die Dauer muss eine ganze Zahl von 1 bis 365 Tagen sein.
+email is not valid.|Die E-Mail-Adresse ist ungültig.
+icd10 is not a valid ICD-10 code, for example E11.9.|Das ist kein gültiger ICD-10-Code, Beispiel: E11.9.
+icd10 is not a valid ICD-10 code, for example E66.01.|Das ist kein gültiger ICD-10-Code, Beispiel: E66.01.
+licenseNo is required for physicians.|Für Ärztinnen und Ärzte ist die Approbationsnummer nötig.
+loinc is not a valid LOINC code, for example 718-7.|Das ist kein gültiger LOINC-Code, Beispiel: 718-7.
+lot is required for a vaccine given here.|Für hier verabreichte Impfungen ist die Charge nötig.
+minutes must be a whole number from 5 to 480.|Die Dauer muss eine ganze Zahl von 5 bis 480 Minuten sein.
+nationality must be a two-letter country code.|Die Staatsangehörigkeit besteht aus zwei Buchstaben.
+price must be a whole number of euros.|Der Preis muss ein ganzer Eurobetrag sein.
+validTo is before validFrom.|„Gültig bis“ liegt vor „Gültig ab“.
+`.split('\n').filter(Boolean).map((l) => l.replace(/\\n/g, '\n').split('|'))) }

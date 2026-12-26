@@ -1,12 +1,15 @@
 import type { Context } from 'hono'
 import client from './client.js?raw'
 import css from './style.css?raw'
+import texts from './texts.js?raw'
+import call from '../platform/call.js?raw'
+import ui from '../platform/ui.js?raw'
 
 /** Staff workspace. A strict CSP and textContent-only rendering keep record text from running as code. */
 export function ehrPage(c: Context<any>) {
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))))
   c.header('Content-Security-Policy', [
-    "default-src 'none'", `script-src 'nonce-${nonce}'`, `style-src 'nonce-${nonce}'`, "img-src 'self'", "connect-src 'self'",
+    "default-src 'none'", `script-src 'nonce-${nonce}'`, `style-src 'nonce-${nonce}'`, "img-src 'self'", "connect-src 'self'", "media-src 'self' blob: mediastream:",
     "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
   ].join('; '))
   c.header('Cache-Control', 'no-store')
@@ -16,5 +19,5 @@ export function ehrPage(c: Context<any>) {
 <meta name="robots" content="noindex"><title>Clinical record | SelectCare OS</title>
 <style nonce="${nonce}">${css}</style>
 </head><body><div id="app"></div><div id="toast" role="status" aria-live="polite"></div>
-<script nonce="${nonce}">${client}</script></body></html>`)
+<script nonce="${nonce}">${[ui, texts, call, client].join('\n;\n')}</script></body></html>`)
 }

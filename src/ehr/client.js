@@ -1,36 +1,34 @@
 (() => {
   'use strict'
+  const { L, E, h, toast, languages, locale, day, copy } = UI
+  UI.begin(EHR_TEXTS)
   const root = document.getElementById('app')
   let me = null, staff = [], tab = 'overview'
 
-  // Everything goes through h(): strings become text nodes, never HTML.
-  function h(tag, props, ...kids) {
-    const el = document.createElement(tag)
-    for (const [k, v] of Object.entries(props || {})) {
-      if (v === undefined || v === null || v === false) continue
-      if (k.startsWith('on')) el.addEventListener(k.slice(2), v)
-      else if (k === 'value') el.value = v
-      else el.setAttribute(k, v === true ? '' : v)
-    }
-    for (const kid of kids.flat(3)) if (kid !== null && kid !== undefined && kid !== false) el.append(kid)
-    return el
-  }
-  const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.className = 'on'; setTimeout(() => (t.className = ''), 3500) }
   const can = (p) => me.permissions.includes(p)
-  const when = (s) => (s ? new Date(s).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '')
-  const nice = (s) => String(s ?? '').replace(/_/g, ' ').replace(/^./, (x) => x.toUpperCase())
+  const when = (s) => (s ? new Date(s).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' }) : '')
+  // For codes the system defines (roles, types, states), never for what people typed.
+  const nice = (s) => L(String(s ?? '').replace(/_/g, ' ').replace(/^./, (x) => x.toUpperCase()))
+  /** Safety alerts are built on the server around drug names. Medical wording of the interaction itself stays as written. */
+  const alertText = (m) => {
+    for (const [re, key] of [[/^Recorded allergy: (.*)\.$/, 'Recorded allergy: {0}.'], [/^Already prescribed: (.*)\.$/, 'Already prescribed: {0}.'], [/^Interactions NOT checked for: (.*)\. Not in the interaction database\.$/, 'Interactions NOT checked for: {0}. Not in the interaction database.']]) {
+      const x = re.exec(m)
+      if (x) return L([key.split('{0}')[0], key.split('{0}')[1]], x[1])
+    }
+    return L(m)
+  }
   const tag = (t, cls) => h('span', { class: 'tag ' + (cls || '') }, t)
   const fullName = (p) => `${p.family_name}, ${p.given_name}`
   const empty = (t) => h('p', { class: 'mute' }, t)
 
   async function api(path, method = 'GET', body, background) {
     const r = await fetch('/api/ehr' + path, { method, headers: { ...(background ? { 'X-Background': '1' } : {}), ...(method === 'GET' ? {} : { 'Content-Type': 'application/json' }) }, body: method === 'GET' ? undefined : JSON.stringify(body || {}) })
-    const j = await r.json().catch(() => ({ message: 'The server did not answer properly.' }))
+    const j = await r.json().catch(() => ({ message: L('The server did not answer properly.') }))
     if (r.ok) return j.data
-    if (r.status === 401 && me) { leave(); login('Your session has ended. Please sign in again.') }
-    throw Object.assign(new Error(j.message || 'Something went wrong.'), j)
+    if (r.status === 401 && me) { leave(); login(L('Your session has ended. Please sign in again.')) }
+    throw Object.assign(new Error(j.message || L('Something went wrong.')), j)
   }
-  const guard = (fn) => async (...a) => { try { await fn(...a) } catch (e) { if (me) toast(e.message) } }
+  const guard = (fn) => async (...a) => { try { await fn(...a) } catch (e) { if (me) toast(E(e.message)) } }
 
   /** fields: [name, label, options]. Options: type, required, value, choices, wide, max */
   function form(fields, submitLabel, onSubmit, cls = 'grid') {
@@ -41,7 +39,7 @@
       ev.preventDefault(); err.textContent = ''; btn.disabled = true
       const data = {}
       for (const [k, i] of Object.entries(inputs)) data[k] = i.type === 'checkbox' ? i.checked : i.value
-      try { await onSubmit(data, el) } catch (e) { err.textContent = e.message; if (e.after) e.after(el) } finally { btn.disabled = false }
+      try { await onSubmit(data, el) } catch (e) { err.textContent = E(e.message); if (e.after) e.after(el) } finally { btn.disabled = false }
     } }, fields.map(([name, label, o = {}]) => {
       const attrs = { name, value: o.value, autocomplete: o.auto || 'off', maxlength: o.max, inputmode: o.mode }
       const i = o.choices
@@ -65,6 +63,8 @@
     return h('div', { class: 'item' }, b, slot)
   }
 
+  const langs = () => languages([['de', 'Deutsch'], ['en', 'English']], () => location.reload())
+
   // --- Shell ---
   function login(message) {
     const enter = async (d) => {
@@ -75,43 +75,44 @@
       await start()
     }
     const screen = (title, text, body) => {
-      root.replaceChildren(h('div', { class: 'login' }, h('div', {}, h('img', { src: '/static/images/brand/german-select-logo.png', alt: 'German Select' }), body)))
+      root.replaceChildren(h('div', { class: 'login' }, h('div', {}, h('img', { src: '/static/images/brand/german-select-logo.png', alt: 'German Select' }), body, h('p', { class: 'center' }, langs()))))
       body.prepend(h('h1', {}, title), text || '')
       body.querySelector('input').focus()
     }
-    const askCode = (d) => screen('Two-step login', h('p', {}, 'Enter the 6-digit code from your authenticator app, or one of your recovery codes.'),
-      form([['code', 'Code', { auto: 'one-time-code' }]], 'Continue', async (x) => { await api('/auth/login', 'POST', { ...d, code: x.code }); await start() }, ''))
-    screen('Clinical record', message ? h('p', { class: 'err' }, message) : null,
-      form([['email', 'Email', { type: 'email', auto: 'username' }], ['password', 'Password', { type: 'password', auto: 'current-password' }]], 'Sign in', enter, ''))
+    const askCode = (d) => screen(L('Two-step login'), h('p', {}, L('Enter the 6-digit code from your authenticator app, or one of your recovery codes.')),
+      form([['code', L('Code'), { auto: 'one-time-code' }]], L('Continue'), async (x) => { await api('/auth/login', 'POST', { ...d, code: x.code }); await start() }, ''))
+    screen(L('Clinical record'), message ? h('p', { class: 'err' }, message) : null,
+      form([['email', L('Email'), { type: 'email', auto: 'username' }], ['password', L('Password'), { type: 'password', auto: 'current-password' }]], L('Sign in'), enter, ''))
   }
   async function setUpMfa() {
     const { secret, qr } = await api('/auth/mfa/start', 'POST')
     const n = qr.length + 8, NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path')
-    svg.setAttribute('viewBox', `0 0 ${n} ${n}`); svg.setAttribute('class', 'qr'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'QR code for the authenticator app')
+    svg.setAttribute('viewBox', `0 0 ${n} ${n}`); svg.setAttribute('class', 'qr'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', L('QR code for the authenticator app'))
     path.setAttribute('d', qr.flatMap((row, y) => [...row].map((v, x) => (v === '1' ? `M${x + 4} ${y + 4}h1v1h-1z` : ''))).join('')); svg.append(path)
-    root.replaceChildren(h('main', {}, h('h1', {}, 'Set up two-step login'), h('br'), card(null,
-      h('p', {}, 'Patient records need a second step when you sign in: a code from an authenticator app on your phone, for example Google Authenticator or Microsoft Authenticator.'),
-      h('div', { class: 'two' }, h('div', {}, h('p', {}, h('strong', {}, '1. Scan this in the app')), svg, h('p', { class: 'mute' }, 'Cannot scan? Enter this key by hand:'), h('p', { class: 'pre key' }, secret.match(/.{4}/g).join(' '))),
-        h('div', {}, h('p', {}, h('strong', {}, '2. Enter the code the app shows')), form([['code', '6-digit code', { required: true, auto: 'one-time-code', mode: 'numeric', max: 6 }]], 'Turn on', async (d) => {
+    root.replaceChildren(h('main', {}, h('h1', {}, L('Set up two-step login')), h('br'), card(null,
+      h('p', {}, L('Patient records need a second step when you sign in: a code from an authenticator app on your phone, for example Google Authenticator or Microsoft Authenticator.')),
+      h('div', { class: 'two' }, h('div', {}, h('p', {}, h('strong', {}, '1. Scan this in the app')), svg, h('p', { class: 'mute' }, L('Cannot scan? Enter this key by hand:')), h('p', { class: 'pre key' }, secret.match(/.{4}/g).join(' '))),
+        h('div', {}, h('p', {}, h('strong', {}, '2. Enter the code the app shows')), form([['code', '6-digit code', { required: true, auto: 'one-time-code', mode: 'numeric', max: 6 }]], L('Turn on'), async (d) => {
           const { recoveryCodes } = await api('/auth/mfa/confirm', 'POST', { code: d.code.trim() })
-          root.replaceChildren(h('main', {}, h('h1', {}, 'Your recovery codes'), h('br'), card(null, h('p', {}, 'If you lose your phone, each of these codes signs you in once. Print them or write them down now. They are not shown again.'),
-            h('ul', { class: 'codes' }, recoveryCodes.map((x) => h('li', {}, x))), h('button', { class: 'main', onclick: guard(start) }, 'I have saved them'))))
+          root.replaceChildren(h('main', {}, h('h1', {}, L('Your recovery codes')), h('br'), card(null, h('p', {}, L('If you lose your phone, each of these codes signs you in once. Print them or write them down now. They are not shown again.')),
+            h('ul', { class: 'codes' }, recoveryCodes.map((x) => h('li', {}, x))), h('button', { class: 'main', onclick: guard(start) }, L('I have saved them')))))
         }))))))
   }
 
   // --- Automatic sign-out ---
   // The server ends the session after me.idleSeconds without activity. This keeps it alive while someone is
   // typing a long note, warns shortly before, and clears the screen in time.
-  let lastInput = 0, lastPing = 0, clock = null, warning = null, connectTimer = null
+  let lastInput = 0, lastPing = 0, clock = null, warning = null, connectTimer = null, live = null, connected = false
   for (const e of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(e, () => { lastInput = Date.now() }, { passive: true, capture: true })
-  function leave() { me = null; clearInterval(clock); clearInterval(connectTimer); warning?.remove(); warning = null }
+  function leave() { me = null; clearInterval(clock); clearInterval(connectTimer); live?.stop(true); live = null; warning?.remove(); warning = null }
   function watchIdle() {
     clearInterval(clock); lastInput = lastPing = Date.now()
     clock = setInterval(async () => {
       if (!me) return
-      const idle = (Date.now() - lastInput) / 1000
-      if (idle >= me.idleSeconds) { api('/auth/logout', 'POST', {}, true).catch(() => {}); leave(); return login('You were signed out because nothing happened for a while.') }
-      if (idle > me.idleSeconds - 60) { if (!warning) { warning = h('div', { class: 'box warn idle', role: 'alert' }, 'You will be signed out in a minute. Move on to stay signed in.'); document.body.append(warning) } }
+      let idle = (Date.now() - lastInput) / 1000
+      if (live && connected) { lastInput = Date.now(); idle = 0 } // someone in a running consultation is present
+      if (idle >= me.idleSeconds) { api('/auth/logout', 'POST', {}, true).catch(() => {}); leave(); return login(L('You were signed out because nothing happened for a while.')) }
+      if (idle > me.idleSeconds - 60) { if (!warning) { warning = h('div', { class: 'box warn idle', role: 'alert' }, L('You will be signed out in a minute. Move on to stay signed in.')); document.body.append(warning) } }
       else { warning?.remove(); warning = null }
       if (lastInput > lastPing && Date.now() - lastPing > 120_000) { lastPing = Date.now(); api('/auth/me').catch(() => {}) }
     }, 5000)
@@ -119,17 +120,18 @@
 
   function shell(active, ...content) {
     if (active !== 'connect') clearInterval(connectTimer)
+    if (live && active !== 'call') { live.view.remove(); live.view.classList.add('mini'); document.body.append(live.view) } // the call goes on while the chart is open
     const nav = (id, label, fn, show = true) => show && h('button', { 'aria-current': active === id ? 'page' : null, onclick: guard(fn) }, label)
     root.replaceChildren(
       h('header', { class: 'top' },
         h('img', { src: '/static/images/brand/german-select-emblem.png', alt: 'German Select' }),
-        h('nav', { class: 'row', 'aria-label': 'Main' },
-          nav('work', 'My work', worklist, can('clinical:read')), nav('patients', 'Patients', () => patients(), can('patient:read')),
-          nav('bookings', 'Bookings', bookings, can('patient:read')), nav('connect', 'Video requests', connect, can('prescribe')),
-          nav('recall', 'Batch recall', recall, can('clinical:read')), nav('exchange', 'Exchange', exchange, can('hie:read') && !!me.hie),
-          nav('staff', 'Staff', staffPage, can('staff:manage')), nav('audit', me.emergenciesToReview ? `Access log (${me.emergenciesToReview} to review)` : 'Access log', () => audit(), can('audit:read'))),
-        h('div', { class: 'who' }, me.name, h('br'), `${nice(me.role)}, ${me.facility}`),
-        h('button', { onclick: guard(async () => { await api('/auth/logout', 'POST'); leave(); login() }) }, 'Sign out')),
+        h('nav', { class: 'row', 'aria-label': L('Main') },
+          nav('work', L('My work'), worklist, can('clinical:read')), nav('patients', L('Patients'), () => patients(), can('patient:read')),
+          nav('bookings', L('Calendar'), () => bookings(), can('patient:read')), nav('waitlist', L('Waiting list'), waitlist, can('patient:read')), nav('connect', L('Video'), connect, can('prescribe')),
+          nav('texts', L('Text modules'), textModules, can('clinical:write')), nav('recall', L('Batch recall'), recall, can('clinical:read')), nav('exchange', L('Exchange'), exchange, can('hie:read') && !!me.hie),
+          nav('staff', L('Staff'), staffPage, can('staff:manage')), nav('setup', L('Hours and visit types'), () => setup(), can('patient:write')), nav('audit', me.emergenciesToReview ? L`Access log (${me.emergenciesToReview} to review)` : L('Access log'), () => audit(), can('audit:read'))),
+        h('div', { class: 'who' }, me.name, h('br'), `${nice(me.role)}, ${me.facility}`), langs(),
+        h('button', { onclick: guard(async () => { await api('/auth/logout', 'POST'); leave(); login() }) }, L('Sign out'))),
       h('main', {}, content))
     window.scrollTo(0, 0)
   }
@@ -144,78 +146,210 @@
   // --- Work list ---
   async function worklist() {
     const w = await api('/worklist')
-    const open = (r, t) => h('button', { class: 'small', onclick: guard(() => { tab = t; return patient(r.patient_id) }) }, 'Open')
-    shell('work', h('h1', {}, 'My work'), h('p', { class: 'mute' }, 'Everything here is waiting for you.'),
-      card(`Results to review (${w.results.length})`, w.results.length ? table(['Patient', 'Order', 'Received', '', ''], w.results.map((r) => cells(fullName(r), r.description, when(r.resulted_at), r.has_critical ? tag('Critical', 'bad') : '', open(r, 'orders')))) : empty('No results waiting.')),
-      card(`Open visits (${w.visits.length})`, w.visits.length ? table(['Patient', 'Visit', 'Reason', 'Started', ''], w.visits.map((r) => cells(fullName(r), nice(r.type), r.reason, when(r.started_at), open(r, 'overview')))) : empty('No open visits.')),
-      card(`Unsigned notes (${w.notes.length})`, w.notes.length ? table(['Patient', 'Note', 'Last saved', ''], w.notes.map((r) => cells(fullName(r), nice(r.type), when(r.updated_at), open(r, 'notes')))) : empty('All notes are signed.')))
+    const open = (r, t) => h('button', { class: 'small', onclick: guard(() => { tab = t; return patient(r.patient_id) }) }, L('Open'))
+    shell('work', h('h1', {}, L('My work')), h('p', { class: 'mute' }, L('Everything here is waiting for you.')),
+      card(L`Results to review (${w.results.length})`, w.results.length ? table([L('Patient'), L('Order'), L('Received'), '', ''], w.results.map((r) => cells(fullName(r), r.description, when(r.resulted_at), r.has_critical ? tag(L('Critical'), 'bad') : '', open(r, 'orders')))) : empty(L('No results waiting.'))),
+      card(L`Open visits (${w.visits.length})`, w.visits.length ? table([L('Patient'), L('Visit'), L('Reason'), L('Started'), ''], w.visits.map((r) => cells(fullName(r), nice(r.type), r.reason, when(r.started_at), open(r, 'overview')))) : empty(L('No open visits.'))),
+      card(L`Unsigned notes (${w.notes.length})`, w.notes.length ? table([L('Patient'), L('Note'), L('Last saved'), ''], w.notes.map((r) => cells(fullName(r), nice(r.type), when(r.updated_at), open(r, 'notes')))) : empty(L('All notes are signed.'))))
   }
 
-  // --- Requests from patients ---
-  async function bookings() {
-    const rows = await api('/bookings'), set = (b, status) => guard(async () => { await api(`/bookings/${b.id}/status`, 'POST', { status }); toast(nice(status)); await bookings() })
-    const line = (b) => cells([b.date, h('br'), b.time], b.doctor, [h('strong', {}, b.name), h('div', { class: 'mute' }, [b.phone, b.email].filter(Boolean).join(', ')),
-      b.symptoms?.length ? h('div', {}, 'Symptoms: ' + b.symptoms.join(', ')) : '', b.notes ? h('div', { class: 'pre' }, b.notes) : '', b.hasHealthDetails ? h('div', { class: 'mute' }, 'Health details: visible to clinical staff') : ''],
-    b.type === 'onsite' ? 'In person' : 'Video', tag(b.status === 'requested' ? 'New' : nice(b.status), { requested: 'warn', confirmed: 'good' }[b.status]),
-    h('div', { class: 'row' }, b.status === 'requested' && h('button', { class: 'small main', onclick: set(b, 'confirmed') }, 'Confirm'), b.status !== 'cancelled' && h('button', { class: 'small', onclick: (e) => confirm('Cancel this booking? Tell the patient yourself, no message is sent.') && set(b, 'cancelled')(e) }, 'Cancel')))
-    shell('bookings', h('h1', {}, 'Bookings'), h('p', { class: 'mute' }, 'Requests from the website. No email or text message is sent yet: call or write to the patient, then confirm here.'),
-      card(null, rows.length ? table(['When', 'Doctor', 'Patient', 'Type', 'Status', ''], rows.map(line)) : empty('No upcoming bookings.')))
+  // --- Calendar ---
+  let cal = null
+  const typeName = (t) => (UI.lang() === 'de' ? t.name_de : t.name_en), typeChoices = (all) => cal.types.filter((t) => t.active || all).map((t) => [t.id, `${typeName(t)}, ${t.minutes} min, ${t.mode === 'onsite' ? L('In person') : L('Video')}`])
+  const shift = (d, n) => new Date(Date.parse(d + 'T00:00Z') + n * 864e5).toISOString().slice(0, 10)
+  const STATE = { requested: ['New', 'warn'], confirmed: ['Confirmed', ''], arrived: ['In the waiting room', 'good'], done: ['Done', ''], no_show: ['Did not come', 'bad'], cancelled: ['Cancelled', ''] }
+  const QUESTION = { reason: 'Reason for visit', conditions: 'Known illnesses', medication: 'Medication', allergies: 'Allergies', operations: 'Operations', anticoagulants: 'Blood thinners', smoking: 'Smoking', pregnancy: 'Possible pregnancy', other: 'Other' }
+  const answers = (q) => h('dl', {}, Object.keys(QUESTION).filter((k) => q[k]).map((k) => [h('dt', {}, L(QUESTION[k])), h('dd', { class: 'pre' }, q[k])]))
+  /** Nothing is sent by the system: staff copy this text into their own email or messenger. */
+  const invitation = (b, code) => [L`Your appointment with ${b.doctor}: ${day(b.date)}, ${b.time}`, L('Use this private link to see, move or cancel it, to answer the questionnaire and to join a video consultation:'), `${location.origin}/account#booking=${b.id}.${code}`].join('\n')
+  /** Doctor, visit type and one of the free times, or any other time typed by hand. */
+  function when2(getDoctor, getType, f) {
+    const box = h('div', { class: 'wide' })
+    const load = guard(async (from) => {
+      const times = await api(`/calendar/times?doctor=${getDoctor()}&type=${getType()}${from ? '&from=' + from : ''}`), start = from || shift(cal.today, 1)
+      box.replaceChildren(h('div', { class: 'row' }, h('span', { class: 'mute' }, L('Free times:')), start > shift(cal.today, 1) && h('button', { type: 'button', class: 'small', onclick: () => load(shift(start, -14)) }, '←'), h('button', { type: 'button', class: 'small', onclick: () => load(shift(start, 14)) }, '→')),
+        times.length ? h('div', { class: 'row times' }, [...new Set(times.map((t) => t.date))].slice(0, 6).map((x) => h('div', {}, h('strong', {}, day(x, { weekday: 'short', day: 'numeric', month: 'short' })), h('select', { 'aria-label': L`Free times on ${day(x)}`, onchange: (e) => { if (e.target.value) { f.inputs.date.value = x; f.inputs.time.value = e.target.value } } }, h('option', { value: '' }, '–'), times.filter((t) => t.date === x).map((t) => h('option', { value: t.time }, t.time)))))) : empty(L('No free times in these two weeks.')))
+    })
+    load(); return { box, load }
+  }
+  function newBooking(patientId, name, done) {
+    const f = form([['doctorId', L('Doctor'), { choices: cal.doctors.map((d) => [d.id, d.name]), value: cal.doctors.find((d) => d.staffId === me.id)?.id || cal.doctors.find((d) => d.hours.length)?.id }], ['visitTypeId', L('Visit type'), { choices: typeChoices() }],
+      ...(patientId ? [] : [['patientName', L('Patient name'), { required: true }], ['patientPhone', L('Phone')], ['patientEmail', L('Email'), { type: 'email' }]]),
+      ['date', L('Date'), { type: 'date', required: true }], ['time', L('Time'), { type: 'time', required: true }], ['repeat', L('Number of appointments'), { mode: 'numeric', value: '1' }], ['everyDays', L('Days between them'), { mode: 'numeric', value: '7' }]],
+    name ? L`Book for ${name}` : L('Book'), async (x) => {
+      const r = await api('/bookings', 'POST', { ...x, patientId, repeat: Number(x.repeat), everyDays: Number(x.everyDays) }), doctor = cal.doctors.find((d) => d.id === x.doctorId).name
+      if (r.taken.length) alert(L`Not booked because the time is taken: ${r.taken.map((t) => day(t)).join('; ')}`)
+      toast(L`${r.booked.length} booked`); await done()
+      document.querySelector('main').prepend(card(L('Booked. Tell the patient, no message is sent.'), h('p', { class: 'pre' }, invitation({ ...r.booked[0], doctor }, r.booked[0].code)), h('button', { onclick: () => copy(r.booked.map((b) => invitation({ ...b, doctor }, b.code)).join('\n\n')) }, L('Copy text for the patient'))))
+    })
+    const w = when2(() => f.inputs.doctorId.value, () => f.inputs.visitTypeId.value, f)
+    f.inputs.doctorId.onchange = f.inputs.visitTypeId.onchange = () => w.load(); f.inputs.date.closest('label').before(w.box)
+    return f
+  }
+  async function bookings(from, view = 'day') {
+    cal = await api('/calendar')
+    from = from || cal.today
+    const d = await api(view === 'new' ? '/bookings?view=new' : `/bookings?from=${from}&days=${view === 'week' ? 7 : 1}`), again = () => bookings(from, view)
+    const set = (b, status) => guard(async () => {
+      const r = await api(`/bookings/${b.id}/status`, 'POST', { status }); toast(L(STATE[status][0])); await again()
+      if (r.waiting) document.querySelector('main').prepend(h('div', { class: 'box good row' }, L`This time is free now. ${r.waiting} on the waiting list could take it.`, h('button', { class: 'small', onclick: guard(waitlist) }, L('Waiting list'))))
+    })
+    const btn = (label, fn, main) => h('button', { class: 'small' + (main ? ' main' : ''), onclick: fn }, label)
+    const line = (b) => {
+      const more = h('div', {}), show = (make) => () => more.replaceChildren(...(more.firstChild ? [] : [make()])), open = ['requested', 'confirmed'].includes(b.status)
+      const move = () => { const f = form([['date', L('Date'), { type: 'date', required: true, value: b.date }], ['time', L('Time'), { type: 'time', required: true, value: b.time }]], L('Move'), async (x) => { await api(`/bookings/${b.id}/move`, 'POST', x); toast(L('Moved. Tell the patient, no message is sent.')); await again() }); return f }
+      const link = () => h('div', {}, h('div', { class: 'row' }, h('button', { class: 'small main', onclick: () => { const [g, ...rest] = b.name.split(' '); register({ given_name: rest.length ? g : '', family_name: rest.join(' ') || g, phone: b.phone, email: b.email }, b.id) } }, L('Create a new record'))),
+        form([['mrn', L('Or link an existing record (MRN)'), { required: true }]], L('Link'), async (x) => { await api(`/bookings/${b.id}/patient`, 'POST', { mrn: x.mrn.trim() }); toast(L('Linked')); await again() }))
+      return cells([view !== 'day' && [day(b.date, { weekday: 'short', day: 'numeric', month: 'short' }), h('br')], `${b.time}–${b.end}`], [h('strong', {}, b.name), ' ', b.mrn ? h('button', { class: 'small', onclick: guard(() => { tab = 'overview'; return patient(b.patientId) }) }, L('Open record')) : '',
+        h('div', { class: 'mute' }, [b.phone, b.email].filter(Boolean).join(', ')), b.symptoms?.length ? h('div', {}, b.symptoms.join(', ')) : '', b.notes ? h('div', { class: 'pre' }, b.notes) : '', b.questionnaire ? h('details', {}, h('summary', {}, L('Questionnaire')), answers(b.questionnaire)) : '', b.hasHealthDetails ? h('div', { class: 'mute' }, L('Health details: visible to clinical staff')) : '', more],
+      [b.visit, h('div', { class: 'mute' }, `${b.doctor}, ${b.type === 'onsite' ? L('In person') : L('Video')}`)], tag(L(STATE[b.status][0]), STATE[b.status][1]),
+      can('patient:write') && h('div', { class: 'row' },
+        b.status === 'requested' && btn(L('Confirm'), set(b, 'confirmed'), true), b.status === 'confirmed' && b.date === cal.today && btn(L('Arrived'), set(b, 'arrived'), true), b.status === 'arrived' && btn(L('Done'), set(b, 'done'), true),
+        b.status === 'confirmed' && b.date <= cal.today && btn(L('Did not come'), set(b, 'no_show')), ['done', 'no_show'].includes(b.status) && btn(L('Undo'), set(b, b.status === 'done' ? 'arrived' : 'confirmed')),
+        open && btn(L('Move'), show(move)), !b.patientId && b.status !== 'cancelled' && btn(L('Record'), show(link)),
+        open && btn(L('Patient link'), guard(async () => { if (!confirm(L('Make a new link for this patient? Earlier links stop working.'))) return; const { code } = await api(`/bookings/${b.id}/link`, 'POST'); await copy(invitation(b, code)) })),
+        open && btn(L('Cancel'), (e) => confirm(L('Cancel this appointment? Tell the patient yourself, no message is sent.')) && set(b, 'cancelled')(e))))
+    }
+    const step = view === 'week' ? 7 : 1, date = h('input', { type: 'date', value: from, 'aria-label': L('Date'), onchange: guard((e) => e.target.value && bookings(e.target.value, view)) })
+    const pick = (v, t) => h('button', { 'aria-pressed': String(view === v), class: view === v ? 'main' : '', onclick: guard(() => bookings(from, v)) }, t)
+    const active = d.bookings.filter((b) => b.status !== 'cancelled'), off = d.bookings.filter((b) => b.status === 'cancelled'), heads = [L('When'), L('Patient'), L('Visit'), L('Status'), '']
+    shell('bookings', h('div', { class: 'row' }, h('h1', {}, L('Calendar')), pick('day', L('Day')), pick('week', L('Week')), pick('new', L`New requests (${d.open})`),
+      view !== 'new' && h('span', { class: 'row push' }, h('button', { 'aria-label': L('Back'), onclick: guard(() => bookings(shift(from, -step), view)) }, '←'), date, h('button', { 'aria-label': L('Forward'), onclick: guard(() => bookings(shift(from, step), view)) }, '→'))),
+    h('p', { class: 'mute' }, view === 'new' ? L('Requests from the website. No email or text message is sent: call or write to the patient, then confirm here.') : view === 'day' ? day(from) : `${day(from)} – ${day(shift(from, 6))}`),
+    !cal.doctors.some((x) => x.hours.length) && h('div', { class: 'box warn' }, L('Nobody has working hours yet, so patients cannot book online. Set them under "Hours and visit types".')),
+    can('patient:write') && card(null, fold(L('New appointment'), () => newBooking(null, null, again))),
+    card(null, h('div', { class: 'agenda' }, active.length ? table(heads, active.map(line)) : empty(view === 'new' ? L('No new requests.') : L('No appointments.')))), off.length ? card(null, fold(L`Cancelled (${off.length})`, () => table(heads, off.map(line)))) : null)
   }
 
+  async function waitlist() {
+    cal = await api('/calendar')
+    const rows = await api('/waitlist')
+    shell('waitlist', h('h1', {}, L('Waiting list')), h('p', { class: 'mute' }, L('People who want an earlier time. Call them, agree on a time and book it here.')), card(null, rows.length ? rows.map((w) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, w.name), w.phone, h('span', { class: 'mute' }, `${w.doctor}, ${UI.lang() === 'de' ? w.visit : w.visitEn}, ${w.minutes} min, ${L`since ${when(w.since)}`}`)), w.note && h('p', { class: 'pre' }, w.note),
+      can('patient:write') && [fold(L('Book a time'), () => {
+        const f = form([['date', L('Date'), { type: 'date', required: true }], ['time', L('Time'), { type: 'time', required: true }]], L('Book'), async (x) => { const r = await api(`/waitlist/${w.id}/book`, 'POST', x); await copy(invitation({ id: r.id, doctor: w.doctor, ...x }, r.code)); toast(L('Booked. The text for the patient is copied.')); await waitlist() })
+        f.prepend(when2(() => w.doctorId, () => w.visitTypeId, f).box); return f
+      }), h('button', { class: 'small', onclick: guard(async () => { if (!confirm(L('Remove this person from the waiting list?'))) return; await api(`/waitlist/${w.id}/delete`, 'POST'); await waitlist() }) }, L('Remove'))])) : empty(L('Nobody is waiting for a time.'))))
+  }
+
+  const DAYS = () => Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(locale(), { weekday: 'long' }))
+  async function setup(open) {
+    cal = await api('/calendar')
+    const days = DAYS(), admin = can('staff:manage')
+    const hours = (d) => {
+      const rows = h('div', { class: 'wide' }), add = (x = { weekday: 1, from: '09:00', to: '12:00' }) => {
+        const r = h('div', { class: 'row item hours' }, h('select', { 'aria-label': L('Weekday') }, days.map((n, i) => h('option', { value: i + 1, selected: i + 1 === x.weekday }, n))), h('input', { type: 'time', value: x.from, 'aria-label': L('From') }), h('input', { type: 'time', value: x.to, 'aria-label': L('To') }), h('button', { type: 'button', class: 'small', onclick: () => r.remove() }, L('Remove')))
+        rows.append(r)
+      }
+      d.hours.forEach(add)
+      const f = form([], L('Save working hours'), async () => { await api(`/doctors/${d.id}/hours`, 'PUT', { hours: [...rows.children].map((r) => { const [w, a, b] = r.querySelectorAll('select,input'); return { weekday: Number(w.value), from: a.value, to: b.value } }) }); toast(L('Saved')); await setup(d.id) })
+      f.prepend(rows, h('div', { class: 'row wide' }, h('button', { type: 'button', class: 'small', onclick: () => add() }, L('Add hours')), h('button', { type: 'button', class: 'small', onclick: () => { for (let i = 1; i < 6; i++) { add({ weekday: i, from: '09:00', to: '12:00' }); add({ weekday: i, from: '14:00', to: '17:00' }) } } }, L('Fill Monday to Friday, 9–12 and 14–17'))))
+      return h('div', {}, f, h('h3', {}, L('Absences')), d.absences.map((a) => h('div', { class: 'row item' }, `${day(a.from_date)} – ${day(a.to_date)}`, h('button', { class: 'small push', onclick: guard(async () => { await api(`/absences/${a.id}/delete`, 'POST'); await setup(d.id) }) }, L('Remove')))),
+        form([['from', L('First day away'), { type: 'date', required: true }], ['to', L('Last day away'), { type: 'date', required: true }]], L('Add absence'), async (x) => { const r = await api(`/doctors/${d.id}/absences`, 'POST', x); if (r.affected) alert(L`${r.affected} appointments fall into this time. They stay booked until you move them.`); await setup(d.id) }),
+        h('p', { class: 'mute' }, L('Direct link for patients:'), ' ', h('code', {}, `${location.origin}/booking?doctor=${d.id}`)))
+    }
+    const type = (t) => form([['nameDe', L('Name in German'), { required: true, value: t?.name_de }], ['nameEn', L('Name in English'), { required: true, value: t?.name_en }], ['minutes', L('Minutes'), { required: true, mode: 'numeric', value: t ? String(t.minutes) : '20' }], ['mode', L('Where'), { choices: [['onsite', L('In person')], ['telemedicine', L('Video')]], value: t?.mode }], ['price', L('Price in euros (empty: not shown)'), { mode: 'numeric', value: t?.price === null || !t ? '' : String(t.price) }],
+      ['online', L('Patients can book this online'), { type: 'checkbox', checked: t ? !!t.online : true }], ['active', L('In use'), { type: 'checkbox', checked: t ? !!t.active : true }]], L('Save'), async (x) => { await api('/visit-types' + (t ? '/' + t.id : ''), t ? 'PUT' : 'POST', x); toast(L('Saved')); await setup() })
+    shell('setup', h('h1', {}, L('Hours and visit types')), h('br'), h('div', { class: 'two' },
+      card(L('Working hours'), h('p', { class: 'mute' }, L('Only doctors with working hours can be booked online, from tomorrow and up to 12 weeks ahead.')), cal.doctors.map((d) => h('details', { open: d.id === open }, h('summary', {}, d.name, ' ', d.hours.length ? tag(L('Bookable'), 'good') : tag(L('No hours'))), hours(d)))),
+      card(L('Visit types'), cal.types.map((t) => h('details', {}, h('summary', {}, typeChoices(true).find(([id]) => id === t.id)[1], ' ', !t.active ? tag(L('Not in use')) : !t.online ? tag(L('Staff only')) : ''), admin ? type(t) : null)), admin ? fold(L('Add visit type'), () => type()) : empty(L('Administrators can change these.')))))
+  }
+
+  // --- Video consultations ---
   async function connect() {
-    const known = new Map(), list = h('div', {}), state = h('span', {}), button = h('button', { class: 'main' })
-    const room = (r) => window.open(r.room, '_blank', 'noopener,noreferrer')
+    if (live) return callPage()
+    const known = new Map(), list = h('div', {}), state = h('span', {}), button = h('button', { class: 'main' }), link = h('span', {})
     const refresh = async (background) => {
       const d = await api('/connect?known=' + [...known.keys()].join(','), 'GET', undefined, background)
-      const before = known.size
-      const open = d.requests.map((r) => { const x = Object.assign(known.get(r.id) || {}, r); known.set(r.id, x); return x })
+      let fresh = 0
+      const open = d.requests.map((r) => { if (!known.has(r.id)) fresh++; const x = Object.assign(known.get(r.id) || {}, r); known.set(r.id, x); return x })
       for (const id of [...known.keys()]) if (!open.some((r) => r.id === id)) known.delete(id)
-      state.replaceChildren(d.onCall ? tag('Patients can reach you', 'good') : tag('Not taking requests', 'warn'))
-      button.textContent = d.onCall ? 'Stop taking requests' : 'Take requests'
+      state.replaceChildren(d.onCall ? tag(L('Patients without an appointment can reach you'), 'good') : tag(L('Appointments only'), 'warn'))
+      button.textContent = d.onCall ? L('Stop taking requests') : L('Take requests')
       button.onclick = guard(async () => { await api('/connect/on-call', 'POST', { on: !d.onCall }); await refresh() })
-      if (background && known.size > before) toast('New video request')
-      list.replaceChildren(card(`Requests (${open.length})`, open.length ? open.map((r) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, r.name), h('span', { class: 'mute' }, `${r.phone || 'no phone'}, language: ${r.language.toUpperCase()}, since ${when(r.requestedAt)}`),
-        h('span', { class: 'push row' }, r.status === 'accepted'
-          ? [h('button', { class: 'small main', onclick: () => room(r) }, 'Open call'), h('button', { class: 'small', onclick: guard(async () => { await api(`/connect/${r.id}/end`, 'POST'); await refresh() }) }, 'Finish')]
-          : h('button', { class: 'small main', onclick: guard(async () => { Object.assign(r, await api(`/connect/${r.id}/accept`, 'POST')); room(r); await refresh() }) }, 'Accept'))),
-      h('p', { class: 'pre' }, r.reason))) : empty('Nobody is waiting.')))
+      const personal = `${location.origin}/video?doctor=${d.doctorId}`
+      link.replaceChildren(...(d.doctorId ? [h('span', { class: 'mute' }, L('Your personal link:'), ' ', h('code', {}, personal)), ' ', h('button', { class: 'small', onclick: () => copy(personal) }, L('Copy'))] : [h('span', { class: 'mute' }, L('An administrator can connect you with your public profile under "Staff". Then you get a personal link.'))]))
+      if (background && fresh) { toast(L('Someone is in the waiting room')); chime() }
+      list.replaceChildren(card(L`Waiting room (${open.length})`, open.length ? open.map((r) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, r.name), tag(r.booked ? L('Appointment') : L('Without appointment'), r.booked ? 'good' : ''), h('span', { class: 'mute' }, [r.doctor && L`for ${r.doctor}`, r.phone || L('no phone'), r.language.toUpperCase(), L`since ${when(r.requestedAt)}`].filter(Boolean).join(', ')),
+        h('span', { class: 'push row' }, h('button', { class: 'small main', onclick: guard(async () => { await call(r) }) }, r.status === 'accepted' ? L('Rejoin call') : L('Accept')), r.status === 'accepted' && h('button', { class: 'small', onclick: guard(async () => { await api(`/connect/${r.id}/end`, 'POST'); await refresh() }) }, L('Finish')))),
+      h('p', { class: 'pre' }, r.reason))) : empty(L('Nobody is waiting.'))))
     }
     await refresh()
-    shell('connect', h('div', { class: 'row' }, h('h1', {}, 'Video requests'), state, h('span', { class: 'push' }, button)), h('p', { class: 'mute' }, 'Keep this page open while you take requests. Check who the patient is before you give advice, and record the call as a telehealth visit in the patient\'s chart.'), list)
+    shell('connect', h('div', { class: 'row' }, h('h1', {}, L('Video consultations')), state, h('span', { class: 'push' }, button)), h('p', {}, link), h('p', { class: 'mute' }, L('Keep this page open to see who arrives. Check who the patient is before you give advice, and record the call as a telehealth visit in the chart.')),
+      me.country === 'DE' && h('p', { class: 'box warn' }, L('Private patients only: this video service is not certified under Annex 31b BMV-Ä and must not be billed to statutory health insurance.')), list)
     clearInterval(connectTimer)
-    connectTimer = setInterval(() => refresh(true).catch(() => {}), 10_000)
+    connectTimer = setInterval(() => refresh(true).catch(() => {}), 5_000)
+  }
+  function chime() {
+    try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); g.gain.value = 0.08; o.connect(g).connect(a.destination); o.start(); o.frequency.setValueAtTime(660, a.currentTime); o.frequency.setValueAtTime(880, a.currentTime + 0.15); o.stop(a.currentTime + 0.35); o.onended = () => a.close() } catch { /* no sound allowed */ }
+  }
+  let partner = null
+  async function call(r) {
+    // Camera first: nobody should be let in to a doctor who cannot be seen or heard.
+    const media = await getMedia()
+    if (!media) throw new Error('Allow access to camera and microphone in your browser, then try again.')
+    try { if (r.status === 'waiting') await api(`/connect/${r.id}/accept`, 'POST') } catch (e) { for (const t of media.getTracks()) t.stop(); throw e }
+    partner = r; connected = false
+    live = startCall({
+      side: 'staff', media, onStatus: (on) => { connected = on }, send: (message) => api(`/connect/${r.id}/signal`, 'POST', { message }, true),
+      receive: (after, ice) => api(`/connect/${r.id}?after=${after}${ice ? '&ice=1' : ''}`, 'GET', undefined, true),
+      onClose: async (remote) => { live?.view.remove(); live = null; if (!me) return; if (!remote) await api(`/connect/${r.id}/end`, 'POST').catch(() => {}); toast(L('The consultation has ended')); if (r.patientId) { tab = 'notes'; await guard(() => patient(r.patientId))() } else await guard(connect)() },
+    })
+    callPage()
+  }
+  function callPage() {
+    live.view.classList.remove('mini')
+    shell('call', h('div', { class: 'row' }, h('h1', {}, L`Consultation with ${partner.name}`), partner.patientId && h('button', { class: 'push', onclick: guard(() => { tab = 'overview'; return patient(partner.patientId) }) }, L('Open record beside the call'))), h('p', { class: 'mute' }, L('Everyone in the room introduces themselves at the start. Recording is not allowed.')), h('p', { class: 'pre' }, partner.reason), live.view)
+  }
+
+  // --- Text modules ---
+  let modules = null
+  async function textModules() {
+    modules = await api('/text-modules')
+    shell('texts', h('h1', {}, L('Text modules')), h('p', { class: 'mute' }, L('Type # and the shortcut in a note or letter, then a space. The text replaces it. Shared by the whole clinic, so never store patient data here.')), h('div', { class: 'two' },
+      card(L('Add or replace'), form([['shortcut', L('Shortcut, one word'), { required: true, max: 30 }], ['body', L('Text'), { type: 'area', wide: true, required: true }]], L('Save'), async (x) => { await api('/text-modules', 'POST', { ...x, shortcut: x.shortcut.replace(/^#/, '') }); toast(L('Saved')); await textModules() })),
+      card(null, modules.length ? modules.map((m) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, '#' + m.shortcut), h('button', { class: 'small push', onclick: guard(async () => { if (!confirm(L('Delete this text module?'))) return; await api(`/text-modules/${m.id}/delete`, 'POST'); await textModules() }) }, L('Delete'))), h('p', { class: 'pre' }, m.body))) : empty(L('No text modules yet.')))))
+  }
+  /** Replaces "#word " while typing. */
+  function expand(area) {
+    if (modules === null) { modules = []; api('/text-modules').then((m) => { modules = m }).catch(() => {}) }
+    area.addEventListener('input', () => {
+      const at = area.selectionStart, m = /(^|\s)#([\p{L}\p{N}_-]+)[ \n]$/u.exec(area.value.slice(0, at)), hit = m && modules.find((x) => x.shortcut === m[2].toLowerCase())
+      if (hit) area.setRangeText(hit.body, at - m[2].length - 2, at, 'end')
+    })
   }
 
   // --- Patients ---
   async function patients(q = '') {
     const rows = await api('/patients?q=' + encodeURIComponent(q))
-    const search = h('input', { type: 'search', value: q, 'aria-label': 'Search patients', placeholder: 'Name, MRN, birth date (YYYY-MM-DD) or ID number' })
-    shell('patients', h('div', { class: 'row' }, h('h1', {}, 'Patients'), can('patient:write') && h('button', { class: 'main push', onclick: () => register() }, 'Register patient')), h('br'),
-      card(null, h('form', { class: 'row', onsubmit: guard(async (e) => { e.preventDefault(); await patients(search.value) }) }, h('div', { style: null, class: 'push wide' }), search, h('button', { type: 'submit' }, 'Search')),
-        rows.length ? table(['Name', 'MRN', 'Born', 'Sex', 'Phone', ''], rows.map((p) => cells([fullName(p), ' ', p.vip ? tag('VIP', 'bad') : p.restricted ? tag('Restricted', 'warn') : ''], p.mrn, p.birth_date, nice(p.sex), p.phone || '', h('button', { class: 'small', onclick: guard(() => { tab = 'overview'; return patient(p.id) }) }, 'Open')))) : empty(q ? 'No patient matches this search.' : 'No patients yet.')))
+    const search = h('input', { type: 'search', value: q, 'aria-label': L('Search patients'), placeholder: L('Name, MRN, birth date (YYYY-MM-DD) or ID number') })
+    shell('patients', h('div', { class: 'row' }, h('h1', {}, L('Patients')), can('patient:write') && h('button', { class: 'main push', onclick: () => register() }, L('Register patient'))), h('br'),
+      card(null, h('form', { class: 'row', onsubmit: guard(async (e) => { e.preventDefault(); await patients(search.value) }) }, h('div', { style: null, class: 'push wide' }), search, h('button', { type: 'submit' }, L('Search'))),
+        rows.length ? table([L('Name'), 'MRN', L('Born'), L('Sex'), L('Phone'), ''], rows.map((p) => cells([fullName(p), ' ', p.vip ? tag('VIP', 'bad') : p.restricted ? tag(L('Restricted'), 'warn') : ''], p.mrn, p.birth_date, nice(p.sex), p.phone || '', h('button', { class: 'small', onclick: guard(() => { tab = 'overview'; return patient(p.id) }) }, L('Open'))))) : empty(q ? L('No patient matches this search.') : L('No patients yet.'))))
     if (q) root.querySelector('input[type=search]').focus()
   }
-  const ID_LABEL = { emirates_id: 'Emirates ID', passport: 'Passport', egypt_national_id: 'Egyptian national ID', de_insurance_no: 'German insurance number' }
+  const ID_LABEL = { emirates_id: L('Emirates ID'), passport: L('Passport'), egypt_national_id: L('Egyptian national ID'), de_insurance_no: L('German insurance number') }
   const patientFields = (p = {}, ids = []) => [
-    ['givenName', 'Given name', { required: true, value: p.given_name }], ['middleName', 'Middle or father\'s name', { value: p.middle_name }], ['familyName', 'Family name', { required: true, value: p.family_name }],
-    ['birthDate', 'Birth date', { type: 'date', required: true, value: p.birth_date }], ['sex', 'Sex', { choices: ['female', 'male', 'other', 'unknown'], value: p.sex || 'unknown' }],
-    ['nationality', 'Nationality (2 letters, e.g. DE)', { max: 2, value: p.nationality }], ['language', 'Preferred language', { choices: [['en', 'English'], ['de', 'Deutsch'], ['ar', 'العربية'], ['fr', 'Français']], value: p.language || 'en' }],
-    ['phone', 'Mobile number', { type: 'tel', value: p.phone }], ['email', 'Email', { type: 'email', value: p.email }], ['address', 'Address', { wide: true, value: p.address }],
+    ['givenName', L('Given name'), { required: true, value: p.given_name }], ['middleName', L('Middle or father\'s name'), { value: p.middle_name }], ['familyName', L('Family name'), { required: true, value: p.family_name }],
+    ['birthDate', L('Birth date'), { type: 'date', required: true, value: p.birth_date }], ['sex', L('Sex'), { choices: ['female', 'male', 'other', 'unknown'], value: p.sex || 'unknown' }],
+    ['nationality', L('Nationality (2 letters, e.g. DE)'), { max: 2, value: p.nationality }], ['language', L('Preferred language'), { choices: [['en', 'English'], ['de', 'Deutsch'], ['ar', 'العربية'], ['fr', 'Français']], value: p.language || 'en' }],
+    ['phone', L('Mobile number'), { type: 'tel', value: p.phone }], ['email', L('Email'), { type: 'email', value: p.email }], ['address', L('Address'), { wide: true, value: p.address }],
     ...Object.entries(ID_LABEL).map(([k, l]) => ['id_' + k, l, { value: ids.find((i) => i.type === k)?.value }]),
-    ['emergencyName', 'Emergency contact', { value: p.emergency_name }], ['emergencyPhone', 'Emergency phone', { value: p.emergency_phone }],
+    ['emergencyName', L('Emergency contact'), { value: p.emergency_name }], ['emergencyPhone', L('Emergency phone'), { value: p.emergency_phone }],
   ]
   const patientBody = (d) => ({ ...d, identifiers: Object.keys(ID_LABEL).filter((k) => d['id_' + k]).map((type) => ({ type, value: d['id_' + type] })) })
-  function register() {
+  /** `from`: details given with a booking. The booking is linked once the record exists. */
+  function register(from, bookingId) {
     let confirmed = false
-    shell('patients', h('h1', {}, 'Register patient'), h('br'), card(null, form(patientFields(), 'Register', async (d, el) => {
+    shell('patients', h('h1', {}, L('Register patient')), h('br'), card(null, form(patientFields(from), L('Register'), async (d, el) => {
       try {
         const r = await api('/patients', 'POST', { ...patientBody(d), confirmNotDuplicate: confirmed })
-        toast(`Registered with MRN ${r.mrn}`); tab = 'overview'; await patient(r.id)
+        if (bookingId) await api(`/bookings/${bookingId}/patient`, 'POST', { patientId: r.id })
+        toast(L`Registered with MRN ${r.mrn}`); tab = 'overview'; await patient(r.id)
       } catch (e) {
         el.querySelector('.dup')?.remove()
         const hits = e.similar || (e.patientId ? [{ id: e.patientId }] : [])
-        if (hits.length) el.append(h('div', { class: 'box warn wide dup' }, h('strong', {}, 'Please check first: '), hits.map((p) => h('div', { class: 'row' }, p.mrn ? `${fullName(p)}, ${p.mrn}, born ${p.birth_date}` : 'Existing patient', h('button', { type: 'button', class: 'small', onclick: guard(() => patient(p.id)) }, 'Open'))),
-          e.similar && h('button', { type: 'button', class: 'small', onclick: () => { confirmed = true; el.requestSubmit() } }, 'This is a different person, register anyway')))
+        if (hits.length) el.append(h('div', { class: 'box warn wide dup' }, h('strong', {}, L('Please check first: ')), hits.map((p) => h('div', { class: 'row' }, p.mrn ? L`${fullName(p)}, ${p.mrn}, born ${p.birth_date}` : L('Existing patient'), h('button', { type: 'button', class: 'small', onclick: guard(async () => { if (bookingId && confirm(L('Link the booking to this record?'))) await api(`/bookings/${bookingId}/patient`, 'POST', { patientId: p.id }); await patient(p.id) }) }, L('Open')))),
+          e.similar && h('button', { type: 'button', class: 'small', onclick: () => { confirmed = true; el.requestSubmit() } }, L('This is a different person, register anyway'))))
         throw e
       }
     })))
@@ -226,46 +360,64 @@
     let d
     try { d = await api('/patients/' + id) } catch (e) {
       if (e.error !== 'restricted') throw e
-      return shell('patients', h('h1', {}, 'Restricted record'), h('br'), card(null, h('p', {}, e.message), e.canBreakGlass
-        ? [h('div', { class: 'box warn' }, 'Emergency access lasts 4 hours. Your name and reason are recorded permanently.'), form([['reason', 'Reason for emergency access', { required: true, wide: true }]], 'Open with emergency access', async (x) => { await api(`/patients/${id}/break-glass`, 'POST', x); await patient(id) })]
-        : h('p', { class: 'mute' }, 'Ask a member of the care team.')))
+      return shell('patients', h('h1', {}, L('Restricted record')), h('br'), card(null, h('p', {}, E(e.message)), e.canBreakGlass
+        ? [h('div', { class: 'box warn' }, L('Emergency access lasts 4 hours. Your name and reason are recorded permanently.')), form([['reason', L('Reason for emergency access'), { required: true, wide: true }]], L('Open with emergency access'), async (x) => { await api(`/patients/${id}/break-glass`, 'POST', x); await patient(id) })]
+        : h('p', { class: 'mute' }, L('Ask a member of the care team.'))))
     }
     const p = d.patient, reload = () => patient(id)
-    const post = (path, okText) => async (x) => { const r = await api(path, 'POST', x); toast(okText || 'Saved'); await reload(); return r }
+    const post = (path, okText) => async (x) => { const r = await api(path, 'POST', x); toast(okText || L('Saved')); await reload(); return r }
     const visits = d.encounters.filter((e) => e.status === 'open'), visit = visits[0]
     const write = can('clinical:write') && d.clinical
-    const visitField = ['encounterId', 'Visit', { choices: [...visits.map((e) => [e.id, `${nice(e.type)}, ${when(e.started_at)}`]), ['', 'No visit']], value: visit?.id || '' }]
-    const withdraw = (path, x) => fold('Entered by mistake', () => form([['reason', 'Reason', { required: true }]], 'Withdraw entry', post(`/${path}/${x.id}/withdraw`, 'Entry withdrawn')))
+    const visitField = ['encounterId', L('Visit'), { choices: [...visits.map((e) => [e.id, `${nice(e.type)}, ${when(e.started_at)}`]), ['', L('No visit')]], value: visit?.id || '' }]
+    const withdraw = (path, x) => fold(L('Entered by mistake'), () => form([['reason', L('Reason'), { required: true }]], L('Withdraw entry'), post(`/${path}/${x.id}/withdraw`, L('Entry withdrawn'))))
     const age = Math.floor((Date.now() - new Date(p.birth_date)) / 31556952000)
 
-    const tabs = { overview, ...(d.clinical ? { background, vitals, notes, medication, orders, implants } : {}), privacy, details }
+    const tabs = { overview, ...(d.clinical ? { background, vitals, notes, medication, orders, implants, letters } : {}), privacy, details }
     if (!tabs[tab]) tab = 'overview'
-    const allergy = !d.clinical ? null : p.allergy_status === 'recorded' ? tag('Allergies: ' + d.allergies.map((a) => a.substance).join(', '), 'bad') : p.allergy_status === 'none_known' ? tag('No known allergies', 'good') : tag('Allergy status not recorded', 'warn')
+    const allergy = !d.clinical ? null : p.allergy_status === 'recorded' ? tag(L('Allergies: ') + d.allergies.map((a) => a.substance).join(', '), 'bad') : p.allergy_status === 'none_known' ? tag(L('No known allergies'), 'good') : tag(L('Allergy status not recorded'), 'warn')
 
     shell('patients',
-      d.breakGlass && h('div', { class: 'box bad' }, 'Emergency access is active. Every view is recorded.'),
-      h('div', { class: 'card row' }, h('div', {}, h('h1', {}, fullName(p)), h('span', { class: 'mute' }, `${p.mrn}, born ${p.birth_date} (${age}), ${nice(p.sex)}`)), allergy, p.vip ? tag('VIP', 'bad') : p.restricted ? tag('Restricted', 'warn') : null,
-        d.clinical && h('a', { class: 'push', href: `/api/ehr/patients/${id}/fhir`, download: true }, 'Export (FHIR)')),
+      d.breakGlass && h('div', { class: 'box bad' }, L('Emergency access is active. Every view is recorded.')),
+      h('div', { class: 'card row' }, h('div', {}, h('h1', {}, fullName(p)), h('span', { class: 'mute' }, L`${p.mrn}, born ${p.birth_date} (${age}), ${nice(p.sex)}`)), allergy, p.vip ? tag('VIP', 'bad') : p.restricted ? tag(L('Restricted'), 'warn') : null,
+        d.clinical && h('a', { class: 'push', href: `/api/ehr/patients/${id}/fhir`, download: true }, L('Export (FHIR)'))),
       h('div', { class: 'tabs', role: 'tablist' }, Object.keys(tabs).map((t) => h('button', { role: 'tab', 'aria-selected': String(t === tab), onclick: guard(() => { tab = t; return reload() }) }, nice(t)))),
       tabs[tab]())
+
+    function letters() {
+      const draft = () => {
+        const line = (rows, f) => rows.map((x) => '- ' + f(x)).join('\n') || '- '
+        const note = d.notes.find((n) => n.status === 'signed' && !n.parent_id && n.body && n.type !== 'psychotherapy')
+        return `${L('Dear colleagues,')}\n\n${L`thank you for referring ${p.given_name} ${p.family_name}, born ${day(p.birth_date, { dateStyle: 'medium' })}.`}\n\n${L('Diagnoses:')}\n${line(d.problems.filter((x) => x.status === 'active'), (x) => `${x.icd10} ${x.description}`)}\n\n${L('Allergies:')}\n${d.allergies.length ? line(d.allergies, (x) => x.substance) : p.allergy_status === 'none_known' ? L('No known allergies') : L('Not recorded.')}\n\n${L('Current medication:')}\n${line(d.prescriptions.filter((x) => x.status === 'active'), (x) => `${x.drug_name}, ${x.dose}, ${x.frequency}`)}\n\n${note ? note.body.trim() + '\n\n' : ''}${L('Kind regards')}\n${me.name}`
+      }
+      const print = (x) => {
+        const page = h('div', { class: 'letter' }, h('img', { src: '/static/images/brand/german-select-logo.png', alt: 'German Select' }), h('p', {}, me.facility), h('p', { class: 'to' }, x.recipient), h('p', {}, day(x.signed_at.slice(0, 10), { dateStyle: 'long' })), h('p', {}, h('strong', {}, x.subject)), h('p', { class: 'pre' }, x.body), h('p', { class: 'sign' }, '_______________________', h('br'), x.author))
+        document.body.append(page); addEventListener('afterprint', () => page.remove(), { once: true }); window.print()
+      }
+      return h('div', {}, can('prescribe') && card(null, fold(L('New letter'), () => {
+        const f = form([['recipient', L('Recipient and address'), { type: 'area', required: true }], ['subject', L('Subject'), { required: true, wide: true, value: L`${p.given_name} ${p.family_name}, born ${day(p.birth_date, { dateStyle: 'medium' })}` }], ['body', L('Text'), { type: 'area', wide: true, value: draft() }]], L('Finish letter'), async (x) => { if (!confirm(L('Finish this letter? It cannot be changed afterwards.'))) return; await post(`/patients/${id}/letters`, L('Letter saved'))(x) })
+        f.inputs.body.classList.add('tall'); expand(f.inputs.body); return f
+      }), h('p', { class: 'mute' }, L('The draft is put together from this record. Read it and complete it before you finish it.'))),
+      card(L('Letters'), d.letters.length ? d.letters.map((x) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, x.subject), h('span', { class: 'mute' }, `${x.author}, ${when(x.signed_at)}`), h('button', { class: 'small push', onclick: () => print(x) }, L('Print or save as PDF'))), h('details', {}, h('summary', {}, L('Show')), h('p', { class: 'mute pre' }, x.recipient), h('p', { class: 'pre' }, x.body)))) : empty(L('No letters yet.'))))
+    }
 
     function overview() {
       const clinicians = staff.filter((s) => (s.active ?? 1) && ['physician', 'nurse'].includes(s.role))
       return h('div', { class: 'two' },
         h('div', {},
-          card('Visits', d.encounters.length ? d.encounters.map((e) => h('div', { class: 'item row' }, h('div', {}, h('strong', {}, nice(e.type)), e.reason ? ', ' + e.reason : '', h('div', { class: 'mute' }, `${e.clinician}, ${when(e.started_at)}`)), h('span', { class: 'push' }, tag(nice(e.status), e.status === 'open' ? 'good' : '')),
-            e.status === 'open' && write && h('button', { class: 'small', onclick: guard(() => post(`/encounters/${e.id}/finish`, 'Visit finished')()) }, 'Finish'))) : empty('No visits yet.'),
-          can('patient:write') && fold('Start a visit', () => form([
-            ['type', 'Type', { choices: ['outpatient', 'telehealth', 'inpatient', 'procedure', 'follow_up'] }], ['clinicianId', 'Clinician', { choices: clinicians.map((s) => [s.id, s.name]), value: me.id }],
-            ['reason', 'Reason', { required: true, wide: true }], ['consentConfirmed', 'Telehealth only: identity checked and consent given for this visit', { type: 'checkbox', wide: true }],
-          ], 'Start visit', post(`/patients/${id}/encounters`, 'Visit started')))),
+          card(L('Visits'), d.encounters.length ? d.encounters.map((e) => h('div', { class: 'item row' }, h('div', {}, h('strong', {}, nice(e.type)), e.reason ? ', ' + e.reason : '', h('div', { class: 'mute' }, `${e.clinician}, ${when(e.started_at)}`)), h('span', { class: 'push' }, tag(nice(e.status), e.status === 'open' ? 'good' : '')),
+            e.status === 'open' && write && h('button', { class: 'small', onclick: guard(() => post(`/encounters/${e.id}/finish`, L('Visit finished'))()) }, L('Finish')))) : empty(L('No visits yet.')),
+          can('patient:write') && fold(L('Start a visit'), () => form([
+            ['type', L('Type'), { choices: ['outpatient', 'telehealth', 'inpatient', 'procedure', 'follow_up'] }], ['clinicianId', L('Clinician'), { choices: clinicians.map((s) => [s.id, s.name]), value: me.id }],
+            ['reason', L('Reason'), { required: true, wide: true }], ['consentConfirmed', L('Telehealth only: identity checked and consent given for this visit'), { type: 'checkbox', wide: true }],
+          ], L('Start visit'), post(`/patients/${id}/encounters`, L('Visit started'))))),
         ),
         d.clinical && h('div', {},
-          card('Allergies', d.allergies.map((a) => h('div', { class: 'item row' }, h('strong', {}, a.substance), a.reaction || '', h('span', { class: 'push' }, tag(nice(a.severity), a.severity === 'severe' ? 'bad' : 'warn')), write && withdraw('allergies', a))),
-            !d.allergies.length && (p.allergy_status === 'none_known' ? empty('No known allergies.') : write ? h('button', { onclick: guard(() => post(`/patients/${id}/allergies`)({ noneKnown: true })) }, 'Confirm: no known allergies') : empty('Not recorded.')),
-            write && fold('Add allergy', () => form([['substance', 'Substance', { required: true }], ['reaction', 'Reaction'], ['severity', 'Severity', { choices: ['unknown', 'mild', 'moderate', 'severe'] }]], 'Add', post(`/patients/${id}/allergies`)))),
-          card('Diagnoses', d.problems.length ? d.problems.map((x) => h('div', { class: 'item' }, h('strong', {}, x.icd10), ' ', x.description, h('div', { class: 'mute' }, `${x.onset_date ? 'Since ' + x.onset_date : when(x.recorded_at)}${x.status === 'resolved' ? ', resolved' : ''}`), write && h('div', { class: 'row' }, x.status === 'active' && h('button', { class: 'small', onclick: guard(() => post(`/problems/${x.id}/resolve`, 'Marked as resolved')()) }, 'Mark as resolved'), withdraw('problems', x)))) : empty('No diagnoses.'),
-            write && fold('Add diagnosis', () => form([['icd10', 'ICD-10 code', { required: true }], ['description', 'Description', { required: true }], ['onsetDate', 'Since', { type: 'date' }], visitField], 'Add', post(`/patients/${id}/problems`))))))
+          d.questionnaires.length ? card(L('Questionnaires from the patient'), d.questionnaires.map((x) => h('details', { class: 'item' }, h('summary', {}, L`For ${day(x.date)}, answered ${when(x.at)}`), answers(x.answers)))) : null,
+          card(L('Allergies'), d.allergies.map((a) => h('div', { class: 'item row' }, h('strong', {}, a.substance), a.reaction || '', h('span', { class: 'push' }, tag(nice(a.severity), a.severity === 'severe' ? 'bad' : 'warn')), write && withdraw('allergies', a))),
+            !d.allergies.length && (p.allergy_status === 'none_known' ? empty(L('No known allergies.')) : write ? h('button', { onclick: guard(() => post(`/patients/${id}/allergies`)({ noneKnown: true })) }, L('Confirm: no known allergies')) : empty(L('Not recorded.'))),
+            write && fold(L('Add allergy'), () => form([['substance', L('Substance'), { required: true }], ['reaction', L('Reaction')], ['severity', L('Severity'), { choices: ['unknown', 'mild', 'moderate', 'severe'] }]], L('Add'), post(`/patients/${id}/allergies`)))),
+          card(L('Diagnoses'), d.problems.length ? d.problems.map((x) => h('div', { class: 'item' }, h('strong', {}, x.icd10), ' ', x.description, h('div', { class: 'mute' }, (x.onset_date ? L`Since ${x.onset_date}` : when(x.recorded_at)) + (x.status === 'resolved' ? L(', resolved') : '')), write && h('div', { class: 'row' }, x.status === 'active' && h('button', { class: 'small', onclick: guard(() => post(`/problems/${x.id}/resolve`, L('Marked as resolved'))()) }, L('Mark as resolved')), withdraw('problems', x)))) : empty(L('No diagnoses.')),
+            write && fold(L('Add diagnosis'), () => form([['icd10', 'ICD-10 code', { required: true }], ['description', L('Description'), { required: true }], ['onsetDate', L('Since'), { type: 'date' }], visitField], L('Add'), post(`/patients/${id}/problems`))))))
     }
 
     function background() {
@@ -273,149 +425,151 @@
       const today = new Date().toISOString().slice(0, 10)
       return h('div', { class: 'two' },
         h('div', {},
-          card('Family and social history', list(d.history, 'history', (x) => [h('strong', {}, `${nice(x.kind)}: ${x.topic}`), ' ', x.detail, x.icd10 ? ` (${x.icd10})` : ''], 'Nothing recorded.'),
-            write && fold('Add history', () => form([['kind', 'Type', { choices: ['family', 'social'] }], ['topic', 'Relative, or topic such as tobacco', { required: true }], ['detail', 'Details', { required: true, wide: true }], ['icd10', 'ICD-10 code (optional)']], 'Add', post(`/patients/${id}/history`)))),
-          card('Procedures', list(d.procedures, 'procedures', (x) => [h('strong', {}, x.description), x.code ? ` ${x.code_system.toUpperCase()} ${x.code}` : '', h('div', { class: 'mute' }, [x.performed_on, x.performer].filter(Boolean).join(', '))], 'No procedures recorded.'),
-            write && fold('Add procedure', () => form([['description', 'Procedure', { required: true, wide: true }], ['performedOn', 'Date', { type: 'date', required: true, value: today }], ['performer', 'Performed by'], ['codeSystem', 'Code system', { choices: [['none', 'No code'], ['cpt', 'CPT'], ['cdt', 'CDT (dental)'], ['ops', 'OPS (Germany)']] }], ['code', 'Code'], visitField], 'Add', post(`/patients/${id}/procedures`))))),
-        card('Vaccinations', list(d.immunizations, 'immunizations', (x) => [h('div', { class: 'row' }, h('strong', {}, x.vaccine), x.status === 'refused' && tag('Refused', 'warn')), h('div', { class: 'mute' }, [x.occurred_on, x.given_here ? 'given here' : 'reported', x.lot && `lot ${x.lot}`, x.manufacturer].filter(Boolean).join(', '))], 'No vaccinations recorded.'),
-          write && fold('Add vaccination', () => form([['vaccine', 'Vaccine', { required: true }], ['cvx', 'CVX code'], ['status', 'Status', { choices: ['given', 'refused'] }], ['occurredOn', 'Date', { type: 'date', required: true, value: today }], ['lot', 'Lot / batch'], ['manufacturer', 'Manufacturer'], ['bodySite', 'Body site'], visitField, ['givenHere', 'Given here (needs the lot number)', { type: 'checkbox', wide: true }]], 'Add', post(`/patients/${id}/immunizations`)))))
+          card(L('Family and social history'), list(d.history, 'history', (x) => [h('strong', {}, `${nice(x.kind)}: ${x.topic}`), ' ', x.detail, x.icd10 ? ` (${x.icd10})` : ''], L('Nothing recorded.')),
+            write && fold(L('Add history'), () => form([['kind', L('Type'), { choices: ['family', 'social'] }], ['topic', L('Relative, or topic such as tobacco'), { required: true }], ['detail', L('Details'), { required: true, wide: true }], ['icd10', 'ICD-10 code (optional)']], L('Add'), post(`/patients/${id}/history`)))),
+          card(L('Procedures'), list(d.procedures, 'procedures', (x) => [h('strong', {}, x.description), x.code ? ` ${x.code_system.toUpperCase()} ${x.code}` : '', h('div', { class: 'mute' }, [x.performed_on, x.performer].filter(Boolean).join(', '))], L('No procedures recorded.')),
+            write && fold(L('Add procedure'), () => form([['description', L('Procedure'), { required: true, wide: true }], ['performedOn', L('Date'), { type: 'date', required: true, value: today }], ['performer', L('Performed by')], ['codeSystem', L('Code system'), { choices: [['none', L('No code')], ['cpt', 'CPT'], ['cdt', L('CDT (dental)')], ['ops', L('OPS (Germany)')]] }], ['code', L('Code')], visitField], L('Add'), post(`/patients/${id}/procedures`))))),
+        card(L('Vaccinations'), list(d.immunizations, 'immunizations', (x) => [h('div', { class: 'row' }, h('strong', {}, x.vaccine), x.status === 'refused' && tag(L('Refused'), 'warn')), h('div', { class: 'mute' }, [x.occurred_on, x.given_here ? L('given here') : L('reported'), x.lot && L`lot ${x.lot}`, x.manufacturer].filter(Boolean).join(', '))], L('No vaccinations recorded.')),
+          write && fold(L('Add vaccination'), () => form([['vaccine', L('Vaccine'), { required: true }], ['cvx', L('CVX code')], ['status', L('Status'), { choices: ['given', 'refused'] }], ['occurredOn', L('Date'), { type: 'date', required: true, value: today }], ['lot', L('Lot / batch')], ['manufacturer', L('Manufacturer')], ['bodySite', L('Body site')], visitField, ['givenHere', L('Given here (needs the lot number)'), { type: 'checkbox', wide: true }]], L('Add'), post(`/patients/${id}/immunizations`)))))
     }
 
     function vitals() {
       const sets = new Map()
       for (const o of d.observations.filter((x) => x.category === 'vital')) (sets.get(o.set_id) || sets.set(o.set_id, []).get(o.set_id)).push(o)
       return h('div', {},
-        write && card('Record vitals', form([
-          ['systolic', 'Systolic (mmHg)', { mode: 'numeric' }], ['diastolic', 'Diastolic (mmHg)', { mode: 'numeric' }], ['heartRate', 'Heart rate (/min)', { mode: 'numeric' }], ['respiratoryRate', 'Respiratory rate (/min)', { mode: 'numeric' }],
-          ['spo2', 'SpO2 (%)', { mode: 'numeric' }], ['oxygen', 'Supplemental oxygen', { choices: [['', 'Not recorded'], ['no', 'No, room air'], ['yes', 'Yes']] }], ['temperature', 'Temperature (°C)', { mode: 'decimal' }],
-          ['consciousness', 'Consciousness', { choices: [['', 'Not recorded'], 'alert', ['confused', 'New confusion'], ['voice', 'Responds to voice'], ['pain', 'Responds to pain'], 'unresponsive'] }],
-          ['weight', 'Weight (kg)', { mode: 'decimal' }], ['height', 'Height (cm)', { mode: 'decimal' }], ['pain', 'Pain (0-10)', { mode: 'numeric' }], visitField, ['pregnant', 'Patient is pregnant (no NEWS2 score)', { type: 'checkbox', wide: true }],
-        ], 'Save vitals', async (x) => {
+        write && card(L('Record vitals'), form([
+          ['systolic', L('Systolic (mmHg)'), { mode: 'numeric' }], ['diastolic', L('Diastolic (mmHg)'), { mode: 'numeric' }], ['heartRate', L('Heart rate (/min)'), { mode: 'numeric' }], ['respiratoryRate', L('Respiratory rate (/min)'), { mode: 'numeric' }],
+          ['spo2', L('SpO2 (%)'), { mode: 'numeric' }], ['oxygen', L('Supplemental oxygen'), { choices: [['', L('Not recorded')], ['no', L('No, room air')], ['yes', L('Yes')]] }], ['temperature', L('Temperature (°C)'), { mode: 'decimal' }],
+          ['consciousness', L('Consciousness'), { choices: [['', L('Not recorded')], 'alert', ['confused', L('New confusion')], ['voice', L('Responds to voice')], ['pain', L('Responds to pain')], 'unresponsive'] }],
+          ['weight', L('Weight (kg)'), { mode: 'decimal' }], ['height', L('Height (cm)'), { mode: 'decimal' }], ['pain', L('Pain (0-10)'), { mode: 'numeric' }], visitField, ['pregnant', L('Patient is pregnant (no NEWS2 score)'), { type: 'checkbox', wide: true }],
+        ], L('Save vitals'), async (x) => {
           const { oxygen, ...rest } = x
           const r = await api(`/patients/${id}/vitals`, 'POST', { ...rest, ...(oxygen ? { onOxygen: oxygen === 'yes' } : {}) })
-          toast(r.news2 ? `Saved. NEWS2 ${r.news2.score} (${r.news2.risk} risk)` : 'Saved. NEWS2 not scored.'); await reload()
-        }), h('p', { class: 'mute' }, 'NEWS2 needs respiratory rate, SpO2, oxygen, systolic, heart rate, temperature and consciousness, age 16 or over. It uses the standard oxygen scale: do not rely on it for patients with an 88-92 % target.')),
-        card('History', sets.size ? [...sets.values()].map((s) => h('div', { class: 'item' }, h('div', { class: 'mute' }, when(s[0].recorded_at)), h('div', { class: 'row' }, s.map((o) => tag(`${o.label} ${o.value}${o.unit ? ' ' + o.unit.replace('mm[Hg]', 'mmHg').replace('Cel', '°C').replace('{score}', '') : ''}${o.flag ? ` (${o.flag})` : ''}`, o.flag === 'critical' ? 'bad' : o.flag ? 'warn' : ''))))) : empty('No vitals yet.')))
+          toast(r.news2 ? L`Saved. NEWS2 ${r.news2.score} (${nice(r.news2.risk)} risk)` : L('Saved. NEWS2 not scored.')); await reload()
+        }), h('p', { class: 'mute' }, L('NEWS2 needs respiratory rate, SpO2, oxygen, systolic, heart rate, temperature and consciousness, age 16 or over. It uses the standard oxygen scale: do not rely on it for patients with an 88-92 % target.'))),
+        card(L('History'), sets.size ? [...sets.values()].map((s) => h('div', { class: 'item' }, h('div', { class: 'mute' }, when(s[0].recorded_at)), h('div', { class: 'row' }, s.map((o) => tag(`${L(o.label)} ${L(o.value)}${o.unit ? ' ' + o.unit.replace('mm[Hg]', 'mmHg').replace('Cel', '°C').replace('{score}', '') : ''}${o.flag ? ` (${nice(o.flag)})` : ''}`, o.flag === 'critical' ? 'bad' : o.flag ? 'warn' : ''))))) : empty(L('No vitals yet.'))))
     }
 
     function notes() {
       const templates = {
-        consultation: 'Presenting complaint:\n\nHistory:\n\nExamination:\n\nAssessment:\n\nPlan:\n', progress: 'Subjective:\n\nObjective:\n\nAssessment:\n\nPlan:\n',
-        operative: 'Indication:\n\nProcedure:\n\nTeam:\n\nAnaesthesia:\n\nFindings:\n\nTechnique:\n\nImplants / batches (record under Implants):\n\nBlood loss / complications:\n\nPost-operative orders:\n',
-        nursing: 'Situation:\n\nObservation:\n\nCare given:\n\nHandover:\n', discharge: 'Diagnosis:\n\nProcedure and course:\n\nMedication at discharge:\n\nWound and activity advice:\n\nWarning signs and who to call:\n\nFlight and travel advice:\n\nFollow-up:\n', psychotherapy: '',
+        consultation: L('Presenting complaint:\n\nHistory:\n\nExamination:\n\nAssessment:\n\nPlan:\n'), progress: L('Subjective:\n\nObjective:\n\nAssessment:\n\nPlan:\n'),
+        operative: L('Indication:\n\nProcedure:\n\nTeam:\n\nAnaesthesia:\n\nFindings:\n\nTechnique:\n\nImplants / batches (record under Implants):\n\nBlood loss / complications:\n\nPost-operative orders:\n'),
+        nursing: L('Situation:\n\nObservation:\n\nCare given:\n\nHandover:\n'), discharge: L('Diagnosis:\n\nProcedure and course:\n\nMedication at discharge:\n\nWound and activity advice:\n\nWarning signs and who to call:\n\nFlight and travel advice:\n\nFollow-up:\n'), psychotherapy: '',
       }
-      const body = (n) => (n.body === null ? h('p', { class: 'mute' }, n.type === 'psychotherapy' ? 'Private to the author.' : 'Unsigned draft of a colleague.') : h('p', { class: 'pre' }, n.body))
+      const body = (n) => (n.body === null ? h('p', { class: 'mute' }, n.type === 'psychotherapy' ? L('Private to the author.') : L('Unsigned draft of a colleague.')) : h('p', { class: 'pre' }, n.body))
       const newNote = () => {
-        const f = form([['type', 'Type', { choices: Object.keys(templates) }], visitField, ['body', 'Text', { type: 'area', wide: true, value: templates.consultation }]], 'Save draft', post(`/patients/${id}/notes`, 'Draft saved'))
+        const f = form([['type', L('Type'), { choices: Object.keys(templates) }], visitField, ['body', L('Text'), { type: 'area', wide: true, value: templates.consultation }]], L('Save draft'), post(`/patients/${id}/notes`, L('Draft saved')))
+        expand(f.inputs.body)
         f.inputs.type.addEventListener('change', () => { const t = f.inputs.body; if (!t.value.trim() || Object.values(templates).includes(t.value)) t.value = templates[f.inputs.type.value] })
         return f
       }
-      return card('Notes', write && fold('New note', newNote), d.notes.filter((n) => !n.parent_id).map((n) => h('div', { class: 'item' },
+      return card(L('Notes'), write && fold(L('New note'), newNote), d.notes.filter((n) => !n.parent_id).map((n) => h('div', { class: 'item' },
         h('div', { class: 'row' }, h('h3', {}, nice(n.type)), tag(nice(n.status), n.status === 'signed' ? 'good' : 'warn'), h('span', { class: 'mute push' }, `${n.author}, ${when(n.signed_at || n.updated_at)}`)),
         n.status === 'draft' && n.author_id === me.id
           ? (() => {
               let version = n.version
               const saveIt = async (x) => { version = (await api('/notes/' + n.id, 'PUT', { ...x, version })).version }
-              const f = form([['body', 'Text', { type: 'area', wide: true, value: n.body }]], 'Save draft', async (x) => { await saveIt(x); toast('Draft saved') })
-              f.append(h('button', { type: 'button', onclick: guard(async () => { await saveIt({ body: f.inputs.body.value }); if (confirm('Sign this note? Signed notes cannot be changed.')) await post(`/notes/${n.id}/sign`, 'Signed')({ version }) }) }, 'Save and sign'))
+              const f = form([['body', L('Text'), { type: 'area', wide: true, value: n.body }]], L('Save draft'), async (x) => { await saveIt(x); toast(L('Draft saved')) })
+              expand(f.inputs.body); f.append(h('button', { type: 'button', onclick: guard(async () => { await saveIt({ body: f.inputs.body.value }); if (confirm(L('Sign this note? Signed notes cannot be changed.'))) await post(`/notes/${n.id}/sign`, L('Signed'))({ version }) }) }, L('Save and sign')))
               return f
             })()
           : body(n),
-        d.notes.filter((x) => x.parent_id === n.id).reverse().map((x) => h('div', { class: 'box warn' }, h('div', { class: 'mute' }, `Addendum, ${x.author}, ${when(x.signed_at)}`), body(x))),
-        n.status === 'signed' && n.body !== null && write && fold('Add addendum', () => form([['body', 'Addendum (signed when saved)', { type: 'area', wide: true }]], 'Sign addendum', post(`/notes/${n.id}/addendum`, 'Addendum signed'))))), !d.notes.length && empty('No notes yet.'))
+        d.notes.filter((x) => x.parent_id === n.id).reverse().map((x) => h('div', { class: 'box warn' }, h('div', { class: 'mute' }, L`Addendum, ${x.author}, ${when(x.signed_at)}`), body(x))),
+        n.status === 'signed' && n.body !== null && write && fold(L('Add addendum'), () => form([['body', L('Addendum (signed when saved)'), { type: 'area', wide: true }]], L('Sign addendum'), post(`/notes/${n.id}/addendum`, L('Addendum signed')))))), !d.notes.length && empty(L('No notes yet.')))
     }
 
     function medication() {
-      const show = (alerts) => h('div', { class: 'box alerts wide ' + (alerts.some((a) => a.level !== 'info') ? 'bad' : 'warn') }, h('strong', {}, 'Safety check'), h('ul', {}, alerts.map((a) => h('li', {}, a.message))))
+      const show = (alerts) => h('div', { class: 'box alerts wide ' + (alerts.some((a) => a.level !== 'info') ? 'bad' : 'warn') }, h('strong', {}, L('Safety check')), h('ul', {}, alerts.map((a) => h('li', {}, alertText(a.message)))))
       return h('div', {},
-        can('prescribe') && (visit ? card('Prescribe', h('p', { class: 'mute' }, 'The interaction database covers 21 medicines. Anything else is reported as not checked.'), form([
-          visitField, ['drugName', 'Medicine', { required: true }], ['dose', 'Dose', { required: true }], ['route', 'Route', { choices: ['oral', 'subcutaneous', 'intramuscular', 'intravenous', 'topical', 'inhaled', 'rectal', 'ophthalmic', 'other'] }], ['frequency', 'Frequency', { required: true }],
-          ['durationDays', 'Days', { mode: 'numeric' }], ['drugCode', 'National drug code (optional)'], ['instructions', 'Instructions', { wide: true }], ['controlled', 'Controlled medicine', { type: 'checkbox', wide: true }], ['overrideReason', 'Reason for overriding a safety alert', { wide: true }],
-        ], 'Check and prescribe', async (x, el) => {
+        can('prescribe') && (visit ? card(L('Prescribe'), h('p', { class: 'mute' }, L('The interaction database covers 21 medicines. Anything else is reported as not checked.')), form([
+          visitField, ['drugName', L('Medicine'), { required: true }], ['dose', L('Dose'), { required: true }], ['route', L('Route'), { choices: ['oral', 'subcutaneous', 'intramuscular', 'intravenous', 'topical', 'inhaled', 'rectal', 'ophthalmic', 'other'] }], ['frequency', L('Frequency'), { required: true }],
+          ['durationDays', L('Days'), { mode: 'numeric' }], ['drugCode', L('National drug code (optional)')], ['instructions', L('Instructions'), { wide: true }], ['controlled', L('Controlled medicine'), { type: 'checkbox', wide: true }], ['overrideReason', L('Reason for overriding a safety alert'), { wide: true }],
+        ], L('Check and prescribe'), async (x, el) => {
           el.querySelector('.alerts')?.remove()
-          try { const r = await api(`/patients/${id}/prescriptions`, 'POST', x); toast(r.alerts.length ? 'Prescribed. ' + r.alerts[r.alerts.length - 1].message : 'Prescribed. No alerts.'); await reload() }
+          try { const r = await api(`/patients/${id}/prescriptions`, 'POST', x); toast(r.alerts.length ? L('Prescribed. ') + alertText(r.alerts[r.alerts.length - 1].message) : L('Prescribed. No alerts.')); await reload() }
           catch (e) { if (e.alerts) el.prepend(show(e.alerts)); throw e }
-        })) : card('Prescribe', empty('Start a visit first. Prescriptions belong to a visit.'))),
-        card('Medication', d.prescriptions.length ? d.prescriptions.map((m) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, m.drug_name), `${m.dose}, ${m.route}, ${m.frequency}${m.duration_days ? `, ${m.duration_days} days` : ''}`, h('span', { class: 'push' }, m.controlled ? tag('Controlled', 'warn') : '', ' ', tag(nice(m.status), m.status === 'active' ? 'good' : ''))),
-          h('div', { class: 'mute' }, `${m.prescriber}, ${when(m.prescribed_at)}`, m.instructions ? `. ${m.instructions}` : '', m.stop_reason ? `. Stopped: ${m.stop_reason}` : ''),
-          m.alerts.length ? h('div', { class: 'mute' }, 'At prescribing: ', m.alerts.map((a) => a.message).join(' '), m.override_reason ? ` Reason given: ${m.override_reason}` : '') : null,
-          m.status === 'active' && can('prescribe') && fold('Stop', () => form([['reason', 'Reason', { required: true }]], 'Stop medicine', post(`/prescriptions/${m.id}/stop`, 'Stopped'))))) : empty('No medication.')))
+        })) : card(L('Prescribe'), empty(L('Start a visit first. Prescriptions belong to a visit.')))),
+        card(L('Medication'), d.prescriptions.length ? d.prescriptions.map((m) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, m.drug_name), `${m.dose}, ${nice(m.route)}, ${m.frequency}${m.duration_days ? L`, ${m.duration_days} days` : ''}`, h('span', { class: 'push' }, m.controlled ? tag(L('Controlled'), 'warn') : '', ' ', tag(nice(m.status), m.status === 'active' ? 'good' : ''))),
+          h('div', { class: 'mute' }, `${m.prescriber}, ${when(m.prescribed_at)}`, m.instructions ? `. ${m.instructions}` : '', m.stop_reason ? L`. Stopped: ${m.stop_reason}` : ''),
+          m.alerts.length ? h('div', { class: 'mute' }, L('At prescribing: '), m.alerts.map((a) => alertText(a.message)).join(' '), m.override_reason ? L` Reason given: ${m.override_reason}` : '') : null,
+          m.status === 'active' && can('prescribe') && fold(L('Stop'), () => form([['reason', L('Reason'), { required: true }]], L('Stop medicine'), post(`/prescriptions/${m.id}/stop`, L('Stopped')))))) : empty(L('No medication.'))))
     }
 
     function orders() {
       const values = (o) => d.observations.filter((x) => x.order_id === o.id)
       const resultForm = (o) => {
         const lines = h('div', { class: 'wide' })
-        const line = () => { const r = h('div', { class: 'grid item' }, [['label', 'Test'], ['value', 'Value'], ['unit', 'Unit'], ['refRange', 'Reference'], ['loinc', 'LOINC']].map(([k, l]) => h('label', {}, h('span', {}, l), h('input', { 'data-k': k }))), h('label', {}, h('span', {}, 'Flag'), h('select', { 'data-k': 'flag' }, [['', 'Normal'], 'low', 'high', 'abnormal', 'critical'].map((c) => (Array.isArray(c) ? h('option', { value: c[0] }, c[1]) : h('option', { value: c }, nice(c))))))); lines.append(r) }
+        const line = () => { const r = h('div', { class: 'grid item' }, [['label', L('Test')], ['value', L('Value')], ['unit', L('Unit')], ['refRange', L('Reference')], ['loinc', 'LOINC']].map(([k, l]) => h('label', {}, h('span', {}, l), h('input', { 'data-k': k }))), h('label', {}, h('span', {}, L('Flag')), h('select', { 'data-k': 'flag' }, [['', L('Normal')], 'low', 'high', 'abnormal', 'critical'].map((c) => (Array.isArray(c) ? h('option', { value: c[0] }, c[1]) : h('option', { value: c }, nice(c))))))); lines.append(r) }
         if (o.category === 'lab') line()
-        const f = form([['report', o.category === 'lab' ? 'Comment' : 'Report', { type: 'area', wide: true }], ['critical', 'Critical finding', { type: 'checkbox', wide: true }]], 'Save result', async (x) => {
+        const f = form([['report', o.category === 'lab' ? L('Comment') : L('Report'), { type: 'area', wide: true }], ['critical', L('Critical finding'), { type: 'checkbox', wide: true }]], L('Save result'), async (x) => {
           const v = [...lines.children].map((r) => Object.fromEntries([...r.querySelectorAll('[data-k]')].map((i) => [i.dataset.k, i.value]))).filter((r) => r.label || r.value)
-          await post(`/orders/${o.id}/result`, 'Result saved')({ ...x, values: v })
+          await post(`/orders/${o.id}/result`, L('Result saved'))({ ...x, values: v })
         })
-        f.prepend(lines, h('button', { type: 'button', class: 'small', onclick: line }, 'Add value'))
+        f.prepend(lines, h('button', { type: 'button', class: 'small', onclick: line }, L('Add value')))
         return f
       }
       return h('div', {},
-        can('order') && card('New order', form([['category', 'Type', { choices: ['lab', 'imaging', 'procedure', 'referral'] }], ['description', 'Order', { required: true }], ['code', 'Code (CPT / LOINC)'], ['priority', 'Priority', { choices: ['routine', 'urgent', ['stat', 'Immediately']] }], ['indication', 'Clinical question'], visitField], 'Order', post(`/patients/${id}/orders`, 'Ordered'))),
-        card('Orders and results', d.orders.length ? d.orders.map((o) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, o.description), tag(nice(o.category)), o.priority !== 'routine' && tag(nice(o.priority), 'warn'), o.has_critical ? tag('Critical', 'bad') : null, h('span', { class: 'push' }, tag(o.status === 'resulted' ? 'Waiting for review' : nice(o.status), o.status === 'reviewed' ? 'good' : o.status === 'resulted' ? 'warn' : ''))),
+        can('order') && card(L('New order'), form([['category', L('Type'), { choices: ['lab', 'imaging', 'procedure', 'referral'] }], ['description', L('Order'), { required: true }], ['code', L('Code (CPT / LOINC)')], ['priority', L('Priority'), { choices: ['routine', 'urgent', ['stat', L('Immediately')]] }], ['indication', L('Clinical question')], visitField], L('Order'), post(`/patients/${id}/orders`, L('Ordered')))),
+        card(L('Orders and results'), d.orders.length ? d.orders.map((o) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, o.description), tag(nice(o.category)), o.priority !== 'routine' && tag(nice(o.priority), 'warn'), o.has_critical ? tag(L('Critical'), 'bad') : null, h('span', { class: 'push' }, tag(o.status === 'resulted' ? L('Waiting for review') : nice(o.status), o.status === 'reviewed' ? 'good' : o.status === 'resulted' ? 'warn' : ''))),
           h('div', { class: 'mute' }, `${o.ordered_by_name}, ${when(o.ordered_at)}`, o.indication ? `. ${o.indication}` : ''),
-          values(o).length ? table(['Test', 'Value', 'Reference', ''], values(o).map((v) => cells(v.label, `${v.value} ${v.unit || ''}`, v.ref_range || '', v.flag ? tag(nice(v.flag), v.flag === 'critical' ? 'bad' : 'warn') : ''))) : null,
+          values(o).length ? table([L('Test'), L('Value'), L('Reference'), ''], values(o).map((v) => cells(v.label, `${v.value} ${v.unit || ''}`, v.ref_range || '', v.flag ? tag(nice(v.flag), v.flag === 'critical' ? 'bad' : 'warn') : ''))) : null,
           o.report ? h('p', { class: 'pre' }, o.report) : null,
-          o.status === 'ordered' && write && fold('Enter result', () => resultForm(o)), o.status === 'resulted' && can('order') && h('button', { class: 'main small', onclick: guard(() => post(`/orders/${o.id}/review`, 'Marked as reviewed')()) }, 'Mark as reviewed'))) : empty('No orders yet.')))
+          o.status === 'ordered' && write && fold(L('Enter result'), () => resultForm(o)), o.status === 'resulted' && can('order') && h('button', { class: 'main small', onclick: guard(() => post(`/orders/${o.id}/review`, L('Marked as reviewed'))()) }, L('Mark as reviewed')))) : empty(L('No orders yet.'))))
     }
 
     function implants() {
-      return card('Implants, injectables and batches', d.devices.length ? table(['Product', 'Manufacturer', 'Lot', 'Serial', 'Site', 'Used on'], d.devices.map((x) => cells([x.name, ' ', tag(nice(x.kind))], x.manufacturer, x.lot, x.serial || '', x.body_site || '', x.used_on))) : empty('Nothing recorded.'),
-        write && fold('Add product', () => form([['kind', 'Type', { choices: ['implant', 'injectable', 'stapler', 'mesh', 'other'] }], ['name', 'Product', { required: true }], ['manufacturer', 'Manufacturer', { required: true }], ['lot', 'Lot / batch', { required: true }], ['serial', 'Serial number'], ['udi', 'UDI'], ['bodySite', 'Body site'], ['usedOn', 'Used on', { type: 'date', required: true, value: new Date().toISOString().slice(0, 10) }], visitField], 'Add', post(`/patients/${id}/devices`))))
+      return card(L('Implants, injectables and batches'), d.devices.length ? table([L('Product'), L('Manufacturer'), L('Lot'), L('Serial'), L('Site'), L('Used on')], d.devices.map((x) => cells([x.name, ' ', tag(nice(x.kind))], x.manufacturer, x.lot, x.serial || '', x.body_site || '', x.used_on))) : empty(L('Nothing recorded.')),
+        write && fold(L('Add product'), () => form([['kind', L('Type'), { choices: ['implant', 'injectable', 'stapler', 'mesh', 'other'] }], ['name', L('Product'), { required: true }], ['manufacturer', L('Manufacturer'), { required: true }], ['lot', L('Lot / batch'), { required: true }], ['serial', L('Serial number')], ['udi', 'UDI'], ['bodySite', L('Body site')], ['usedOn', L('Used on'), { type: 'date', required: true, value: new Date().toISOString().slice(0, 10) }], visitField], L('Add'), post(`/patients/${id}/devices`))))
     }
 
     function privacy() {
       return h('div', { class: 'two' },
-        card('Consents', d.consents.length ? d.consents.map((x) => h('div', { class: 'item' }, h('strong', {}, nice(x.type)), ' ', tag(nice(x.status), x.status === 'granted' ? 'good' : 'bad'), h('div', { class: 'mute' }, `${nice(x.method)}, ${x.recorded_by_name}, ${when(x.recorded_at)}`, x.detail ? `. ${x.detail}` : ''))) : empty('No consents recorded.'),
-          can('patient:write') && fold('Record consent', () => form([['type', 'For', { choices: ['treatment', 'procedure', 'telehealth', 'photography', 'recording', 'cross_border_sharing', 'marketing'] }], ['status', 'Decision', { choices: ['granted', 'withdrawn'] }], ['method', 'How', { choices: ['written', 'electronic', 'verbal'] }], ['detail', 'Details', { wide: true }]], 'Record', post(`/patients/${id}/consents`)))),
-        write && card('Access', form([['restricted', 'Restrict this record to the care team', { type: 'checkbox', wide: true, checked: !!p.restricted }], ['vip', 'VIP: always restricted, and nothing goes to the health information exchange', { type: 'checkbox', wide: true, checked: !!p.vip }], ['hieOptOut', 'Patient opts out of health information exchange', { type: 'checkbox', wide: true, checked: !!p.hie_opt_out }]], 'Save', post(`/patients/${id}/privacy`)),
-          fold('Add a colleague to the care team', () => form([['staffId', 'Colleague', { choices: staff.filter((s) => ['physician', 'nurse'].includes(s.role)).map((s) => [s.id, s.name]) }]], 'Add', post(`/patients/${id}/care-team`))))) 
+        card(L('Consents'), d.consents.length ? d.consents.map((x) => h('div', { class: 'item' }, h('strong', {}, nice(x.type)), ' ', tag(nice(x.status), x.status === 'granted' ? 'good' : 'bad'), h('div', { class: 'mute' }, `${nice(x.method)}, ${x.recorded_by_name}, ${when(x.recorded_at)}`, x.detail ? `. ${x.detail}` : ''))) : empty(L('No consents recorded.')),
+          can('patient:write') && fold(L('Record consent'), () => form([['type', L('For'), { choices: ['treatment', 'procedure', 'telehealth', 'photography', 'recording', 'cross_border_sharing', 'marketing'] }], ['status', L('Decision'), { choices: ['granted', 'withdrawn'] }], ['method', L('How'), { choices: ['written', 'electronic', 'verbal'] }], ['detail', L('Details'), { wide: true }]], L('Record'), post(`/patients/${id}/consents`)))),
+        write && card(L('Access'), form([['restricted', L('Restrict this record to the care team'), { type: 'checkbox', wide: true, checked: !!p.restricted }], ['vip', 'VIP: always restricted, and nothing goes to the health information exchange', { type: 'checkbox', wide: true, checked: !!p.vip }], ['hieOptOut', L('Patient opts out of health information exchange'), { type: 'checkbox', wide: true, checked: !!p.hie_opt_out }]], L('Save'), post(`/patients/${id}/privacy`)),
+          fold(L('Add a colleague to the care team'), () => form([['staffId', L('Colleague'), { choices: staff.filter((s) => ['physician', 'nurse'].includes(s.role)).map((s) => [s.id, s.name]) }]], L('Add'), post(`/patients/${id}/care-team`))))) 
     }
 
     function details() {
-      const insurance = card('Insurance', d.coverages.length ? d.coverages.map((x) => h('div', { class: 'item' }, h('strong', {}, x.payer), ' ', x.plan || '', h('div', { class: 'mute' }, [x.member_no && `Member ${x.member_no}`, x.valid_from && `from ${x.valid_from}`, x.valid_to && `until ${x.valid_to}`].filter(Boolean).join(', ')), can('patient:write') && withdraw('coverages', x))) : empty('No insurance recorded.'),
-        can('patient:write') && fold('Add insurance', () => form([['payer', 'Insurer', { required: true }], ['payerCode', 'Insurer code'], ['memberNo', 'Member number'], ['plan', 'Plan'], ['validFrom', 'Valid from', { type: 'date' }], ['validTo', 'Valid until', { type: 'date' }]], 'Add', post(`/patients/${id}/coverages`))))
-      return h('div', {}, card('Personal details', can('patient:write')
-        ? form(patientFields(p, d.identifiers), 'Save', async (x) => { await api('/patients/' + id, 'PUT', patientBody(x)); toast('Saved'); await reload() })
-        : table(['', ''], [cells('Phone', p.phone || ''), cells('Email', p.email || ''), cells('Address', p.address || '')])), insurance)
+      const insurance = card(L('Insurance'), d.coverages.length ? d.coverages.map((x) => h('div', { class: 'item' }, h('strong', {}, x.payer), ' ', x.plan || '', h('div', { class: 'mute' }, [x.member_no && L`Member ${x.member_no}`, x.valid_from && L`from ${x.valid_from}`, x.valid_to && L`until ${x.valid_to}`].filter(Boolean).join(', ')), can('patient:write') && withdraw('coverages', x))) : empty(L('No insurance recorded.')),
+        can('patient:write') && fold(L('Add insurance'), () => form([['payer', L('Insurer'), { required: true }], ['payerCode', L('Insurer code')], ['memberNo', L('Member number')], ['plan', L('Plan')], ['validFrom', L('Valid from'), { type: 'date' }], ['validTo', L('Valid until'), { type: 'date' }]], L('Add'), post(`/patients/${id}/coverages`))))
+      return h('div', {}, card(L('Personal details'), can('patient:write')
+        ? form(patientFields(p, d.identifiers), L('Save'), async (x) => { await api('/patients/' + id, 'PUT', patientBody(x)); toast(L('Saved')); await reload() })
+        : table(['', ''], [cells(L('Phone'), p.phone || ''), cells(L('Email'), p.email || ''), cells(L('Address'), p.address || '')])), insurance)
     }
   }
 
   // --- Other pages ---
   function recall() {
     const out = h('div', {})
-    shell('recall', h('h1', {}, 'Batch recall'), h('p', { class: 'mute' }, 'Find every patient who received a product from one lot.'), card(null, form([['lot', 'Lot / batch number', { required: true }]], 'Search', async (d) => {
+    shell('recall', h('h1', {}, L('Batch recall')), h('p', { class: 'mute' }, L('Find every patient who received a product from one lot.')), card(null, form([['lot', L('Lot / batch number'), { required: true }]], L('Search'), async (d) => {
       const rows = await api('/devices/recall?lot=' + encodeURIComponent(d.lot))
-      out.replaceChildren(card(`${rows.length} found`, rows.length ? table(['Patient', 'MRN', 'Product', 'Used on', 'Contact', 'Language'], rows.map((r) => cells(fullName(r), r.mrn, `${r.manufacturer} ${r.name}`, r.used_on, [r.phone, r.email].filter(Boolean).join(', '), r.language))) : empty('Nobody received this lot here.')))
+      out.replaceChildren(card(L`${rows.length} found`, rows.length ? table([L('Patient'), 'MRN', L('Product'), L('Used on'), L('Contact'), L('Language')], rows.map((r) => cells(fullName(r), r.mrn, `${r.manufacturer} ${r.name}`, r.used_on, [r.phone, r.email].filter(Boolean).join(', '), r.language))) : empty(L('Nobody received this lot here.'))))
     })), out)
   }
   async function exchange() {
     const rows = await api('/hie/messages')
-    const s = { ready: ['Complete', 'good'], incomplete: ['Data missing', 'warn'], held_opt_out: ['Patient opted out', ''] }
-    shell('exchange', h('h1', {}, 'Health information exchange'), h('div', { class: 'box warn' }, 'Preparation only: messages are drafted and checked here, but nothing is sent to NABIDH yet.'),
-      card(null, rows.length ? table(['When', 'MRN', 'Message', 'State', 'Missing'], rows.map((r) => cells(when(r.created_at), r.mrn, r.message_type, tag(...s[r.status]), r.issues.join(', ')))) : empty('No messages yet.')))
+    const s = { ready: [L('Complete'), 'good'], incomplete: [L('Data missing'), 'warn'], held_opt_out: [L('Patient opted out'), ''] }
+    shell('exchange', h('h1', {}, L('Health information exchange')), h('div', { class: 'box warn' }, L('Preparation only: messages are drafted and checked here, but nothing is sent to NABIDH yet.')),
+      card(null, rows.length ? table([L('When'), 'MRN', L('Message'), L('State'), L('Missing')], rows.map((r) => cells(when(r.created_at), r.mrn, r.message_type, tag(...s[r.status]), r.issues.join(', ')))) : empty(L('No messages yet.'))))
   }
   async function staffPage() {
-    staff = await api('/staff')
-    shell('staff', h('h1', {}, 'Staff'), h('br'), card(null, table(['Name', 'Role', 'Email', 'Licence', 'Two-step login', ''], staff.map((s) => cells(s.name, nice(s.role), s.email, s.license_no || '', s.mfa_on ? tag('On', 'good') : tag('Not set up', 'warn'), s.id === me.id ? 'You' : h('div', { class: 'row' }, s.mfa_on && h('button', { class: 'small', onclick: guard(async () => { if (!confirm(`Reset two-step login for ${s.name}? Make sure it is really them who asked.`)) return; await api(`/staff/${s.id}/reset-mfa`, 'POST'); toast('Reset. They set it up again at the next sign-in.'); await staffPage() }) }, 'Reset two-step login'), h('button', { class: 'small', onclick: guard(async () => { await api(`/staff/${s.id}/active`, 'POST', { active: !s.active }); await staffPage() }) }, s.active ? 'Deactivate' : 'Activate')))))),
-      card('Add staff member', form([['name', 'Name', { required: true }], ['email', 'Email', { type: 'email', required: true }], ['role', 'Role', { choices: ['physician', 'nurse', 'reception', 'auditor', 'admin'] }], ['licenseNo', 'Licence number'], ['password', 'First password (12+ characters)', { type: 'password', required: true, auto: 'new-password' }]], 'Add', async (d) => { await api('/staff', 'POST', d); toast('Added'); await staffPage() })))
+    staff = await api('/staff'); cal = await api('/calendar')
+    const profile = (s) => (s.role !== 'physician' ? '' : h('select', { 'aria-label': L`Public profile of ${s.name}`, onchange: guard(async (e) => { try { await api(`/staff/${s.id}/doctor`, 'POST', { doctorId: e.target.value || null }); toast(L('Saved')) } finally { await staffPage() } }) }, h('option', { value: '' }, L('No public profile')), cal.doctors.map((d) => h('option', { value: d.id, selected: d.id === s.doctor_id }, d.name))))
+    shell('staff', h('h1', {}, L('Staff')), h('br'), card(null, table([L('Name'), L('Role'), L('Email'), L('Licence'), L('Public profile'), L('Two-step login'), ''], staff.map((s) => cells(s.name, nice(s.role), s.email, s.license_no || '', profile(s), s.mfa_on ? tag(L('On'), 'good') : tag(L('Not set up'), 'warn'), s.id === me.id ? L('You') : h('div', { class: 'row' }, s.mfa_on && h('button', { class: 'small', onclick: guard(async () => { if (!confirm(L`Reset two-step login for ${s.name}? Make sure it is really them who asked.`)) return; await api(`/staff/${s.id}/reset-mfa`, 'POST'); toast(L('Reset. They set it up again at the next sign-in.')); await staffPage() }) }, L('Reset two-step login')), h('button', { class: 'small', onclick: guard(async () => { await api(`/staff/${s.id}/active`, 'POST', { active: !s.active }); await staffPage() }) }, s.active ? L('Deactivate') : L('Activate'))))))),
+      card(L('Add staff member'), form([['name', L('Name'), { required: true }], ['email', L('Email'), { type: 'email', required: true }], ['role', L('Role'), { choices: ['physician', 'nurse', 'reception', 'auditor', 'admin'] }], ['licenseNo', L('Licence number')], ['password', L('First password (12+ characters)'), { type: 'password', required: true, auto: 'new-password' }]], L('Add'), async (d) => { await api('/staff', 'POST', d); toast(L('Added')); await staffPage() })))
   }
   async function audit(f = {}) {
     const [rows, urgent] = await Promise.all([api('/audit?' + new URLSearchParams(Object.entries(f).filter(([, v]) => v))), api('/audit/emergencies')])
     me.emergenciesToReview = can('audit:review') ? urgent.filter((r) => !r.reviewed_at).length : 0
     const state = h('span', {}, '')
-    shell('audit', h('div', { class: 'row' }, h('h1', {}, 'Access log'), state, h('button', { class: 'push', onclick: guard(async () => { const v = await api('/audit/verify'); state.replaceChildren(v.intact ? tag(`Intact, ${v.entries} entries`, 'good') : tag(`Changed at entry ${v.brokenAt}`, 'bad'), h('div', { class: 'mute' }, v.copies === null ? 'No second copy is set up. Write this fingerprint down somewhere else: ' : `Compared with ${v.copies} copies in the second store. Fingerprint: `, h('code', {}, v.head))) }) }, 'Check integrity')), h('br'),
-      card('Emergency access', urgent.length ? urgent.map((r) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, r.staff), `opened ${r.mrn}`, h('span', { class: 'push' }, r.reviewed_at ? tag(nice(r.review_outcome), r.review_outcome === 'justified' ? 'good' : 'bad') : tag('To review', 'warn'))),
-        h('p', {}, r.reason), h('div', { class: 'mute' }, `${when(r.created_at)}, ${r.actions} recorded actions${r.reviewed_at ? `. Reviewed by ${r.reviewer}: ${r.review_note}` : ''}`),
-        !r.reviewed_at && can('audit:review') && fold('Review', () => form([['outcome', 'Result', { choices: ['justified', 'not_justified'] }], ['note', 'Note', { required: true, wide: true }]], 'Save review', async (x) => { await api(`/audit/emergencies/${r.id}/review`, 'POST', x); toast('Reviewed'); await audit(f) })))) : empty('Emergency access has not been used.')),
-      card('All activity', form([['mrn', 'Record (MRN)', { value: f.mrn }], ['staffId', 'Staff member', { choices: [['', 'Everyone'], ...staff.map((s) => [s.id, s.name])], value: f.staffId || '' }], ['only', 'Show', { choices: [['', 'Everything'], ['emergency', 'Emergency access'], ['sensitive', 'Restricted records'], ['outside_care', 'Charts opened outside the care team'], ['denied', 'Refused access and failed logins']], value: f.only || '' }]], 'Filter', async (d) => audit({ ...d, mrn: d.mrn.trim() })),
-        table(['When', 'Who', 'Action', 'Patient', 'Detail'], rows.map((r) => cells(when(r.at), [r.staff || '', h('div', { class: 'mute' }, nice(r.staff_role))], [`${nice(r.action)}: ${nice(r.resource)} `, r.break_glass ? tag('Emergency', 'bad') : ''], r.mrn || '', r.detail || '')))))
+    shell('audit', h('div', { class: 'row' }, h('h1', {}, L('Access log')), state, h('button', { class: 'push', onclick: guard(async () => { const v = await api('/audit/verify'); state.replaceChildren(v.intact ? tag(L`Intact, ${v.entries} entries`, 'good') : tag(L`Changed at entry ${v.brokenAt}`, 'bad'), h('div', { class: 'mute' }, v.copies === null ? L('No second copy is set up. Write this fingerprint down somewhere else: ') : L`Compared with ${v.copies} copies in the second store. Fingerprint: `, h('code', {}, v.head))) }) }, L('Check integrity'))), h('br'),
+      card(L('Emergency access'), urgent.length ? urgent.map((r) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, r.staff), L`opened ${r.mrn}`, h('span', { class: 'push' }, r.reviewed_at ? tag(nice(r.review_outcome), r.review_outcome === 'justified' ? 'good' : 'bad') : tag(L('To review'), 'warn'))),
+        h('p', {}, r.reason), h('div', { class: 'mute' }, L`${when(r.created_at)}, ${r.actions} recorded actions` + (r.reviewed_at ? L`. Reviewed by ${r.reviewer}: ${r.review_note}` : '')),
+        !r.reviewed_at && can('audit:review') && fold(L('Review'), () => form([['outcome', L('Result'), { choices: ['justified', 'not_justified'] }], ['note', L('Note'), { required: true, wide: true }]], L('Save review'), async (x) => { await api(`/audit/emergencies/${r.id}/review`, 'POST', x); toast(L('Reviewed')); await audit(f) })))) : empty(L('Emergency access has not been used.'))),
+      card(L('All activity'), form([['mrn', L('Record (MRN)'), { value: f.mrn }], ['staffId', L('Staff member'), { choices: [['', L('Everyone')], ...staff.map((s) => [s.id, s.name])], value: f.staffId || '' }], ['only', L('Show'), { choices: [['', L('Everything')], ['emergency', L('Emergency access')], ['sensitive', L('Restricted records')], ['outside_care', L('Charts opened outside the care team')], ['denied', L('Refused access and failed logins')]], value: f.only || '' }]], L('Filter'), async (d) => audit({ ...d, mrn: d.mrn.trim() })),
+        table([L('When'), L('Who'), L('Action'), L('Patient'), L('Detail')], rows.map((r) => cells(when(r.at), [r.staff || '', h('div', { class: 'mute' }, nice(r.staff_role))], [`${nice(r.action)}: ${nice(r.resource)} `, r.break_glass ? tag(L('Emergency'), 'bad') : ''], r.mrn || '', r.detail || '')))))
   }
 
-  start().catch((e) => { me = null; login(e.error === 'signed_out' ? '' : e.message) })
+  start().catch((e) => { me = null; login(e.error === 'signed_out' ? '' : E(e.message)) })
 })()

@@ -12,8 +12,9 @@ export interface Secrets {
   EHR_BOOTSTRAP_TOKEN?: string
   /** Second place for the access-log fingerprint. */
   KV?: KVNamespace
-  /** Video server for consultations. */
-  VIDEO_DOMAIN?: string
+  /** Relay (coturn) for video calls, e.g. "turn:turn.example.de:3478,turns:turn.example.de:5349". */
+  TURN_URLS?: string
+  TURN_SECRET?: string
 }
 
 export class ApiError extends Error {

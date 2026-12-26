@@ -1,71 +1,27 @@
-import { Hono, type Context } from 'hono'
+import { Hono } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import QRCode from 'qrcode-generator'
-import { anchor, commit, verifyChain, type AuditEntry } from './audit'
+import { anchor, commit, verifyChain } from './audit'
 import {
   ApiError, ago, all, bad, dateField, emailField, insert, must, now, ok, onError, oneOf, password, readBody, requireJson, requireSetup, text, uuid,
-  type Row, type Secrets,
+  type Row,
 } from './http'
+import { entry, need, openPatient, save, type Ctx, type Env, type Staff } from './context'
+import { practiceRoutes, starterVisitTypes } from './practice'
 import { toFhir, toHl7, type Hl7Event } from './interop'
 import {
   CONSCIOUSNESS, IDENTIFIER_TYPES, VITALS, ageOn, can, checkPrescription, isDate, isIcd10, isProcedureCode, news2, normaliseIdentifier,
-  type Consciousness, type IdentifierType, type Permission, type Role,
+  type Consciousness, type IdentifierType, type Permission,
 } from './rules'
 import { DUMMY_HASH, IDLE_SECONDS, checkPassword, countMiss, createSession, hashPassword, readSession, sha256 } from './security'
 import { matchCode, newSecret, recoveryCode } from './totp'
-import { vault, type Vault } from './vault'
-
-interface Staff {
-  id: string; facility_id: string; email: string; name: string; role: Role; license_no: string | null
-  facility_name: string; country: string; hie: string | null; mfa_on: number
-}
-type Env = {
-  Bindings: Secrets
-  Variables: { staff: Staff; vault: Vault; requestId: string }
-}
-type Ctx = Context<Env>
+import { vault } from './vault'
 
 export const ehrRoutes = new Hono<Env>()
 
 ehrRoutes.onError(onError)
 
 // --- Helpers --------------------------------------------------------------------
-
-function entry(c: Ctx, action: string, resource: string, more: Partial<AuditEntry> = {}): AuditEntry {
-  const s = c.get('staff')
-  return {
-    facilityId: s.facility_id, staffId: s.id, staffRole: s.role, action, resource,
-    ip: c.req.header('CF-Connecting-IP'), requestId: c.get('requestId'), ...more,
-  }
-}
-const need = (c: Ctx, p: Permission) => {
-  if (!can(c.get('staff').role, p)) throw new ApiError(403, 'forbidden', 'Your role does not allow this.')
-}
-
-/** Loads a patient of the caller's facility and enforces the restricted-record rule. */
-async function openPatient(c: Ctx, id: string, permission: Permission): Promise<{ p: Row; breakGlass: boolean }> {
-  need(c, permission)
-  const s = c.get('staff')
-  const p = await c.env.DB.prepare('SELECT * FROM ehr_patients WHERE id = ? AND facility_id = ?').bind(id, s.facility_id).first<Row>()
-  if (!p) throw new ApiError(404, 'not_found', 'Patient not found.')
-  const demographicsOnly = permission === 'patient:read' || permission === 'patient:write'
-  if (!p.restricted || demographicsOnly) return { p, breakGlass: false }
-
-  const member = await c.env.DB.prepare('SELECT 1 FROM ehr_care_team WHERE patient_id = ? AND staff_id = ?').bind(id, s.id).first()
-  if (member) return { p, breakGlass: false }
-  const grant = await c.env.DB
-    .prepare('SELECT 1 FROM ehr_break_glass WHERE patient_id = ? AND staff_id = ? AND expires_at > ?').bind(id, s.id, now()).first()
-  if (grant) return { p, breakGlass: true }
-  await commit(c.env.DB, [], entry(c, 'access_denied', 'patient', { resourceId: id, patientId: id, sensitive: true }))
-  throw new ApiError(403, 'restricted', 'This record is restricted to the care team.', { canBreakGlass: can(s.role, 'break_glass') })
-}
-
-/** Writes clinical rows for a patient together with the audit entry. */
-async function save(c: Ctx, a: { p: Row; breakGlass: boolean }, statements: D1PreparedStatement[], action: string, resource: string, resourceId: string, detail?: string) {
-  return commit(c.env.DB, statements, entry(c, action, resource, {
-    resourceId, patientId: a.p.id, breakGlass: a.breakGlass, sensitive: !!a.p.restricted, detail,
-  }))
-}
 
 async function encounterOf(c: Ctx, patientId: string, b: Row): Promise<Row | null> {
   const id = text(b, 'encounterId', 40)
@@ -164,6 +120,7 @@ ehrRoutes.post('/auth/bootstrap', async (c) => {
       hie: b.hie ? oneOf(b, 'hie', ['nabidh'] as const) : null, created_at: now(),
     }),
     insert(c, 'ehr_staff', { id: staff, facility_id: facility, email: emailField(b), name: must(b, 'name'), role: 'admin', password_hash: await hashPassword(password(b, 'password')), created_at: now() }),
+    ...starterVisitTypes(c, facility),
   ], { facilityId: facility, staffId: staff, staffRole: 'admin', action: 'create', resource: 'facility', resourceId: facility, requestId: c.get('requestId') })
   await startSession(c, { sub: staff, v: 1 })
   return ok(c, { id: staff }, 201)
@@ -265,7 +222,7 @@ ehrRoutes.post('/auth/password', async (c) => {
 
 ehrRoutes.get('/staff', async (c) => {
   // Everyone signed in needs the clinician list to open a visit.
-  const rows = await all(c, 'SELECT id, name, role, license_no, active, email, mfa_on FROM ehr_staff WHERE facility_id = ? ORDER BY name', c.get('staff').facility_id)
+  const rows = await all(c, 'SELECT id, name, role, license_no, active, email, mfa_on, doctor_id FROM ehr_staff WHERE facility_id = ? ORDER BY name', c.get('staff').facility_id)
   return ok(c, can(c.get('staff').role, 'staff:manage') ? rows : rows.filter((r) => r.active).map(({ id, name, role }) => ({ id, name, role })))
 })
 
@@ -407,6 +364,8 @@ ehrRoutes.get('/patients/:id', async (c) => {
 
   const coverages = await all(c, 'SELECT * FROM ehr_coverages WHERE patient_id = ? AND withdrawn_at IS NULL ORDER BY recorded_at DESC', id)
 
+  const appointments = await all(c, "SELECT id, doctor_name, visit_name, date, time, consultation_type, status, questionnaire, questionnaire_at FROM bookings WHERE patient_id = ? ORDER BY date DESC, time DESC LIMIT 50", id)
+
   let chart: Row = {}
   if (clinical) {
     const [allergies, problems, prescriptions, orders, observations, notes, devices, history, immunizations, procedures] = await Promise.all([
@@ -421,7 +380,10 @@ ehrRoutes.get('/patients/:id', async (c) => {
       all(c, 'SELECT * FROM ehr_immunizations WHERE patient_id = ? AND withdrawn_at IS NULL ORDER BY occurred_on DESC', id),
       all(c, 'SELECT * FROM ehr_procedures WHERE patient_id = ? AND withdrawn_at IS NULL ORDER BY performed_on DESC', id),
     ])
+    const v = c.get('vault'), letters = await all(c, 'SELECT l.*, s.name AS author, s.license_no FROM ehr_letters l JOIN ehr_staff s ON s.id = l.author_id WHERE patient_id = ? ORDER BY signed_at DESC', id)
     chart = {
+      questionnaires: await Promise.all(appointments.filter((x) => x.questionnaire).map(async (x) => ({ id: x.id, at: x.questionnaire_at, date: x.date, answers: JSON.parse(await v.open('questionnaire:' + x.id, x.questionnaire)) }))),
+      letters: await Promise.all(letters.map(async (l) => ({ ...l, recipient: await v.open('letter-to:' + l.id, l.recipient), subject: await v.open('letter-subject:' + l.id, l.subject), body: await v.open('letter:' + l.id, l.body) }))),
       allergies, problems, observations, devices, history, immunizations, procedures,
       prescriptions: prescriptions.map((r) => ({ ...r, alerts: JSON.parse(r.alerts) })), orders,
       // Psychotherapy notes and other people's drafts: shown as existing, content withheld.
@@ -431,7 +393,7 @@ ehrRoutes.get('/patients/:id', async (c) => {
     }
   }
   await save(c, a, [], 'view', clinical ? 'chart' : 'demographics', id)
-  return ok(c, { patient: a.p, identifiers: ids, encounters: clinical ? encounters : encounters.map(({ reason: _, ...e }) => e), consents, coverages, clinical, breakGlass: a.breakGlass, ...chart })
+  return ok(c, { patient: a.p, identifiers: ids, encounters: clinical ? encounters : encounters.map(({ reason: _, ...e }) => e), consents, coverages, appointments: appointments.map(({ questionnaire: _, ...x }) => x), clinical, breakGlass: a.breakGlass, ...chart })
 })
 
 ehrRoutes.post('/patients/:id/break-glass', async (c) => {
@@ -921,87 +883,4 @@ ehrRoutes.get('/audit/verify', async (c) => {
   return ok(c, await verifyChain(c.env.DB, c.get('staff').facility_id, c.env.KV))
 })
 
-// --- Requests from patients -----------------------------------------------------------------------------------
-// Bookings and video requests arrive through src/platform/patients.ts and are handled here by staff.
-
-ehrRoutes.get('/bookings', async (c) => {
-  need(c, 'patient:read')
-  const rows = await all(c, `SELECT * FROM bookings WHERE facility_id = ? AND date >= ? ORDER BY status = 'cancelled', date, time LIMIT 300`, c.get('staff').facility_id, ago(86_400_000).slice(0, 10))
-  const clinical = can(c.get('staff').role, 'clinical:read')
-  const data = await Promise.all(rows.map(async (r) => {
-    const { name, email, phone, notes, symptoms } = JSON.parse(await c.get('vault').open('booking:' + r.id, r.details))
-    return {
-      id: r.id, doctor: r.doctor_name, date: r.date, time: r.time, type: r.consultation_type, status: r.status, name, email, phone,
-      // The office needs to know who comes and when. Health details are for clinical staff.
-      ...(clinical ? { notes, symptoms } : { hasHealthDetails: !!(notes || symptoms?.length) }),
-    }
-  }))
-  await commit(c.env.DB, [], entry(c, 'view', 'bookings', { detail: `${rows.length} bookings` }))
-  return ok(c, data)
-})
-
-ehrRoutes.post('/bookings/:id/status', async (c) => {
-  need(c, 'patient:write')
-  const status = oneOf(await readBody(c), 'status', ['confirmed', 'cancelled'] as const), id = c.req.param('id')
-  const b = await c.env.DB.prepare('SELECT status FROM bookings WHERE id = ? AND facility_id = ?').bind(id, c.get('staff').facility_id).first<Row>()
-  if (!b) throw new ApiError(404, 'not_found', 'Booking not found.')
-  if (b.status === 'cancelled') throw new ApiError(409, 'cancelled', 'This booking was cancelled.')
-  await commit(c.env.DB, [c.env.DB.prepare("UPDATE bookings SET status = ?, updated_at = ? WHERE id = ? AND status <> 'cancelled'").bind(status, now(), id)], entry(c, status, 'booking', { resourceId: id }))
-  return ok(c, null)
-})
-
-const onCall = () => new Date(Date.now() + 2 * 60_000).toISOString()
-
-ehrRoutes.get('/connect', async (c) => {
-  need(c, 'prescribe')
-  const s = c.get('staff'), known = (c.req.query('known') ?? '').split(',')
-  // This page asks every few seconds. A clinician who closes it is off call two minutes later.
-  await c.env.DB.prepare('UPDATE ehr_staff SET on_call_until = ? WHERE id = ? AND on_call_until > ?').bind(onCall(), s.id, now()).run()
-  const [me, rows] = await Promise.all([
-    c.env.DB.prepare('SELECT on_call_until FROM ehr_staff WHERE id = ?').bind(s.id).first<Row>(),
-    all(c, `SELECT * FROM connect_requests WHERE facility_id = ? AND ((status = 'waiting' AND last_seen_at > ?) OR (status = 'accepted' AND staff_id = ?)) ORDER BY requested_at LIMIT 50`, s.facility_id, ago(3 * 60_000), s.id),
-  ])
-  // The page polls. Requests it already shows come back without personal data, so each request is read, and logged, once.
-  const fresh = rows.filter((r) => !known.includes(r.id))
-  if (fresh.length) await commit(c.env.DB, [], entry(c, 'view', 'video_requests', { detail: `${fresh.length} requests` }))
-  return ok(c, {
-    onCall: (me?.on_call_until ?? '') > now(),
-    requests: await Promise.all(rows.map(async (r) => ({
-      id: r.id, status: r.status,
-      ...(fresh.includes(r) ? {
-        language: r.language, requestedAt: r.requested_at, ...JSON.parse(await c.get('vault').open('connect:' + r.id, r.details)),
-        room: r.room ? await c.get('vault').open('room:' + r.id, r.room) : null,
-      } : {}),
-    }))),
-  })
-})
-
-ehrRoutes.post('/connect/on-call', async (c) => {
-  need(c, 'prescribe')
-  const on = (await readBody(c)).on === true, s = c.get('staff')
-  await commit(c.env.DB, [c.env.DB.prepare('UPDATE ehr_staff SET on_call_until = ? WHERE id = ?').bind(on ? onCall() : null, s.id)], entry(c, on ? 'on_call' : 'off_call', 'video_requests'))
-  return ok(c, null)
-})
-
-ehrRoutes.post('/connect/:id/accept', async (c) => {
-  need(c, 'prescribe')
-  const s = c.get('staff'), id = c.req.param('id')
-  // 128 random bits: the room name is what keeps others out.
-  const room = `https://${c.env.VIDEO_DOMAIN || 'meet.jit.si'}/selectcare-${uuid().replace(/-/g, '')}`
-  const [r] = await commit(c.env.DB, [
-    c.env.DB.prepare("UPDATE connect_requests SET status = 'accepted', staff_id = ?, room = ?, accepted_at = ? WHERE id = ? AND facility_id = ? AND status = 'waiting'")
-      .bind(s.id, await c.get('vault').seal('room:' + id, room), now(), id, s.facility_id),
-  ], entry(c, 'accept', 'video_request', { resourceId: id }))
-  if (!r.meta.changes) throw new ApiError(409, 'taken', 'Another doctor took this request, or the patient left.')
-  return ok(c, { room })
-})
-
-ehrRoutes.post('/connect/:id/end', async (c) => {
-  need(c, 'prescribe')
-  const id = c.req.param('id')
-  const [r] = await commit(c.env.DB, [
-    c.env.DB.prepare("UPDATE connect_requests SET status = 'completed', ended_at = ?, room = NULL WHERE id = ? AND staff_id = ? AND status = 'accepted'").bind(now(), id, c.get('staff').id),
-  ], entry(c, 'end', 'video_request', { resourceId: id }))
-  if (!r.meta.changes) throw new ApiError(404, 'not_found', 'No open call with this patient.')
-  return ok(c, null)
-})
+ehrRoutes.route('/', practiceRoutes)

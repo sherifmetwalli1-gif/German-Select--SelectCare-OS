@@ -7,7 +7,7 @@
 - **Version**: 2.5.0 Enterprise Architecture (Code Audit + Refactoring)
 - **Launch**: Q1 2026 in Hurghada, Egypt
 - **Last Updated**: January 26, 2026
-- **New**: 🚀 Instant Connect Telemedicine - Connect to doctors in <2 minutes!
+- **New**: Practice calendar, online booking, video consultations and clinical record. Setup: [docs/CLINICAL_SETUP.md](docs/CLINICAL_SETUP.md)
 - **New**: 👨‍⚕️ Enhanced Doctor Dashboard with Online Booking Calendar & Time Slot Management!
 - **New**: 🏗️ Enterprise-Scale Code Audit & Refactoring - Modular Data Architecture!
 - **New**: ✅ Comprehensive Test Suite - 31 automated tests passing!
@@ -133,72 +133,16 @@
     - Collapsible sections
     - Optimized for tablet/phone
 
-**Doctor Dashboard API Endpoints:**
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/instant-connect/doctor/:id/schedule` | GET | Get doctor's weekly schedule |
-| `/api/instant-connect/doctor/schedule` | POST | Save weekly schedule |
-| `/api/instant-connect/doctor/:id/blocked-time` | POST | Add blocked time |
-| `/api/instant-connect/doctor/:id/blocked-time/:blockId` | DELETE | Remove blocked time |
-| `/api/instant-connect/doctor/:id/available-slots` | GET | Get bookable time slots |
-| `/api/instant-connect/doctor/:id/requests` | GET | Get pending consultation requests |
-| `/api/instant-connect/doctor/:id/history` | GET | Get consultation history |
-| `/api/instant-connect/doctor/:id/earnings` | GET | Get earnings summary |
+The doctor dashboard shows examples. Real work happens in the staff workspace at `/ehr`.
 
 ---
 
-## 🆕 What's New in v2.3.0 - Instant Connect Telemedicine System
+## Booking, video and clinical record
 
-### ⚡ Instant Doctor Connection (MAJOR FEATURE)
-A world-class instant telemedicine system that connects patients to doctors in under 2 minutes:
-
-**Live URLs:**
-- **Instant Doctor Page**: [/instant-doctor](https://3000-i9cq3f1z06ubch2vwmlpy-cc2fbc16.sandbox.novita.ai/instant-doctor)
-- **API Stats**: [/api/instant-connect/stats](https://3000-i9cq3f1z06ubch2vwmlpy-cc2fbc16.sandbox.novita.ai/api/instant-connect/stats)
-- **Available Doctors**: [/api/instant-connect/doctors](https://3000-i9cq3f1z06ubch2vwmlpy-cc2fbc16.sandbox.novita.ai/api/instant-connect/doctors)
-
-**Features Implemented:**
-1. **Smart Matching Service** - AI-powered doctor-patient matching with scoring:
-   - Specialty match: +50 points
-   - Language match: +30 points
-   - Fast response time bonus: up to +60 points
-   - Rating bonus: +50 points max
-   - Emergency priority: +100 points
-
-2. **Consultation Queue Manager** - Priority-based queue system:
-   - Emergency > Urgent > Routine prioritization
-   - Automatic re-queue on doctor decline
-   - 60-second acceptance timeout
-   - Cloudflare Workers compatible (no setInterval)
-
-3. **Video Integration** - FREE Jitsi Meet (no API key needed):
-   - Unique room IDs per consultation
-   - Patient/doctor specific URLs
-   - HD video with no usage limits
-   - Auto-redirect when doctor accepts
-
-4. **REST API Endpoints:**
-   | Endpoint | Method | Description |
-   |----------|--------|-------------|
-   | `/api/instant-connect/stats` | GET | Get queue and doctor stats |
-   | `/api/instant-connect/doctors` | GET | List available doctors |
-   | `/api/instant-connect/connect` | POST | Request instant connection |
-   | `/api/instant-connect/request/:id` | GET | Get request status |
-   | `/api/instant-connect/request/:id` | DELETE | Cancel request |
-   | `/api/instant-connect/doctor/accept` | POST | Doctor accepts request |
-   | `/api/instant-connect/doctor/decline` | POST | Doctor declines request |
-   | `/api/instant-connect/doctor/status` | POST | Update doctor status |
-   | `/api/instant-connect/consultation/:id/start` | POST | Start video call |
-   | `/api/instant-connect/consultation/:id/end` | POST | End consultation |
-   | `/api/instant-connect/consultation/:id/video` | GET | Get video room URL |
-
-5. **Database Schema** (Supabase PostgreSQL ready):
-   - `instant_doctors` - Doctor profiles with real-time availability
-   - `instant_patients` - Patient profiles with subscriptions
-   - `consultation_requests` - Full lifecycle queue tracking
-   - `doctor_notifications` - Real-time push notifications
-   - `consultation_queue` - Priority overflow handling
-   - Performance indexes for <500ms matching
+- `/booking`: visit type, doctor, free times from the real calendar, waiting list. No account needed.
+- `/video`: waiting room and encrypted call in the browser, by appointment or while a doctor takes requests.
+- `/account`: own bookings, questionnaire, data export, deletion.
+- `/ehr`: staff workspace with calendar, waiting list, video, records, letters and access log.
 
 ### 🏥 German Select Medical Team (10 Doctors)
 | Doctor | Specialty | Rating | Fee |

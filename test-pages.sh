@@ -56,6 +56,7 @@ test_page "/doctor-dashboard?id=dr-metwalli&tab=schedule" "Doctor Dashboard (Sch
 echo ""
 echo "--- Booking & Consultation ---"
 test_page "/booking" "Booking page"
+test_page "/video" "Video consultation"
 test_page "/instant-doctor" "Instant Doctor"
 test_page "/telemedicine" "Telemedicine"
 

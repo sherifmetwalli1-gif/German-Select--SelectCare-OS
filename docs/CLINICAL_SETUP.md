@@ -38,10 +38,32 @@ curl -X POST https://<site>/api/ehr/auth/bootstrap -H 'Content-Type: application
 
 Sign in at `/ehr`, set up two-step login and keep the recovery codes. Create a second administrator, so that one can reset the other's two-step login.
 
-## 4. Optional
+For a clinic in Germany send `"country":"DE"` and leave out `hie`. The country sets the clinic's clock.
+
+## 4. Before patients can book
+
+1. **Staff**: create each physician, then choose their public profile in the same table.
+2. **Hours and visit types**: enter working hours. A doctor without working hours cannot be booked online. Check the starter visit types and their length.
+3. Physicians who want requests without an appointment turn on "Take requests" under **Video**.
+
+The system sends no email or text message. Staff copy the text with the private link and send it themselves.
+
+## 5. Video consultations
+
+Picture, sound and chat run directly between the two browsers. The server only passes on the connection data, encrypted, and deletes it when the call ends.
+
+Some company and mobile networks block direct connections. For those, run your own [coturn](https://github.com/coturn/coturn) relay with `use-auth-secret` and set:
+
+- `TURN_URLS`: for example `turn:turn.example.org:3478,turns:turn.example.org:5349`
+- `TURN_SECRET`: the relay's `static-auth-secret` (as a secret, like the ones above)
+
+The relay sees internet addresses but cannot decrypt the call. Without it, calls in such networks fail.
+
+**Germany:** the service is not certified under Annex 31b BMV-Ä. Do not bill it to statutory health insurance.
+
+## 6. Optional
 
 - `KV` (KV namespace binding): keeps a second copy of the access log fingerprint, so that a shortened log is noticed.
-- `VIDEO_DOMAIN`: your own Jitsi server. Without it, video calls use the public `meet.jit.si`.
 
 ## Local
 

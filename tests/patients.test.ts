@@ -5,13 +5,17 @@ import { codeAt, matchCode, stepNow } from '../src/ehr/totp'
 import { vault } from '../src/ehr/vault'
 
 vi.spyOn(console, 'log').mockImplementation(() => {})
-let t: Awaited<ReturnType<typeof setup>>, doc: any, desk: any
-beforeAll(async () => { t = await setup(); doc = await t.member('physician', 'Doc'); desk = await t.member('reception', 'Desk') })
+let t: Awaited<ReturnType<typeof setup>>, doc: any, desk: any, types: any[], visit: string
+const week = [1, 2, 3, 4, 5].flatMap((weekday) => [{ weekday, from: '09:00', to: '12:00' }, { weekday, from: '14:00', to: '17:00' }])
+beforeAll(async () => { t = await setup(); doc = await t.member('physician', 'Doc'); desk = await t.member('reception', 'Desk')
+  for (const d of ['dr-metwalli', 'dr-weber']) expect((await desk.put(`/doctors/${d}/hours`, { hours: week })).status).toBe(200)
+  types = (await desk.get('/calendar')).data.types; visit = types.find((x: any) => x.minutes === 30).id
+})
 afterAll(() => t.mf.dispose())
 
 const workday = (from: number) => { for (let i = from; ; i++) { const d = new Date(Date.now() + i * 86_400_000); if (d.getUTCDay() % 6) return d.toISOString().slice(0, 10) } }
 let n = 0
-const booking = (more = {}) => ({ doctorId: 'dr-metwalli', date: workday(5 + Math.floor(n / 14)), time: `${String(9 + (n++ % 3)).padStart(2, '0')}:00`, patientName: 'Guest Person', patientEmail: 'guest@secret.example', patientPhone: '+49 170 5550101', notes: 'takes warfarin', symptoms: ['knee'], ...more })
+const booking = (more = {}) => ({ doctorId: 'dr-metwalli', visitTypeId: visit, date: workday(5 + Math.floor(n / 14)), time: `${String(9 + (n++ % 3)).padStart(2, '0')}:00`, patientName: 'Guest Person', patientEmail: 'guest@secret.example', patientPhone: '+49 170 5550101', notes: 'takes warfarin', ...more })
 async function account(name = 'Anna Test') {
   const c = t.patient(), email = `p${++n}@secret.example`
   expect((await c.post('/account/register', { name, email, password: PASSWORD, phone: '+20 100 5550102' })).status).toBe(201)
@@ -28,9 +32,9 @@ describe('bookings', () => {
     expect((await (await account()).get(path)).status).toBe(404)
     expect((await guest.get(path, { 'X-Booking-Code': r.data.code })).data.patientName).toBe('Guest Person')
 
-    const office = (await desk.get('/bookings')).data.find((b: any) => b.id === r.data.booking.id)
+    const office = (await desk.get('/bookings?view=new')).data.bookings.find((b: any) => b.id === r.data.booking.id)
     expect(office).toMatchObject({ name: 'Guest Person', phone: '+49 170 5550101', hasHealthDetails: true }); expect(JSON.stringify(office)).not.toContain('warfarin')
-    expect((await doc.get('/bookings')).data.find((b: any) => b.id === office.id).notes).toBe('takes warfarin')
+    expect((await doc.get('/bookings?view=new')).data.bookings.find((b: any) => b.id === office.id).notes).toBe('takes warfarin')
     expect((await desk.post(`/bookings/${office.id}/status`, { status: 'confirmed' })).status).toBe(200)
     expect((await guest.get(path, { 'X-Booking-Code': r.data.code })).data.status).toBe('confirmed')
   })
@@ -38,7 +42,7 @@ describe('bookings', () => {
     const b = booking({ time: '14:00' })
     const all = await Promise.all(Array.from({ length: 6 }, () => t.patient().post('/bookings', b)))
     expect(all.map((r) => r.status).sort()).toEqual([201, 409, 409, 409, 409, 409])
-    const free = (await t.patient().get(`/doctors/dr-metwalli/availability?week=0`)).data.slots
+    const free = (await t.patient().get(`/doctors/dr-metwalli/availability?week=0`)).data.slots.concat((await t.patient().get(`/doctors/dr-metwalli/availability?week=1`)).data.slots)
     expect(free.some((s: any) => s.date === b.date && s.startTime === '14:00')).toBe(false); expect(free.some((s: any) => s.date === b.date && s.startTime === '14:30')).toBe(true)
   })
   it('cancelling frees the slot; moving needs a new confirmation', async () => {
@@ -51,11 +55,11 @@ describe('bookings', () => {
     expect((await a.get('/account/me')).data.bookings.map((x: any) => x.status)).toEqual(['cancelled'])
   })
   it('refuses times that are not on offer', async () => {
-    for (const x of [{ time: '03:00' }, { date: '2020-01-01' }, { date: '2999-01-01' }, { date: 'x' }, { doctorId: 'nobody' }, { patientEmail: 'x' }]) expect((await t.patient().post('/bookings', booking(x))).status).toBeGreaterThanOrEqual(400)
+    for (const x of [{ time: '03:00' }, { date: '2020-01-01' }, { date: '2999-01-01' }, { date: 'x' }, { doctorId: 'nobody' }, { patientEmail: 'x' }, { visitTypeId: 'x' }, { time: '12:00' }, { time: '09:10' }]) expect((await t.patient().post('/bookings', booking(x))).status).toBeGreaterThanOrEqual(400)
   })
   it('one address cannot fill the calendar', async () => {
     const codes = []
-    for (let i = 0; i < 7; i++) codes.push((await t.patient().post('/bookings', booking({ doctorId: 'dr-weber' }), { 'CF-Connecting-IP': '203.0.113.9' })).status)
+    for (let i = 0; i < 7; i++) codes.push((await t.patient().post('/bookings', booking({ doctorId: 'dr-weber', date: workday(9), time: ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '14:00'][i] }), { 'CF-Connecting-IP': '203.0.113.9' })).status)
     expect(codes.filter((s) => s === 429)).toHaveLength(2)
   })
   it('says it is closed when nobody could read the request', async () => { expect((await t.app.request('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(booking()) }, {})).status).toBe(503) })
@@ -77,35 +81,6 @@ describe('patient account', () => {
     expect((await t.patient().post('/account/register', { name: 'x', email: a.email, password: PASSWORD })).status).toBe(409)
     for (let i = 0; i < 10; i++) await t.patient().post('/account/login', { email: a.email, password: 'wrong' })
     expect((await t.patient().post('/account/login', { email: a.email, password: PASSWORD })).status).toBe(401)
-  })
-})
-
-describe('video requests', () => {
-  it('needs an account and a doctor who is really there', async () => {
-    expect((await t.patient().post('/instant-connect/connect', { reason: 'x' })).status).toBe(401)
-    expect((await (await account()).post('/instant-connect/connect', { reason: 'x' })).json.error).toBe('no_doctor')
-  })
-  it('connects one patient with one doctor', async () => {
-    const other = await t.member('physician', 'Second'), a = await account('Berta Test'), b = await account()
-    await doc.post('/connect/on-call', { on: true })
-    expect((await a.get('/instant-connect/stats')).data.doctorsOnline).toBe(1)
-    const id = (await a.post('/instant-connect/connect', { reason: 'rash after tablets' })).data.id
-    expect((await b.get('/instant-connect/request/' + id)).status).toBe(404)
-    expect((await desk.get('/connect')).status).toBe(403)
-    const seen = (await doc.get('/connect')).data.requests[0]
-    expect(seen).toMatchObject({ id, name: 'Berta Test', reason: 'rash after tablets', room: null })
-    expect((await doc.get('/connect?known=' + id)).data.requests).toEqual([{ id, status: 'waiting' }])
-
-    const both = await Promise.all([doc.post(`/connect/${id}/accept`), other.post(`/connect/${id}/accept`)])
-    expect(both.map((r) => r.status).sort()).toEqual([200, 409])
-    const room = both.find((r) => r.status === 200)!.data.room
-    expect(room).toMatch(/\/selectcare-[0-9a-f]{32}$/); expect(room).not.toContain('Berta')
-    expect((await a.get('/instant-connect/request/' + id)).data).toMatchObject({ status: 'accepted', room })
-    expect((await b.get('/instant-connect/request/' + id)).status).toBe(404)
-    const mine = both[0].status === 200 ? doc : other, not = mine === doc ? other : doc
-    expect((await not.post(`/connect/${id}/end`)).status).toBe(404); expect((await mine.post(`/connect/${id}/end`)).status).toBe(200)
-    expect((await a.get('/instant-connect/request/' + id)).data).toMatchObject({ status: 'completed', room: null })
-    await doc.post('/connect/on-call', { on: false })
   })
 })
 
