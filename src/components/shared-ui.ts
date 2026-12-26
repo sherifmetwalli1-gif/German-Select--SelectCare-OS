@@ -29,7 +29,7 @@ export function sharedHeader(lang: SupportedLanguage, options: {
     title = 'SelectCareOS',
     showNav = true,
     showUserMenu = true,
-    userName = 'Sherif',
+    userName = 'Guest',
     userInitials = 'SM',
     points = 8450,
     transparent = false

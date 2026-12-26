@@ -32,18 +32,39 @@ export async function checkPassword(password: string, stored: string): Promise<b
 /** Same cost as a real check, so an unknown email is not faster to reject. */
 export const DUMMY_HASH = `pbkdf2$${ITERATIONS}$${b64(new Uint8Array(16))}$${b64(new Uint8Array(32))}`
 
+/** Signed out after this long without activity, and after this long in any case. */
+export const IDLE_SECONDS = 15 * 60
 export const SESSION_SECONDS = 8 * 3600
 
-export const createSession = (staffId: string, version: number, secret: string) => {
-  const now = Math.floor(Date.now() / 1000)
-  return sign({ sub: staffId, v: version, aud: 'ehr', iat: now, exp: now + SESSION_SECONDS }, secret, 'HS256')
+export interface Session {
+  sub: string
+  v: number
+  /** The second login step was done. */
+  mfa: boolean
+  /** Sign-in time. Kept when the session is extended, so activity cannot stretch it past SESSION_SECONDS. */
+  start: number
+  iat: number
 }
 
-export async function readSession(token: string, secret: string): Promise<{ sub: string; v: number } | null> {
+/** `aud` keeps staff and patient sessions apart: one can never be used as the other. */
+export const createSession = (aud: 'ehr' | 'patient', s: { sub: string; v: number; mfa?: boolean; start?: number }, secret: string) => {
+  const iat = Math.floor(Date.now() / 1000), start = s.start ?? iat
+  return sign({ sub: s.sub, v: s.v, mfa: !!s.mfa, start, aud, iat, exp: Math.min(iat + IDLE_SECONDS, start + SESSION_SECONDS) }, secret, 'HS256')
+}
+
+export async function readSession(aud: 'ehr' | 'patient', token: string | undefined, secret: string): Promise<Session | null> {
+  if (!token) return null
   try {
     const p = await verify(token, secret, 'HS256')
-    return p.aud === 'ehr' && typeof p.sub === 'string' ? { sub: p.sub, v: Number(p.v) } : null
+    return p.aud === aud && typeof p.sub === 'string' && typeof p.start === 'number'
+      ? { sub: p.sub, v: Number(p.v), mfa: p.mfa === true, start: p.start, iat: Number(p.iat) } : null
   } catch {
     return null
   }
 }
+
+/** Atomic counter, so parallel guesses all count. Ten misses lock for 15 minutes. */
+export const countMiss = (db: D1Database, table: 'ehr_staff' | 'patient_accounts', id: string) => db.prepare(
+  `UPDATE ${table} SET locked_until = CASE WHEN failed_logins + 1 >= 10 THEN ? ELSE locked_until END,
+   failed_logins = CASE WHEN failed_logins + 1 >= 10 THEN 0 ELSE failed_logins + 1 END WHERE id = ?`,
+).bind(new Date(Date.now() + 15 * 60_000).toISOString(), id)

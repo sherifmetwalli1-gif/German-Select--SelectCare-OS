@@ -43,6 +43,18 @@ test_endpoint() {
     fi
 }
 
+# Passes when the request is refused.
+test_closed() {
+    TOTAL=$((TOTAL + 1))
+    local code
+    if [ "$1" == "GET" ]; then code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE_URL$2")
+    else code=$(curl -s -o /dev/null -w "%{http_code}" -X "$1" -H "Content-Type: application/json" -d "$3" "$BASE_URL$2"); fi
+    case "$code" in
+        401|403|404|503) echo -e "${GREEN}✓ PASS${NC} [$1] $2 - $4 (closed, $code)"; PASS=$((PASS + 1)) ;;
+        *) echo -e "${RED}✗ FAIL${NC} [$1] $2 - $4 (Status: $code, should be closed)"; FAIL=$((FAIL + 1)) ;;
+    esac
+}
+
 echo "=============================================="
 echo "SelectCareOS API Test Suite"
 echo "Base URL: $BASE_URL"
@@ -61,16 +73,23 @@ test_endpoint "GET" "/api/doctors/dr-metwalli/availability?week=0" "200" "" "Doc
 
 echo ""
 echo "--- Instant Connect APIs ---"
-test_endpoint "GET" "/api/instant-connect/stats" "200" "" "Instant Connect stats"
-test_endpoint "GET" "/api/instant-connect/doctors" "200" "" "Available doctors"
-test_endpoint "GET" "/api/instant-connect/doctors?specialty=Bariatric%20Surgery" "200" "" "Filter by specialty"
+# The replies below assume a site without DB and secrets (503) or without login (401). Either way: no data.
+test_closed "GET" "/api/instant-connect/request/x" "" "Video request needs login"
+test_closed "GET" "/api/instant-connect/doctors" "" "Old doctor list is gone"
 
 echo ""
-echo "--- Doctor Schedule APIs ---"
-test_endpoint "GET" "/api/instant-connect/doctor/dr-metwalli/schedule" "200" "" "Doctor schedule"
-test_endpoint "GET" "/api/instant-connect/doctor/dr-metwalli/available-slots" "200" "" "Available slots"
-test_endpoint "GET" "/api/instant-connect/doctor/dr-metwalli/history" "200" "" "Consultation history"
-test_endpoint "GET" "/api/instant-connect/doctor/dr-metwalli/earnings" "200" "" "Doctor earnings"
+echo "--- Closed without login ---"
+test_closed "GET" "/api/nothing-here" "" "Unknown address"
+test_closed "GET" "/api/bookings" "" "Booking list"
+test_closed "GET" "/api/bookings/x" "" "Single booking"
+test_closed "GET" "/api/account/me" "" "Patient account"
+test_closed "GET" "/api/ehr/patients" "" "Clinical record"
+test_closed "GET" "/api/ehr/bookings" "" "Bookings for staff"
+test_closed "GET" "/api/instant-connect/doctor/dr-metwalli/history" "" "Consultation history"
+test_closed "GET" "/api/instant-connect/doctor/dr-metwalli/earnings" "" "Doctor earnings"
+test_closed "GET" "/api/health/data?provider=fitbit&userId=1" "" "Health app data"
+test_closed "POST" "/api/notifications/medications" '{"name":"x"}' "Write into sample data"
+test_closed "POST" "/api/payments/webhook" '{"type":"x"}' "Unsigned payment message"
 
 echo ""
 echo "--- Package & Treatment APIs ---"
@@ -104,8 +123,9 @@ test_endpoint "GET" "/api/medisense-pro/medications" "200" "" "List medications"
 
 echo ""
 echo "--- POST Tests ---"
-test_endpoint "POST" "/api/instant-connect/connect" "200" '{"patientId":"test-123","patientName":"Test Patient","urgency":"routine"}' "Create instant connection"
-test_endpoint "POST" "/api/instant-connect/doctor/status" "200" '{"doctorId":"dr-metwalli","status":"available"}' "Update doctor status"
+test_endpoint "POST" "/api/calculators/bmi" "200" '{"weight":80,"height":180}' "BMI calculator"
+test_closed "POST" "/api/instant-connect/connect" '{"patientId":"test-123","patientName":"Test Patient"}' "Video request without account"
+test_closed "POST" "/api/instant-connect/doctor/status" '{"doctorId":"dr-metwalli","status":"available"}' "Doctor status without login"
 
 echo ""
 echo "=============================================="

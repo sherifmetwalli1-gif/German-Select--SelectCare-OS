@@ -1059,7 +1059,7 @@ export function bookingPage(c: Context): string {
                                 <label class="block text-sm font-medium text-gray-700 mb-2">Full Name *</label>
                                 <input type="text" id="patient-name" 
                                     class="input-field"
-                                    placeholder="Sherif Metwalli">
+                                    placeholder="First and last name">
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-2">Email Address *</label>
@@ -1110,28 +1110,6 @@ export function bookingPage(c: Context): string {
                         </div>
                     </div>
 
-                    <div class="card p-6">
-                        <h3 class="text-lg font-semibold text-gray-800 mb-4">
-                            <i class="fas fa-bell mr-2" style="color: var(--gold-primary)"></i>Reminder Preferences
-                        </h3>
-                        <div class="space-y-3">
-                            <label class="flex items-center cursor-pointer group">
-                                <input type="checkbox" id="reminder-email" checked
-                                    class="w-5 h-5 rounded border-2 border-gray-300 focus:ring-2 focus:ring-offset-0" style="accent-color: var(--gold-primary);">
-                                <span class="ml-3 text-gray-700 group-hover:text-gray-900">Email reminder 24 hours before</span>
-                            </label>
-                            <label class="flex items-center cursor-pointer group">
-                                <input type="checkbox" id="reminder-sms"
-                                    class="w-5 h-5 rounded border-2 border-gray-300 focus:ring-2 focus:ring-offset-0" style="accent-color: var(--gold-primary);">
-                                <span class="ml-3 text-gray-700 group-hover:text-gray-900">SMS reminder 1 hour before</span>
-                            </label>
-                            <label class="flex items-center cursor-pointer group">
-                                <input type="checkbox" id="reminder-calendar" checked
-                                    class="w-5 h-5 rounded border-2 border-gray-300 focus:ring-2 focus:ring-offset-0" style="accent-color: var(--gold-primary);">
-                                <span class="ml-3 text-gray-700 group-hover:text-gray-900">Add to calendar</span>
-                            </label>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Booking Summary -->
@@ -1158,14 +1136,9 @@ export function bookingPage(c: Context): string {
                             </div>
                         </div>
 
-                        <div class="mb-4 p-3 rounded-lg text-sm" style="background: linear-gradient(135deg, rgba(201, 162, 39, 0.1) 0%, rgba(201, 162, 39, 0.05) 100%); border: 1px solid rgba(201, 162, 39, 0.2); color: var(--german-navy);">
-                            <i class="fas fa-coins mr-2" style="color: var(--gold-primary)"></i>
-                            You'll earn <strong id="points-earned" style="color: var(--gold-primary)">0</strong> SelectPoints!
-                        </div>
-
                         <button onclick="confirmBooking()" id="confirm-btn"
                             class="w-full py-4 btn-gold-primary text-lg">
-                            <i class="fas fa-lock mr-2"></i>Confirm Booking
+                            <i class="fas fa-lock mr-2"></i>Send booking request
                         </button>
 
                         <p class="text-center text-xs text-gray-500 mt-4">
@@ -1184,8 +1157,8 @@ export function bookingPage(c: Context): string {
                     <div class="success-icon">
                         <i class="fas fa-check"></i>
                     </div>
-                    <h2 class="text-2xl font-bold mb-2" style="color: var(--german-navy)">Booking Confirmed!</h2>
-                    <p class="text-gray-600 mb-4">Your consultation has been successfully scheduled.</p>
+                    <h2 class="text-2xl font-bold mb-2" style="color: var(--german-navy)">We have your request</h2>
+                    <p class="text-gray-600 mb-4">This time is held for you. The clinic checks it and then confirms.</p>
                     
                     <div class="confirmation-code" id="booking-confirmation-code">-</div>
                     
@@ -1201,8 +1174,8 @@ export function bookingPage(c: Context): string {
                     </div>
 
                     <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                        <a href="/dashboard" class="btn-gold-primary">
-                            <i class="fas fa-home mr-2"></i>Go to Dashboard
+                        <a href="/account" id="manage-link" class="btn-gold-primary">
+                            <i class="fas fa-calendar-check mr-2"></i>View or cancel
                         </a>
                         <button onclick="window.print()" class="btn-navy-secondary">
                             <i class="fas fa-print mr-2"></i>Print Details
@@ -1818,7 +1791,6 @@ export function bookingPage(c: Context): string {
             
             document.getElementById('summary-price').textContent = \`€\${price}\`;
             document.getElementById('summary-total').textContent = \`€\${price}\`;
-            document.getElementById('points-earned').textContent = Math.floor(price * 2);
         }
 
         // ===== BOOKING CONFIRMATION =====
@@ -1853,7 +1825,7 @@ export function bookingPage(c: Context): string {
                         patientEmail: email,
                         patientPhone: document.getElementById('patient-phone').value,
                         notes: document.getElementById('patient-notes').value,
-                        consultationType: state.consultationType,
+                        consultationType: state.consultationType === 'video' ? 'telemedicine' : 'onsite',
                         affiliateCode: document.getElementById('affiliate-code').value,
                         symptoms: state.symptoms,
                         urgency: 'routine'
@@ -1866,15 +1838,16 @@ export function bookingPage(c: Context): string {
                     state.booking = data.data.booking;
                     showConfirmation(data.data);
                 } else {
-                    alert('Booking failed: ' + data.error);
+                    alert(data.message || 'Something went wrong. Nothing was booked.');
+                    if (data.error === 'slot_taken') { state.selectedTime = null; goToStep(2); loadAvailability(); }
                     btn.disabled = false;
-                    btn.innerHTML = '<i class="fas fa-lock mr-2"></i>Confirm Booking';
+                    btn.innerHTML = '<i class="fas fa-lock mr-2"></i>Send booking request';
                 }
             } catch (error) {
                 console.error('Booking error:', error);
                 alert('An error occurred. Please try again.');
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-lock mr-2"></i>Confirm Booking';
+                btn.innerHTML = '<i class="fas fa-lock mr-2"></i>Send booking request';
             }
         }
 
@@ -1882,21 +1855,20 @@ export function bookingPage(c: Context): string {
             const booking = data.booking;
             const date = new Date(booking.date);
             
-            // Update confirmation code
-            const codeEl = document.getElementById('booking-confirmation-code');
-            if (codeEl) {
-                codeEl.textContent = booking.confirmationCode || booking.id;
-            }
+            document.getElementById('booking-confirmation-code').textContent = booking.id.slice(0, 8).toUpperCase();
+            // The private link is shown once. The part after # is not sent to any server.
+            const manage = location.origin + '/account#booking=' + booking.id + '.' + data.code;
+            document.getElementById('manage-link').href = manage;
             
             document.getElementById('confirmation-details').innerHTML = \`
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <p class="text-sm text-gray-500">Booking ID</p>
-                        <p class="font-mono font-semibold" style="color: var(--german-navy)">\${booking.id}</p>
+                        <p class="text-sm text-gray-500">Booked by</p>
+                        <p class="font-semibold" style="color: var(--german-navy)" id="booked-by"></p>
                     </div>
                     <div>
                         <p class="text-sm text-gray-500">Status</p>
-                        <p class="font-semibold" style="color: var(--gold-primary)"><i class="fas fa-check-circle mr-1"></i>Confirmed</p>
+                        <p class="font-semibold" style="color: var(--gold-primary)"><i class="fas fa-clock mr-1"></i>Waiting for confirmation</p>
                     </div>
                     <div>
                         <p class="text-sm text-gray-500">Doctor</p>
@@ -1918,16 +1890,16 @@ export function bookingPage(c: Context): string {
                         <p class="text-sm text-gray-500">Amount</p>
                         <p class="text-xl font-bold" style="color: var(--german-navy)">€\${booking.price}</p>
                     </div>
-                    <div>
-                        <p class="text-sm text-gray-500">Points Earned</p>
-                        <p class="font-semibold" style="color: var(--gold-primary)">+\${data.pointsEarned} SelectPoints</p>
-                    </div>
                 </div>
             \`;
             
-            document.getElementById('next-steps').innerHTML = data.nextSteps.map(step => 
-                \`<li><i class="fas fa-check mr-2" style="color: var(--gold-primary)"></i>\${step}</li>\`
-            ).join('');
+            document.getElementById('booked-by').textContent = booking.patientName;
+            document.getElementById('next-steps').innerHTML = [
+                'Save the link behind "View or cancel". It is shown only here.',
+                'The clinic contacts you to confirm the time.',
+                'You can cancel online until 24 hours before.',
+                'Bring your medical documents and test results.'
+            ].map(step => \`<li><i class="fas fa-check mr-2" style="color: var(--gold-primary)"></i>\${step}</li>\`).join('');
             
             // Hide all sections and show success
             document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));

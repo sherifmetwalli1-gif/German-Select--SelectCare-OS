@@ -118,7 +118,7 @@ export const aiConciergePage = (lang: SupportedLanguage = 'en') => {
                     <i class="fas fa-robot text-navy text-sm"></i>
                 </div>
                 <div>
-                    <p class="text-sm mb-3">${t('ai.greeting', lang).replace('Hello!', `${t('welcome.hello', lang)} Sherif!`)}</p>
+                    <p class="text-sm mb-3">${t('ai.greeting', lang).replace('Hello!', `${t('welcome.hello', lang).replace(/[,،]$/, '')}!`)}</p>
                     <ul class="text-sm text-gray-600 space-y-1 mb-3">
                         <li><i class="fas fa-check text-green-500 mr-2"></i>Health questions & symptom analysis</li>
                         <li><i class="fas fa-check text-green-500 mr-2"></i>Medication information</li>

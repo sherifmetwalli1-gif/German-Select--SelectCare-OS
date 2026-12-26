@@ -296,7 +296,7 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
                 </div>
                 <div>
                     <p class="text-white/60 text-xs">${currentDate}</p>
-                    <h2 class="text-white font-bold text-lg">${t('welcome.back', lang)} Sherif</h2>
+                    <h2 class="text-white font-bold text-lg">${t('welcome.back', lang).replace(/[,،]$/, '')}</h2>
                 </div>
             </div>
             <div class="flex items-center gap-3">
@@ -901,7 +901,7 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
             <div class="card p-4">
                 <div class="flex items-center gap-4 mb-4">
                     <div class="flex -space-x-2">
-                        <div class="w-10 h-10 bg-navy rounded-full flex items-center justify-center text-white text-sm font-bold border-2 border-white">SM</div>
+                        <div class="w-10 h-10 bg-navy rounded-full flex items-center justify-center text-white text-sm font-bold border-2 border-white">SP</div>
                         <div class="w-10 h-10 bg-pink-500 rounded-full flex items-center justify-center text-white text-sm font-bold border-2 border-white">SD</div>
                         <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-bold border-2 border-white">MD</div>
                         <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center text-gray-500 text-sm border-2 border-white">

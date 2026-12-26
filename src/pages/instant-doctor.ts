@@ -24,11 +24,7 @@ const INSTANT_DOCTORS = [
     avatar: 'SM',
     languages: ['German', 'English', 'Arabic'],
     rating: 4.9,
-    reviews: 247,
-    available: true,
-    status: 'online',
-    nextAvailable: null,
-    consultations_today: 12
+    reviews: 247
   },
   // CHIEF BARIATRIC SURGEON
   {
@@ -39,11 +35,7 @@ const INSTANT_DOCTORS = [
     avatar: 'SA',
     languages: ['German', 'English', 'Arabic'],
     rating: 4.95,
-    reviews: 487,
-    available: true,
-    status: 'online',
-    nextAvailable: null,
-    consultations_today: 18
+    reviews: 487
   },
   // GENERAL SURGERY
   {
@@ -54,11 +46,7 @@ const INSTANT_DOCTORS = [
     avatar: 'HE',
     languages: ['German', 'English', 'Arabic'],
     rating: 4.8,
-    reviews: 156,
-    available: true,
-    status: 'busy',
-    nextAvailable: '10 min',
-    consultations_today: 9
+    reviews: 156
   },
   // CARDIOLOGY
   {
@@ -69,11 +57,7 @@ const INSTANT_DOCTORS = [
     avatar: 'KM',
     languages: ['German', 'English'],
     rating: 4.9,
-    reviews: 156,
-    available: true,
-    status: 'busy',
-    nextAvailable: '5 min',
-    consultations_today: 8
+    reviews: 156
   },
   // ORTHOPEDICS
   {
@@ -84,11 +68,7 @@ const INSTANT_DOCTORS = [
     avatar: 'LW',
     languages: ['German', 'English'],
     rating: 4.8,
-    reviews: 189,
-    available: true,
-    status: 'online',
-    nextAvailable: null,
-    consultations_today: 10
+    reviews: 189
   },
   // ANESTHESIA
   {
@@ -99,11 +79,7 @@ const INSTANT_DOCTORS = [
     avatar: 'PK',
     languages: ['German', 'English'],
     rating: 4.9,
-    reviews: 98,
-    available: false,
-    status: 'offline',
-    nextAvailable: '2 hours',
-    consultations_today: 6
+    reviews: 98
   },
   {
     id: 'dr-hoffmann',
@@ -113,22 +89,9 @@ const INSTANT_DOCTORS = [
     avatar: 'JH',
     languages: ['German', 'English'],
     rating: 4.7,
-    reviews: 167,
-    available: true,
-    status: 'online',
-    nextAvailable: null,
-    consultations_today: 11
+    reviews: 167
   }
 ];
-
-// Queue stats simulation
-const QUEUE_STATS = {
-  avgWaitTime: '1:45',
-  doctorsOnline: INSTANT_DOCTORS.filter(d => d.status === 'online').length,
-  doctorsBusy: INSTANT_DOCTORS.filter(d => d.status === 'busy').length,
-  patientsInQueue: 3,
-  consultationsToday: 247
-};
 
 export function instantDoctorPage(c: Context): string {
   const lang = c.req.query('lang') || 'en';
@@ -648,24 +611,16 @@ export function instantDoctorPage(c: Context): string {
                 </div>
                 
                 <!-- Live Stats Grid -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+                <div class="grid grid-cols-2 max-w-xl mx-auto gap-4 mb-10">
                     <div class="glass rounded-2xl p-6 text-center">
-                        <div class="timer-display" id="waitTime">${QUEUE_STATS.avgWaitTime}</div>
-                        <p class="text-white/70 text-sm">${tr.avgWaitTime}</p>
-                    </div>
-                    <div class="glass rounded-2xl p-6 text-center">
-                        <div class="text-4xl font-bold text-gold" id="doctorsOnline">${QUEUE_STATS.doctorsOnline}</div>
+                        <div class="text-4xl font-bold text-gold" id="doctorsOnline">–</div>
                         <p class="text-white/70 text-sm">${tr.doctorsOnline}</p>
                     </div>
                     <div class="glass rounded-2xl p-6 text-center">
-                        <div class="text-4xl font-bold text-white" id="queueCount">${QUEUE_STATS.patientsInQueue}</div>
+                        <div class="text-4xl font-bold text-white" id="queueCount">–</div>
                         <p class="text-white/70 text-sm">${tr.patientsInQueue}</p>
                     </div>
-                    <div class="glass rounded-2xl p-6 text-center">
-                        <div class="text-4xl font-bold text-green-400" id="consultToday">${QUEUE_STATS.consultationsToday}</div>
-                        <p class="text-white/70 text-sm">${tr.consultationsToday}</p>
                     </div>
-                </div>
                 
                 <!-- Instant Connect Card -->
                 <div class="max-w-xl mx-auto">
@@ -752,36 +707,17 @@ export function instantDoctorPage(c: Context): string {
             <div class="max-w-6xl mx-auto">
                 <div class="flex items-center justify-between mb-8">
                     <h2 class="text-3xl font-bold text-navy">${tr.availableDoctors}</h2>
-                    <div class="flex items-center gap-4">
-                        <span class="flex items-center gap-2 text-sm">
-                            <span class="w-3 h-3 rounded-full status-online"></span>
-                            <span class="text-gray-600">${tr.online}</span>
-                        </span>
-                        <span class="flex items-center gap-2 text-sm">
-                            <span class="w-3 h-3 rounded-full status-busy"></span>
-                            <span class="text-gray-600">${tr.busy}</span>
-                        </span>
-                        <span class="flex items-center gap-2 text-sm">
-                            <span class="w-3 h-3 rounded-full status-offline"></span>
-                            <span class="text-gray-600">${tr.offline}</span>
-                        </span>
-                    </div>
                 </div>
                 
                 <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                     ${INSTANT_DOCTORS.map(doctor => `
-                        <div class="card doctor-card p-6 ${doctor.status !== 'offline' ? 'cursor-pointer' : 'opacity-75'}" 
-                             ${doctor.status !== 'offline' ? `onclick="selectDoctor('${doctor.id}')"` : ''}>
+                        <div class="card doctor-card p-6 cursor-pointer" onclick="selectDoctor('${doctor.id}')">
                             <div class="flex items-start gap-4">
                                 <!-- Avatar with status -->
                                 <div class="relative">
                                     <div class="avatar-ring w-16 h-16">
                                         <div class="avatar-inner text-xl">${doctor.avatar}</div>
                                     </div>
-                                    <span class="absolute bottom-0 ${isRTL ? 'left-0' : 'right-0'} w-4 h-4 rounded-full border-2 border-white ${
-                                        doctor.status === 'online' ? 'status-online' :
-                                        doctor.status === 'busy' ? 'status-busy' : 'status-offline'
-                                    }"></span>
                                 </div>
                                 
                                 <div class="flex-1">
@@ -808,28 +744,8 @@ export function instantDoctorPage(c: Context): string {
                                 
                                 <!-- Status & Action -->
                                 <div class="flex items-center justify-between">
-                                    ${doctor.status === 'online' ? `
-                                        <span class="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full">
-                                            <i class="fas fa-circle text-[8px] ${isRTL ? 'ml-1' : 'mr-1'}"></i>${tr.available}
-                                        </span>
-                                        <button onclick="event.stopPropagation(); bookDoctor('${doctor.id}')" class="btn-gold text-xs py-2 px-4">
-                                            <i class="fas fa-video ${isRTL ? 'ml-1' : 'mr-1'}"></i>${tr.connectNow}
-                                        </button>
-                                    ` : doctor.status === 'busy' ? `
-                                        <span class="text-xs bg-amber-100 text-amber-700 px-3 py-1 rounded-full">
-                                            <i class="fas fa-clock ${isRTL ? 'ml-1' : 'mr-1'}"></i>${tr.nextAvailable}: ${doctor.nextAvailable}
-                                        </span>
-                                        <button onclick="event.stopPropagation(); bookDoctor('${doctor.id}')" class="btn-outline text-xs py-2 px-4">
-                                            ${tr.bookNow}
-                                        </button>
-                                    ` : `
-                                        <span class="text-xs bg-gray-100 text-gray-500 px-3 py-1 rounded-full">
-                                            ${tr.nextAvailable}: ${doctor.nextAvailable}
-                                        </span>
-                                        <a href="/doctor/${doctor.id}" class="text-xs text-gold hover:underline">
-                                            ${tr.viewProfile}
-                                        </a>
-                                    `}
+                                    <a href="/doctor/${doctor.id}" class="text-xs text-gold hover:underline">${tr.viewProfile}</a>
+                                    <a href="/booking?doctor=${doctor.id}" onclick="event.stopPropagation()" class="btn-gold text-xs py-2 px-4">${tr.bookNow}</a>
                                 </div>
                             </div>
                         </div>
@@ -905,288 +821,79 @@ export function instantDoctorPage(c: Context): string {
     </nav>
 
     <script>
-        // State management
-        let currentRequestId = null;
-        let pollInterval = null;
-        const patientId = 'patient-' + Math.random().toString(36).substring(7);
-        const patientName = 'Patient User';
-        
-        // Language change
-        function changeLang(lang) {
-            window.location.href = '/instant-doctor?lang=' + lang;
+        const LANG = '${['en', 'de', 'ar', 'fr'].includes(lang) ? lang : 'en'}';
+        const modal = document.getElementById('connectionModal');
+        const box = modal.firstElementChild;
+        let requestId = null, timer = null;
+
+        function changeLang(l) { window.location.href = '/instant-doctor?lang=' + l; }
+        function selectDoctor(id) { window.location.href = '/doctor/' + id; }
+
+        async function api(path, body) {
+            const r = await fetch('/api' + path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok) throw Object.assign(new Error(j.message || 'Connection failed. Please try again.'), j);
+            return j.data;
         }
-        
-        // Fetch and update live stats from API
+        // Real numbers only: doctors who are signed in and taking calls, patients who are waiting.
         async function updateLiveStats() {
-            try {
-                const response = await fetch('/api/instant-connect/stats');
-                const result = await response.json();
-                
-                if (result.success) {
-                    const { doctors, queue } = result.data;
-                    
-                    // Update UI
-                    document.getElementById('doctorsOnline').textContent = doctors.availableDoctors;
-                    document.getElementById('queueCount').textContent = queue.totalInQueue;
-                    
-                    // Format wait time (seconds to MM:SS)
-                    const waitSecs = queue.estimatedNextMatchSeconds || doctors.avgResponseTime;
-                    const mins = Math.floor(waitSecs / 60);
-                    const secs = Math.round(waitSecs % 60);
-                    document.getElementById('waitTime').textContent = mins + ':' + secs.toString().padStart(2, '0');
-                }
-            } catch (error) {
-                console.error('Failed to fetch stats:', error);
-            }
+            const s = await api('/instant-connect/stats').catch(() => null);
+            document.getElementById('doctorsOnline').textContent = s ? s.doctorsOnline : '–';
+            document.getElementById('queueCount').textContent = s ? s.waiting : '–';
         }
-        
-        // Start instant connection with real API
+
+        // Text is set with textContent, never as HTML.
+        function show(title, message, ...extra) {
+            const h = document.createElement('h3'); h.className = 'text-xl font-bold text-navy mb-2'; h.textContent = title;
+            const p = document.createElement('p'); p.className = 'text-gray-600 mb-4'; p.setAttribute('role', 'status'); p.textContent = message;
+            box.replaceChildren(h, p, ...extra);
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+        function action(label, onClick, cls) {
+            const b = document.createElement('button'); b.type = 'button'; b.className = cls || 'btn-gold w-full mb-3'; b.textContent = label; b.onclick = onClick; return b;
+        }
+        const quiet = 'w-full text-gray-600 py-2 px-4 border border-gray-300 rounded-lg';
+        function closeModal() { clearInterval(timer); timer = null; modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        function failed(e) {
+            clearInterval(timer);
+            if (e.error === 'signed_out') { window.location.href = '/account?next=/instant-doctor'; return; }
+            show('Not connected', e.message, action('Book an appointment', () => { window.location.href = '/booking'; }), action('Close', closeModal, quiet));
+        }
+
         async function startInstantConnect() {
-            const modal = document.getElementById('connectionModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            
-            // Update modal content
-            updateModalStatus('connecting', 'Finding the best available doctor...');
-            
+            try { await api('/account/me'); } catch (e) { return failed(e); }
+            const reason = document.createElement('textarea');
+            reason.className = 'w-full border rounded-lg p-3 mb-3'; reason.rows = 4; reason.maxLength = 1000; reason.setAttribute('aria-label', 'What is it about?');
+            const err = document.createElement('p'); err.className = 'text-red-600 mb-3'; err.setAttribute('role', 'alert');
+            show('What is it about?', 'In an emergency do not wait here. Call 112 (Germany), 123 (Egypt) or 998 (UAE).', reason, err,
+                action('Request a doctor', async () => {
+                    if (!reason.value.trim()) { err.textContent = 'Please describe your question in a few words.'; return; }
+                    try {
+                        requestId = (await api('/instant-connect/connect', { reason: reason.value, language: LANG })).id;
+                        await poll(); if (timer === null && requestId) timer = setInterval(poll, 5000);
+                    } catch (e) { failed(e); }
+                }), action('Close', closeModal, quiet));
+            reason.focus();
+        }
+        async function poll() {
+            if (!requestId) return;
             try {
-                // Call the Connect Now API
-                const response = await fetch('/api/instant-connect/connect', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        patientId: patientId,
-                        patientName: patientName,
-                        urgency: 'routine'
-                    })
-                });
-                
-                const result = await response.json();
-                
-                if (result.success) {
-                    currentRequestId = result.data.requestId;
-                    
-                    if (result.data.status === 'matched') {
-                        // Doctor found! Update UI and start polling for acceptance
-                        const doctor = result.data.matchedDoctor;
-                        updateModalStatus('matched', 
-                            'Matched with ' + doctor.name + '!\\nWaiting for doctor to accept...',
-                            doctor
-                        );
-                        startPolling();
-                    } else {
-                        // In queue
-                        updateModalStatus('queued', 
-                            'Added to queue. Position: ' + (result.data.queuePosition || 1),
-                            null,
-                            result.data.estimatedWaitSeconds
-                        );
-                        startPolling();
-                    }
-                } else {
-                    updateModalStatus('error', 'Failed to connect: ' + (result.error || 'Unknown error'));
-                }
-            } catch (error) {
-                console.error('Connection error:', error);
-                updateModalStatus('error', 'Connection failed. Please try again.');
-            }
+                const r = await api('/instant-connect/request/' + requestId);
+                if (r.status === 'waiting') {
+                    if (box.dataset.ahead !== String(r.ahead) || timer === null) { box.dataset.ahead = r.ahead; show('Waiting for a doctor', r.ahead ? r.ahead + ' patients are before you. Keep this page open.' : 'You are next. Keep this page open.', action('Cancel request', cancelRequest, quiet)); }
+                } else if (r.status === 'accepted') {
+                    clearInterval(timer); timer = null; requestId = null;
+                    show(r.doctor + ' is ready', 'Allow camera and microphone when the browser asks.', action('Join the video call', () => { window.open(r.room, '_blank', 'noopener,noreferrer'); }), action('Close', closeModal, quiet));
+                } else { requestId = null; closeModal(); }
+            } catch (e) { if (e.error) { requestId = null; failed(e); } }
         }
-        
-        // Update modal status display
-        function updateModalStatus(status, message, doctor = null, waitTime = null) {
-            const modalContent = document.querySelector('#connectionModal > div');
-            let icon, title, dots;
-            
-            switch(status) {
-                case 'connecting':
-                    icon = 'fa-user-md';
-                    title = 'Connecting you now...';
-                    dots = true;
-                    break;
-                case 'matched':
-                    icon = 'fa-check-circle';
-                    title = 'Doctor Found!';
-                    dots = true;
-                    break;
-                case 'queued':
-                    icon = 'fa-users';
-                    title = 'In Queue';
-                    dots = true;
-                    break;
-                case 'accepted':
-                    icon = 'fa-video';
-                    title = 'Connecting Video...';
-                    dots = false;
-                    break;
-                case 'error':
-                    icon = 'fa-exclamation-triangle';
-                    title = 'Connection Issue';
-                    dots = false;
-                    break;
-            }
-            
-            let doctorInfo = '';
-            if (doctor) {
-                doctorInfo = '<div class="mt-4 p-4 bg-gray-50 rounded-xl">' +
-                    '<div class="flex items-center gap-3">' +
-                    '<div class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center font-bold text-navy">' + 
-                    doctor.avatar + '</div>' +
-                    '<div class="text-left">' +
-                    '<p class="font-bold text-navy">' + doctor.name + '</p>' +
-                    '<p class="text-sm text-gray-600">' + doctor.specialty + '</p>' +
-                    '<p class="text-xs text-gold">★ ' + doctor.rating + '</p>' +
-                    '</div></div></div>';
-            }
-            
-            let waitInfo = '';
-            if (waitTime) {
-                const mins = Math.floor(waitTime / 60);
-                const secs = Math.round(waitTime % 60);
-                waitInfo = '<p class="text-sm text-gray-500 mt-4">Estimated wait: <span class="font-bold">' + 
-                    mins + ':' + secs.toString().padStart(2, '0') + '</span></p>';
-            }
-            
-            modalContent.innerHTML = 
-                '<div class="w-24 h-24 mx-auto bg-gold/10 rounded-full flex items-center justify-center mb-6">' +
-                    '<i class="fas ' + icon + ' text-gold text-4xl"></i>' +
-                '</div>' +
-                '<h3 class="text-xl font-bold text-navy mb-2">' + title + '</h3>' +
-                '<p class="text-gray-600 mb-4">' + message.replace(/\\n/g, '<br>') + '</p>' +
-                (dots ? '<div class="connecting-dots text-4xl text-gold mb-4">' +
-                    '<span class="inline-block w-3 h-3 bg-gold rounded-full mx-1"></span>' +
-                    '<span class="inline-block w-3 h-3 bg-gold rounded-full mx-1"></span>' +
-                    '<span class="inline-block w-3 h-3 bg-gold rounded-full mx-1"></span>' +
-                '</div>' : '') +
-                doctorInfo +
-                waitInfo +
-                '<button onclick="cancelConnection()" class="mt-6 text-gray-500 hover:text-gray-700 py-2 px-4 border border-gray-300 rounded-lg">' +
-                    'Cancel' +
-                '</button>';
+        async function cancelRequest() {
+            const id = requestId; requestId = null; closeModal();
+            if (id) await api('/instant-connect/request/' + id + '/cancel', {}).catch(() => {});
         }
-        
-        // Poll for request status updates
-        function startPolling() {
-            if (pollInterval) clearInterval(pollInterval);
-            
-            pollInterval = setInterval(async () => {
-                if (!currentRequestId) return;
-                
-                try {
-                    const response = await fetch('/api/instant-connect/request/' + currentRequestId);
-                    const result = await response.json();
-                    
-                    if (result.success) {
-                        const status = result.data.status;
-                        
-                        if (status === 'accepted') {
-                            // Doctor accepted! Redirect to video
-                            clearInterval(pollInterval);
-                            updateModalStatus('accepted', 'Doctor accepted! Connecting to video call...');
-                            
-                            // Simulate doctor accepting (in a real app, we'd wait for their real accept)
-                            // Start the consultation
-                            await fetch('/api/instant-connect/consultation/' + currentRequestId + '/start', {
-                                method: 'POST'
-                            });
-                            
-                            // Redirect to video room
-                            setTimeout(() => {
-                                window.open(result.data.videoRoomUrl, '_blank');
-                                cancelConnection();
-                            }, 1500);
-                        } else if (status === 'completed' || status === 'cancelled') {
-                            clearInterval(pollInterval);
-                            cancelConnection();
-                        }
-                    }
-                } catch (error) {
-                    console.error('Polling error:', error);
-                }
-            }, 2000);
-        }
-        
-        // Cancel connection
-        async function cancelConnection() {
-            if (pollInterval) {
-                clearInterval(pollInterval);
-                pollInterval = null;
-            }
-            
-            if (currentRequestId) {
-                try {
-                    await fetch('/api/instant-connect/request/' + currentRequestId, {
-                        method: 'DELETE'
-                    });
-                } catch (e) {
-                    // Ignore cancel errors
-                }
-                currentRequestId = null;
-            }
-            
-            document.getElementById('connectionModal').classList.add('hidden');
-            document.getElementById('connectionModal').classList.remove('flex');
-        }
-        
-        // Select doctor
-        function selectDoctor(doctorId) {
-            window.location.href = '/doctor/' + doctorId;
-        }
-        
-        // Book specific doctor
-        async function bookDoctor(doctorId) {
-            const modal = document.getElementById('connectionModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            
-            updateModalStatus('connecting', 'Connecting to selected doctor...');
-            
-            try {
-                const response = await fetch('/api/instant-connect/connect', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        patientId: patientId,
-                        patientName: patientName,
-                        urgency: 'routine'
-                    })
-                });
-                
-                const result = await response.json();
-                
-                if (result.success) {
-                    currentRequestId = result.data.requestId;
-                    
-                    // Simulate doctor accepting for demo
-                    setTimeout(async () => {
-                        // Doctor accepts
-                        await fetch('/api/instant-connect/doctor/accept', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                requestId: currentRequestId,
-                                doctorId: result.data.matchedDoctor?.id || doctorId
-                            })
-                        });
-                    }, 2000);
-                    
-                    if (result.data.matchedDoctor) {
-                        updateModalStatus('matched', 
-                            'Connecting with ' + result.data.matchedDoctor.name + '...',
-                            result.data.matchedDoctor
-                        );
-                    }
-                    
-                    startPolling();
-                }
-            } catch (error) {
-                console.error('Booking error:', error);
-                updateModalStatus('error', 'Failed to connect. Please try again.');
-            }
-        }
-        
-        // Update stats on load and periodically
+
         updateLiveStats();
-        setInterval(updateLiveStats, 10000);
+        setInterval(updateLiveStats, 15000);
     </script>
 </body>
 </html>`;

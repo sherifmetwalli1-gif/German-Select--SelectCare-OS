@@ -23,11 +23,11 @@
   const fullName = (p) => `${p.family_name}, ${p.given_name}`
   const empty = (t) => h('p', { class: 'mute' }, t)
 
-  async function api(path, method = 'GET', body) {
-    const r = await fetch('/api/ehr' + path, { method, headers: method === 'GET' ? {} : { 'Content-Type': 'application/json' }, body: method === 'GET' ? undefined : JSON.stringify(body || {}) })
+  async function api(path, method = 'GET', body, background) {
+    const r = await fetch('/api/ehr' + path, { method, headers: { ...(background ? { 'X-Background': '1' } : {}), ...(method === 'GET' ? {} : { 'Content-Type': 'application/json' }) }, body: method === 'GET' ? undefined : JSON.stringify(body || {}) })
     const j = await r.json().catch(() => ({ message: 'The server did not answer properly.' }))
     if (r.ok) return j.data
-    if (r.status === 401 && me) { me = null; login('Your session has ended. Please sign in again.') }
+    if (r.status === 401 && me) { leave(); login('Your session has ended. Please sign in again.') }
     throw Object.assign(new Error(j.message || 'Something went wrong.'), j)
   }
   const guard = (fn) => async (...a) => { try { await fn(...a) } catch (e) { if (me) toast(e.message) } }
@@ -67,29 +67,76 @@
 
   // --- Shell ---
   function login(message) {
-    root.replaceChildren(h('div', { class: 'login' }, h('div', {},
-      h('img', { src: '/static/images/brand/german-select-logo.png', alt: 'German Select' }),
-      form([['email', 'Email', { type: 'email', auto: 'username' }], ['password', 'Password', { type: 'password', auto: 'current-password' }]], 'Sign in',
-        async (d) => { await api('/auth/login', 'POST', d); await start() }, ''))))
-    root.querySelector('form').prepend(h('h1', {}, 'Clinical record'), message ? h('p', { class: 'err' }, message) : '')
-    root.querySelector('input').focus()
+    const enter = async (d) => {
+      try { await api('/auth/login', 'POST', d) } catch (e) {
+        if (e.error === 'code_needed') return askCode(d)
+        throw e
+      }
+      await start()
+    }
+    const screen = (title, text, body) => {
+      root.replaceChildren(h('div', { class: 'login' }, h('div', {}, h('img', { src: '/static/images/brand/german-select-logo.png', alt: 'German Select' }), body)))
+      body.prepend(h('h1', {}, title), text || '')
+      body.querySelector('input').focus()
+    }
+    const askCode = (d) => screen('Two-step login', h('p', {}, 'Enter the 6-digit code from your authenticator app, or one of your recovery codes.'),
+      form([['code', 'Code', { auto: 'one-time-code' }]], 'Continue', async (x) => { await api('/auth/login', 'POST', { ...d, code: x.code }); await start() }, ''))
+    screen('Clinical record', message ? h('p', { class: 'err' }, message) : null,
+      form([['email', 'Email', { type: 'email', auto: 'username' }], ['password', 'Password', { type: 'password', auto: 'current-password' }]], 'Sign in', enter, ''))
   }
+  async function setUpMfa() {
+    const { secret, qr } = await api('/auth/mfa/start', 'POST')
+    const n = qr.length + 8, NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path')
+    svg.setAttribute('viewBox', `0 0 ${n} ${n}`); svg.setAttribute('class', 'qr'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'QR code for the authenticator app')
+    path.setAttribute('d', qr.flatMap((row, y) => [...row].map((v, x) => (v === '1' ? `M${x + 4} ${y + 4}h1v1h-1z` : ''))).join('')); svg.append(path)
+    root.replaceChildren(h('main', {}, h('h1', {}, 'Set up two-step login'), h('br'), card(null,
+      h('p', {}, 'Patient records need a second step when you sign in: a code from an authenticator app on your phone, for example Google Authenticator or Microsoft Authenticator.'),
+      h('div', { class: 'two' }, h('div', {}, h('p', {}, h('strong', {}, '1. Scan this in the app')), svg, h('p', { class: 'mute' }, 'Cannot scan? Enter this key by hand:'), h('p', { class: 'pre key' }, secret.match(/.{4}/g).join(' '))),
+        h('div', {}, h('p', {}, h('strong', {}, '2. Enter the code the app shows')), form([['code', '6-digit code', { required: true, auto: 'one-time-code', mode: 'numeric', max: 6 }]], 'Turn on', async (d) => {
+          const { recoveryCodes } = await api('/auth/mfa/confirm', 'POST', { code: d.code.trim() })
+          root.replaceChildren(h('main', {}, h('h1', {}, 'Your recovery codes'), h('br'), card(null, h('p', {}, 'If you lose your phone, each of these codes signs you in once. Print them or write them down now. They are not shown again.'),
+            h('ul', { class: 'codes' }, recoveryCodes.map((x) => h('li', {}, x))), h('button', { class: 'main', onclick: guard(start) }, 'I have saved them'))))
+        }))))))
+  }
+
+  // --- Automatic sign-out ---
+  // The server ends the session after me.idleSeconds without activity. This keeps it alive while someone is
+  // typing a long note, warns shortly before, and clears the screen in time.
+  let lastInput = 0, lastPing = 0, clock = null, warning = null, connectTimer = null
+  for (const e of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(e, () => { lastInput = Date.now() }, { passive: true, capture: true })
+  function leave() { me = null; clearInterval(clock); clearInterval(connectTimer); warning?.remove(); warning = null }
+  function watchIdle() {
+    clearInterval(clock); lastInput = lastPing = Date.now()
+    clock = setInterval(async () => {
+      if (!me) return
+      const idle = (Date.now() - lastInput) / 1000
+      if (idle >= me.idleSeconds) { api('/auth/logout', 'POST', {}, true).catch(() => {}); leave(); return login('You were signed out because nothing happened for a while.') }
+      if (idle > me.idleSeconds - 60) { if (!warning) { warning = h('div', { class: 'box warn idle', role: 'alert' }, 'You will be signed out in a minute. Move on to stay signed in.'); document.body.append(warning) } }
+      else { warning?.remove(); warning = null }
+      if (lastInput > lastPing && Date.now() - lastPing > 120_000) { lastPing = Date.now(); api('/auth/me').catch(() => {}) }
+    }, 5000)
+  }
+
   function shell(active, ...content) {
+    if (active !== 'connect') clearInterval(connectTimer)
     const nav = (id, label, fn, show = true) => show && h('button', { 'aria-current': active === id ? 'page' : null, onclick: guard(fn) }, label)
     root.replaceChildren(
       h('header', { class: 'top' },
         h('img', { src: '/static/images/brand/german-select-emblem.png', alt: 'German Select' }),
         h('nav', { class: 'row', 'aria-label': 'Main' },
           nav('work', 'My work', worklist, can('clinical:read')), nav('patients', 'Patients', () => patients(), can('patient:read')),
+          nav('bookings', 'Bookings', bookings, can('patient:read')), nav('connect', 'Video requests', connect, can('prescribe')),
           nav('recall', 'Batch recall', recall, can('clinical:read')), nav('exchange', 'Exchange', exchange, can('hie:read') && !!me.hie),
           nav('staff', 'Staff', staffPage, can('staff:manage')), nav('audit', me.emergenciesToReview ? `Access log (${me.emergenciesToReview} to review)` : 'Access log', () => audit(), can('audit:read'))),
         h('div', { class: 'who' }, me.name, h('br'), `${nice(me.role)}, ${me.facility}`),
-        h('button', { onclick: guard(async () => { await api('/auth/logout', 'POST'); me = null; login() }) }, 'Sign out')),
+        h('button', { onclick: guard(async () => { await api('/auth/logout', 'POST'); leave(); login() }) }, 'Sign out')),
       h('main', {}, content))
     window.scrollTo(0, 0)
   }
   async function start() {
     me = await api('/auth/me')
+    if (!me.mfaOn) return setUpMfa()
+    watchIdle()
     staff = await api('/staff')
     await (can('clinical:read') ? worklist() : can('patient:read') ? patients() : audit())
   }
@@ -102,6 +149,41 @@
       card(`Results to review (${w.results.length})`, w.results.length ? table(['Patient', 'Order', 'Received', '', ''], w.results.map((r) => cells(fullName(r), r.description, when(r.resulted_at), r.has_critical ? tag('Critical', 'bad') : '', open(r, 'orders')))) : empty('No results waiting.')),
       card(`Open visits (${w.visits.length})`, w.visits.length ? table(['Patient', 'Visit', 'Reason', 'Started', ''], w.visits.map((r) => cells(fullName(r), nice(r.type), r.reason, when(r.started_at), open(r, 'overview')))) : empty('No open visits.')),
       card(`Unsigned notes (${w.notes.length})`, w.notes.length ? table(['Patient', 'Note', 'Last saved', ''], w.notes.map((r) => cells(fullName(r), nice(r.type), when(r.updated_at), open(r, 'notes')))) : empty('All notes are signed.')))
+  }
+
+  // --- Requests from patients ---
+  async function bookings() {
+    const rows = await api('/bookings'), set = (b, status) => guard(async () => { await api(`/bookings/${b.id}/status`, 'POST', { status }); toast(nice(status)); await bookings() })
+    const line = (b) => cells([b.date, h('br'), b.time], b.doctor, [h('strong', {}, b.name), h('div', { class: 'mute' }, [b.phone, b.email].filter(Boolean).join(', ')),
+      b.symptoms?.length ? h('div', {}, 'Symptoms: ' + b.symptoms.join(', ')) : '', b.notes ? h('div', { class: 'pre' }, b.notes) : '', b.hasHealthDetails ? h('div', { class: 'mute' }, 'Health details: visible to clinical staff') : ''],
+    b.type === 'onsite' ? 'In person' : 'Video', tag(b.status === 'requested' ? 'New' : nice(b.status), { requested: 'warn', confirmed: 'good' }[b.status]),
+    h('div', { class: 'row' }, b.status === 'requested' && h('button', { class: 'small main', onclick: set(b, 'confirmed') }, 'Confirm'), b.status !== 'cancelled' && h('button', { class: 'small', onclick: (e) => confirm('Cancel this booking? Tell the patient yourself, no message is sent.') && set(b, 'cancelled')(e) }, 'Cancel')))
+    shell('bookings', h('h1', {}, 'Bookings'), h('p', { class: 'mute' }, 'Requests from the website. No email or text message is sent yet: call or write to the patient, then confirm here.'),
+      card(null, rows.length ? table(['When', 'Doctor', 'Patient', 'Type', 'Status', ''], rows.map(line)) : empty('No upcoming bookings.')))
+  }
+
+  async function connect() {
+    const known = new Map(), list = h('div', {}), state = h('span', {}), button = h('button', { class: 'main' })
+    const room = (r) => window.open(r.room, '_blank', 'noopener,noreferrer')
+    const refresh = async (background) => {
+      const d = await api('/connect?known=' + [...known.keys()].join(','), 'GET', undefined, background)
+      const before = known.size
+      const open = d.requests.map((r) => { const x = Object.assign(known.get(r.id) || {}, r); known.set(r.id, x); return x })
+      for (const id of [...known.keys()]) if (!open.some((r) => r.id === id)) known.delete(id)
+      state.replaceChildren(d.onCall ? tag('Patients can reach you', 'good') : tag('Not taking requests', 'warn'))
+      button.textContent = d.onCall ? 'Stop taking requests' : 'Take requests'
+      button.onclick = guard(async () => { await api('/connect/on-call', 'POST', { on: !d.onCall }); await refresh() })
+      if (background && known.size > before) toast('New video request')
+      list.replaceChildren(card(`Requests (${open.length})`, open.length ? open.map((r) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, r.name), h('span', { class: 'mute' }, `${r.phone || 'no phone'}, language: ${r.language.toUpperCase()}, since ${when(r.requestedAt)}`),
+        h('span', { class: 'push row' }, r.status === 'accepted'
+          ? [h('button', { class: 'small main', onclick: () => room(r) }, 'Open call'), h('button', { class: 'small', onclick: guard(async () => { await api(`/connect/${r.id}/end`, 'POST'); await refresh() }) }, 'Finish')]
+          : h('button', { class: 'small main', onclick: guard(async () => { Object.assign(r, await api(`/connect/${r.id}/accept`, 'POST')); room(r); await refresh() }) }, 'Accept'))),
+      h('p', { class: 'pre' }, r.reason))) : empty('Nobody is waiting.')))
+    }
+    await refresh()
+    shell('connect', h('div', { class: 'row' }, h('h1', {}, 'Video requests'), state, h('span', { class: 'push' }, button)), h('p', { class: 'mute' }, 'Keep this page open while you take requests. Check who the patient is before you give advice, and record the call as a telehealth visit in the patient\'s chart.'), list)
+    clearInterval(connectTimer)
+    connectTimer = setInterval(() => refresh(true).catch(() => {}), 10_000)
   }
 
   // --- Patients ---
@@ -320,14 +402,14 @@
   }
   async function staffPage() {
     staff = await api('/staff')
-    shell('staff', h('h1', {}, 'Staff'), h('br'), card(null, table(['Name', 'Role', 'Email', 'Licence', ''], staff.map((s) => cells(s.name, nice(s.role), s.email, s.license_no || '', s.id === me.id ? 'You' : h('button', { class: 'small', onclick: guard(async () => { await api(`/staff/${s.id}/active`, 'POST', { active: !s.active }); await staffPage() }) }, s.active ? 'Deactivate' : 'Activate'))))),
+    shell('staff', h('h1', {}, 'Staff'), h('br'), card(null, table(['Name', 'Role', 'Email', 'Licence', 'Two-step login', ''], staff.map((s) => cells(s.name, nice(s.role), s.email, s.license_no || '', s.mfa_on ? tag('On', 'good') : tag('Not set up', 'warn'), s.id === me.id ? 'You' : h('div', { class: 'row' }, s.mfa_on && h('button', { class: 'small', onclick: guard(async () => { if (!confirm(`Reset two-step login for ${s.name}? Make sure it is really them who asked.`)) return; await api(`/staff/${s.id}/reset-mfa`, 'POST'); toast('Reset. They set it up again at the next sign-in.'); await staffPage() }) }, 'Reset two-step login'), h('button', { class: 'small', onclick: guard(async () => { await api(`/staff/${s.id}/active`, 'POST', { active: !s.active }); await staffPage() }) }, s.active ? 'Deactivate' : 'Activate')))))),
       card('Add staff member', form([['name', 'Name', { required: true }], ['email', 'Email', { type: 'email', required: true }], ['role', 'Role', { choices: ['physician', 'nurse', 'reception', 'auditor', 'admin'] }], ['licenseNo', 'Licence number'], ['password', 'First password (12+ characters)', { type: 'password', required: true, auto: 'new-password' }]], 'Add', async (d) => { await api('/staff', 'POST', d); toast('Added'); await staffPage() })))
   }
   async function audit(f = {}) {
     const [rows, urgent] = await Promise.all([api('/audit?' + new URLSearchParams(Object.entries(f).filter(([, v]) => v))), api('/audit/emergencies')])
     me.emergenciesToReview = can('audit:review') ? urgent.filter((r) => !r.reviewed_at).length : 0
     const state = h('span', {}, '')
-    shell('audit', h('div', { class: 'row' }, h('h1', {}, 'Access log'), state, h('button', { class: 'push', onclick: guard(async () => { const v = await api('/audit/verify'); state.replaceChildren(v.intact ? tag(`Intact, ${v.entries} entries`, 'good') : tag(`Changed at entry ${v.brokenAt}`, 'bad')) }) }, 'Check integrity')), h('br'),
+    shell('audit', h('div', { class: 'row' }, h('h1', {}, 'Access log'), state, h('button', { class: 'push', onclick: guard(async () => { const v = await api('/audit/verify'); state.replaceChildren(v.intact ? tag(`Intact, ${v.entries} entries`, 'good') : tag(`Changed at entry ${v.brokenAt}`, 'bad'), h('div', { class: 'mute' }, v.copies === null ? 'No second copy is set up. Write this fingerprint down somewhere else: ' : `Compared with ${v.copies} copies in the second store. Fingerprint: `, h('code', {}, v.head))) }) }, 'Check integrity')), h('br'),
       card('Emergency access', urgent.length ? urgent.map((r) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, r.staff), `opened ${r.mrn}`, h('span', { class: 'push' }, r.reviewed_at ? tag(nice(r.review_outcome), r.review_outcome === 'justified' ? 'good' : 'bad') : tag('To review', 'warn'))),
         h('p', {}, r.reason), h('div', { class: 'mute' }, `${when(r.created_at)}, ${r.actions} recorded actions${r.reviewed_at ? `. Reviewed by ${r.reviewer}: ${r.review_note}` : ''}`),
         !r.reviewed_at && can('audit:review') && fold('Review', () => form([['outcome', 'Result', { choices: ['justified', 'not_justified'] }], ['note', 'Note', { required: true, wide: true }]], 'Save review', async (x) => { await api(`/audit/emergencies/${r.id}/review`, 'POST', x); toast('Reviewed'); await audit(f) })))) : empty('Emergency access has not been used.')),

@@ -14,13 +14,13 @@
  */
 
 import { Hono } from 'hono'
-import { cors } from 'hono/cors'
 import { logger } from 'hono/logger'
 import { prettyJSON } from 'hono/pretty-json'
 import { secureHeaders } from 'hono/secure-headers'
 
-// Import Instant Connect Telemedicine System
-import { instantConnectAPI, smartMatchingService } from './services/instant-connect'
+import { apiGate, pageGate } from './platform/access'
+import { freeSlots, patientRoutes } from './platform/patients'
+import { accountPage } from './pages/account'
 
 // Types
 type Bindings = {
@@ -45,16 +45,12 @@ type Variables = {
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>()
 
 // Global middleware
-app.use('*', logger())
+// Without the query string: searches in the clinical record contain names and ID numbers.
+app.use('*', logger((line) => console.log(line.replace(/\?\S*/, ''))))
 app.use('*', prettyJSON())
 app.use('*', secureHeaders())
-app.use('*', cors({
-  origin: '*',
-  allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowHeaders: ['Content-Type', 'Authorization', 'X-Request-ID', 'X-API-Key'],
-  exposeHeaders: ['X-Request-ID', 'X-RateLimit-Remaining'],
-  maxAge: 86400,
-}))
+app.use('*', pageGate)
+app.use('/api/*', apiGate)
 
 // Request ID middleware
 app.use('*', async (c, next) => {
@@ -1498,344 +1494,20 @@ const RETREAT_PACKAGES = [
 // API ROUTES
 // ============================================================================
 
-// ============================================================================
-// INITIALIZE INSTANT CONNECT SYSTEM
-// ============================================================================
-
-// Initialize the instant connect system with existing doctors
-// This happens at app startup
-let instantConnectInitialized = false;
-
-function initializeInstantConnect() {
-  if (!instantConnectInitialized) {
-    instantConnectAPI.initialize(DOCTORS);
-    instantConnectInitialized = true;
-    console.log('[SelectCareOS] Instant Connect system initialized');
-  }
-}
-
 // Health check
 app.get('/api/health', (c) => {
-  // Ensure instant connect is initialized
-  initializeInstantConnect();
-  
   return c.json({
     success: true,
     status: 'healthy',
     service: 'SelectCareOS™ Platform',
     version: '2.0.0',
     provider: 'German Select',
-    timestamp: new Date().toISOString(),
-    instantConnect: {
-      initialized: instantConnectInitialized,
-      stats: instantConnectAPI.getDoctorStats()
-    }
+    timestamp: new Date().toISOString()
   })
 })
 
-// ============================================================================
-// INSTANT CONNECT TELEMEDICINE API
-// ============================================================================
-
-// Initialize on first API call
-app.use('/api/instant-connect/*', async (c, next) => {
-  initializeInstantConnect();
-  await next();
-});
-
-// Get instant connect system stats
-app.get('/api/instant-connect/stats', (c) => {
-  const doctorStats = instantConnectAPI.getDoctorStats();
-  const queueStats = instantConnectAPI.getQueueStats();
-  
-  return c.json({
-    success: true,
-    data: {
-      doctors: doctorStats,
-      queue: queueStats,
-      timestamp: new Date().toISOString()
-    }
-  });
-});
-
-// Get available doctors for instant connect
-app.get('/api/instant-connect/doctors', (c) => {
-  const specialty = c.req.query('specialty');
-  const language = c.req.query('language');
-  const limit = parseInt(c.req.query('limit') || '10');
-  
-  const doctors = instantConnectAPI.findDoctors({
-    specialty: specialty || undefined,
-    language: language || undefined,
-    limit
-  });
-  
-  return c.json({
-    success: true,
-    data: doctors,
-    total: doctors.length
-  });
-});
-
-// Patient: Connect Now - Request instant doctor connection
-app.post('/api/instant-connect/connect', async (c) => {
-  try {
-    const body = await c.req.json();
-    const { 
-      patientId, 
-      patientName, 
-      preferredSpecialty, 
-      preferredLanguage,
-      urgency = 'routine',
-      symptoms,
-      symptomDescription 
-    } = body;
-    
-    if (!patientId || !patientName) {
-      return c.json({ 
-        success: false, 
-        error: 'Patient ID and name are required' 
-      }, 400);
-    }
-    
-    const result = instantConnectAPI.connectNow({
-      patientId,
-      patientName,
-      preferredSpecialty,
-      preferredLanguage,
-      urgency,
-      symptoms,
-      symptomDescription
-    });
-    
-    return c.json({
-      success: true,
-      data: result,
-      message: result.status === 'matched' 
-        ? `Matched with ${result.matchedDoctor?.name}! Waiting for acceptance...`
-        : `Added to queue. Position: ${result.queuePosition || 1}. Estimated wait: ${result.estimatedWaitSeconds}s`
-    });
-  } catch (error) {
-    console.error('[InstantConnect] Connect error:', error);
-    return c.json({ success: false, error: 'Failed to process connection request' }, 500);
-  }
-});
-
-// Get consultation request status
-app.get('/api/instant-connect/request/:id', (c) => {
-  const requestId = c.req.param('id');
-  const request = instantConnectAPI.getStatus(requestId);
-  
-  if (!request) {
-    return c.json({ success: false, error: 'Request not found' }, 404);
-  }
-  
-  return c.json({
-    success: true,
-    data: {
-      id: request.id,
-      status: request.status,
-      doctor: request.doctorId ? smartMatchingService.getDoctor(request.doctorId) : null,
-      videoRoomUrl: request.videoRoomUrl,
-      requestedAt: request.requestedAt,
-      matchedAt: request.matchedAt,
-      startedAt: request.startedAt,
-      waitTimeSeconds: request.waitTimeSeconds
-    }
-  });
-});
-
-// Cancel a consultation request
-app.delete('/api/instant-connect/request/:id', (c) => {
-  const requestId = c.req.param('id');
-  const success = instantConnectAPI.cancel(requestId);
-  
-  if (!success) {
-    return c.json({ success: false, error: 'Unable to cancel request' }, 400);
-  }
-  
-  return c.json({ success: true, message: 'Request cancelled' });
-});
-
-// Doctor: Accept a consultation request
-app.post('/api/instant-connect/doctor/accept', async (c) => {
-  try {
-    const body = await c.req.json();
-    const { requestId, doctorId } = body;
-    
-    if (!requestId || !doctorId) {
-      return c.json({ 
-        success: false, 
-        error: 'Request ID and Doctor ID are required' 
-      }, 400);
-    }
-    
-    const result = instantConnectAPI.doctorAccept(requestId, doctorId);
-    
-    if (!result.success) {
-      return c.json({ success: false, error: result.error }, 400);
-    }
-    
-    return c.json({
-      success: true,
-      data: {
-        consultationId: result.consultationId,
-        videoRoomUrl: result.videoRoomUrl
-      },
-      message: 'Consultation accepted! Video room is ready.'
-    });
-  } catch (error) {
-    console.error('[InstantConnect] Accept error:', error);
-    return c.json({ success: false, error: 'Failed to accept request' }, 500);
-  }
-});
-
-// Doctor: Decline a consultation request
-app.post('/api/instant-connect/doctor/decline', async (c) => {
-  try {
-    const body = await c.req.json();
-    const { requestId, doctorId, reason } = body;
-    
-    if (!requestId || !doctorId) {
-      return c.json({ 
-        success: false, 
-        error: 'Request ID and Doctor ID are required' 
-      }, 400);
-    }
-    
-    const success = instantConnectAPI.doctorDecline(requestId, doctorId);
-    
-    if (!success) {
-      return c.json({ success: false, error: 'Unable to decline request' }, 400);
-    }
-    
-    return c.json({ 
-      success: true, 
-      message: 'Request declined. Patient will be matched with another doctor.' 
-    });
-  } catch (error) {
-    console.error('[InstantConnect] Decline error:', error);
-    return c.json({ success: false, error: 'Failed to decline request' }, 500);
-  }
-});
-
-// Doctor: Update status (available/busy/offline)
-app.post('/api/instant-connect/doctor/status', async (c) => {
-  try {
-    const body = await c.req.json();
-    const { doctorId, status } = body;
-    
-    if (!doctorId || !status) {
-      return c.json({ 
-        success: false, 
-        error: 'Doctor ID and status are required' 
-      }, 400);
-    }
-    
-    if (!['available', 'busy', 'offline'].includes(status)) {
-      return c.json({ 
-        success: false, 
-        error: 'Invalid status. Must be: available, busy, or offline' 
-      }, 400);
-    }
-    
-    const success = instantConnectAPI.updateDoctorStatus(doctorId, status);
-    
-    if (!success) {
-      return c.json({ success: false, error: 'Doctor not found' }, 404);
-    }
-    
-    return c.json({ 
-      success: true, 
-      data: { doctorId, status },
-      message: `Doctor status updated to ${status}` 
-    });
-  } catch (error) {
-    console.error('[InstantConnect] Status update error:', error);
-    return c.json({ success: false, error: 'Failed to update status' }, 500);
-  }
-});
-
-// Doctor: Heartbeat (keep alive)
-app.post('/api/instant-connect/doctor/heartbeat', async (c) => {
-  try {
-    const body = await c.req.json();
-    const { doctorId } = body;
-    
-    if (!doctorId) {
-      return c.json({ success: false, error: 'Doctor ID is required' }, 400);
-    }
-    
-    const success = instantConnectAPI.doctorHeartbeat(doctorId);
-    
-    return c.json({ 
-      success, 
-      timestamp: new Date().toISOString() 
-    });
-  } catch (error) {
-    return c.json({ success: false, error: 'Heartbeat failed' }, 500);
-  }
-});
-
-// Consultation: Start video call
-app.post('/api/instant-connect/consultation/:id/start', (c) => {
-  const consultationId = c.req.param('id');
-  const success = instantConnectAPI.startCall(consultationId);
-  
-  if (!success) {
-    return c.json({ success: false, error: 'Unable to start consultation' }, 400);
-  }
-  
-  return c.json({ 
-    success: true, 
-    message: 'Consultation started',
-    timestamp: new Date().toISOString()
-  });
-});
-
-// Consultation: End video call
-app.post('/api/instant-connect/consultation/:id/end', async (c) => {
-  const consultationId = c.req.param('id');
-  
-  try {
-    const body = await c.req.json().catch(() => ({}));
-    const success = instantConnectAPI.endCall(consultationId, body);
-    
-    if (!success) {
-      return c.json({ success: false, error: 'Unable to end consultation' }, 400);
-    }
-    
-    return c.json({ 
-      success: true, 
-      message: 'Consultation completed',
-      timestamp: new Date().toISOString()
-    });
-  } catch (error) {
-    return c.json({ success: false, error: 'Failed to end consultation' }, 500);
-  }
-});
-
-// Get video room URL
-app.get('/api/instant-connect/consultation/:id/video', (c) => {
-  const consultationId = c.req.param('id');
-  const role = c.req.query('role') as 'patient' | 'doctor' || 'patient';
-  const displayName = c.req.query('name') || 'User';
-  
-  const videoUrl = instantConnectAPI.getVideoUrl(consultationId, role, displayName);
-  
-  if (!videoUrl) {
-    return c.json({ success: false, error: 'Video room not found' }, 404);
-  }
-  
-  return c.json({
-    success: true,
-    data: {
-      videoUrl,
-      provider: 'jitsi',
-      instructions: 'Click the URL to join the video call. Allow camera and microphone access.'
-    }
-  });
-})
+// Patient accounts, bookings and video requests
+app.route('/api', patientRoutes(DOCTORS))
 
 // ════════════════════════════════════════════════════════════════════════════════
 // ZERO-COST TELEMEDICINE API - HD Video & Screen Sharing
@@ -1863,9 +1535,8 @@ app.post('/api/telemedicine/room/create', async (c) => {
     } = body;
     
     // Generate unique room ID
-    const timestamp = Date.now().toString(36);
-    const random = Math.random().toString(36).substring(2, 8);
-    const roomId = `scos-${timestamp}-${random}`;
+    // Unguessable: the room name is what keeps strangers out.
+    const roomId = `scos-${crypto.randomUUID().replace(/-/g, '')}`;
     
     // Quality presets
     const qualitySettings: Record<string, { resolution: number; frameRate: number; bitrate: string }> = {
@@ -2039,9 +1710,7 @@ app.get('/api/telemedicine/quick-room', (c) => {
   const doctorId = c.req.query('doctor') || 'dr-demo';
   const patientName = c.req.query('patient') || 'Patient';
   
-  const timestamp = Date.now().toString(36);
-  const random = Math.random().toString(36).substring(2, 6);
-  const roomId = `scos-quick-${timestamp}-${random}`;
+  const roomId = `scos-quick-${crypto.randomUUID().replace(/-/g, '')}`;
   
   const baseUrl = `https://meet.jit.si/${roomId}`;
   
@@ -2137,555 +1806,6 @@ app.post('/api/telemedicine/pre-call-check', async (c) => {
   }
 });
 
-/**
- * Connection Quality Analytics - Real-time monitoring endpoint
- */
-app.post('/api/telemedicine/analytics/connection', async (c) => {
-  try {
-    const body = await c.req.json().catch(() => ({}));
-    const {
-      roomId,
-      participantId,
-      timestamp,
-      metrics: {
-        videoResolution,
-        frameRate,
-        packetLoss,
-        jitter,
-        roundTripTime,
-        bandwidth
-      } = {}
-    } = body;
-    
-    // Calculate quality score (0-100)
-    let qualityScore = 100;
-    
-    // Deduct for packet loss
-    if (packetLoss !== undefined) {
-      if (packetLoss > 5) qualityScore -= 30;
-      else if (packetLoss > 2) qualityScore -= 15;
-      else if (packetLoss > 1) qualityScore -= 5;
-    }
-    
-    // Deduct for high latency
-    if (roundTripTime !== undefined) {
-      if (roundTripTime > 300) qualityScore -= 25;
-      else if (roundTripTime > 150) qualityScore -= 10;
-      else if (roundTripTime > 100) qualityScore -= 5;
-    }
-    
-    // Deduct for jitter
-    if (jitter !== undefined) {
-      if (jitter > 50) qualityScore -= 20;
-      else if (jitter > 30) qualityScore -= 10;
-    }
-    
-    // Deduct for low resolution
-    if (videoResolution && videoResolution.height < 480) {
-      qualityScore -= 15;
-    }
-    
-    // Determine quality label
-    const qualityLabel = qualityScore >= 80 ? 'excellent'
-      : qualityScore >= 60 ? 'good'
-      : qualityScore >= 40 ? 'fair'
-      : 'poor';
-    
-    // Generate recommendations
-    const recommendations = [];
-    if (packetLoss > 2) {
-      recommendations.push('High packet loss detected. Consider closing other applications.');
-    }
-    if (roundTripTime > 150) {
-      recommendations.push('High latency detected. Use a wired connection if possible.');
-    }
-    if (jitter > 30) {
-      recommendations.push('Network instability detected. Video quality may fluctuate.');
-    }
-    
-    return c.json({
-      success: true,
-      data: {
-        roomId,
-        participantId,
-        timestamp: timestamp || new Date().toISOString(),
-        quality: {
-          score: Math.max(0, qualityScore),
-          label: qualityLabel,
-          metrics: {
-            videoResolution,
-            frameRate,
-            packetLoss,
-            jitter,
-            roundTripTime,
-            bandwidth
-          }
-        },
-        recommendations,
-        actions: {
-          suggestLowerQuality: qualityScore < 50,
-          suggestAudioOnly: qualityScore < 30,
-          showWarning: qualityScore < 60
-        }
-      }
-    });
-  } catch (error) {
-    return c.json({ success: false, error: 'Analytics processing failed' }, 500);
-  }
-});
-
-/**
- * Virtual Waiting Room - Queue Management
- */
-app.post('/api/telemedicine/waiting-room/join', async (c) => {
-  try {
-    const body = await c.req.json().catch(() => ({}));
-    const {
-      sessionId,
-      patientId,
-      patientName,
-      doctorId,
-      appointmentTime
-    } = body;
-    
-    // In production, this would interact with a database
-    const queueId = `wq-${Date.now().toString(36)}`;
-    const position = Math.floor(Math.random() * 3) + 1; // Demo: 1-3
-    const estimatedWaitMinutes = position * 5; // ~5 min per patient
-    
-    return c.json({
-      success: true,
-      data: {
-        queueId,
-        sessionId: sessionId || `session-${Date.now().toString(36)}`,
-        status: 'waiting',
-        position,
-        estimatedWaitMinutes,
-        joinedAt: new Date().toISOString(),
-        doctor: {
-          id: doctorId,
-          status: position === 1 ? 'ready' : 'busy',
-          currentPatient: position > 1 ? 'In consultation' : null
-        },
-        patient: {
-          id: patientId,
-          name: patientName
-        },
-        features: {
-          chat: true,
-          cancelable: true,
-          notifications: true
-        },
-        messages: [
-          {
-            type: 'system',
-            text: `Welcome! You are #${position} in the queue.`,
-            timestamp: new Date().toISOString()
-          }
-        ]
-      }
-    });
-  } catch (error) {
-    return c.json({ success: false, error: 'Failed to join waiting room' }, 500);
-  }
-});
-
-/**
- * Check Waiting Room Status
- */
-app.get('/api/telemedicine/waiting-room/:queueId/status', (c) => {
-  const queueId = c.req.param('queueId');
-  
-  // Demo: simulate decreasing queue position
-  const position = Math.max(1, Math.floor(Math.random() * 2) + 1);
-  const doctorReady = position === 1 && Math.random() > 0.5;
-  
-  return c.json({
-    success: true,
-    data: {
-      queueId,
-      status: doctorReady ? 'doctor_ready' : 'waiting',
-      position,
-      estimatedWaitMinutes: position * 3,
-      doctor: {
-        status: doctorReady ? 'ready' : 'busy',
-        message: doctorReady 
-          ? 'Dr. is ready for your consultation' 
-          : 'Dr. is finishing up with another patient'
-      },
-      action: doctorReady ? {
-        type: 'join_call',
-        roomId: `scos-${Date.now().toString(36)}`,
-        roomUrl: `https://meet.jit.si/scos-${Date.now().toString(36)}`
-      } : null
-    }
-  });
-});
-
-/**
- * Leave Waiting Room
- */
-app.post('/api/telemedicine/waiting-room/:queueId/leave', async (c) => {
-  const queueId = c.req.param('queueId');
-  
-  return c.json({
-    success: true,
-    data: {
-      queueId,
-      status: 'left',
-      leftAt: new Date().toISOString(),
-      message: 'You have left the waiting room'
-    }
-  });
-});
-
-/**
- * Get Upcoming Telemedicine Sessions
- */
-app.get('/api/telemedicine/sessions', (c) => {
-  const patientId = c.req.query('patient');
-  const doctorId = c.req.query('doctor');
-  
-  // Demo sessions
-  const sessions = [
-    {
-      id: 'session-cardio-001',
-      type: 'video_consultation',
-      status: 'scheduled',
-      scheduledFor: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(), // 2 hours from now
-      duration: 30,
-      doctor: {
-        id: 'dr-mueller',
-        name: 'Dr. Klaus Müller',
-        specialty: 'Cardiology',
-        avatar: 'KM'
-      },
-      patient: {
-        id: patientId || 'patient-001',
-        name: 'Patient'
-      },
-      reason: 'Cardiology Follow-up',
-      notes: 'Review latest ECG results',
-      canJoin: true,
-      joinUrl: '/video-consultation/session-cardio-001?role=patient'
-    },
-    {
-      id: 'session-bariatric-002',
-      type: 'video_consultation',
-      status: 'scheduled',
-      scheduledFor: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString(), // 4 days from now
-      duration: 45,
-      doctor: {
-        id: 'dr-metwalli',
-        name: 'Dr. Ahmed Metwalli',
-        specialty: 'Bariatric Surgery',
-        avatar: 'AM'
-      },
-      patient: {
-        id: patientId || 'patient-001',
-        name: 'Patient'
-      },
-      reason: 'Bariatric Surgery Consultation',
-      notes: 'Initial consultation for gastric sleeve',
-      location: 'Hurghada, Egypt',
-      canJoin: false,
-      joinUrl: '/video-consultation/session-bariatric-002?role=patient'
-    }
-  ];
-  
-  return c.json({
-    success: true,
-    data: {
-      sessions,
-      total: sessions.length,
-      upcoming: sessions.filter(s => s.status === 'scheduled').length
-    }
-  });
-});
-
-// ============================================================================
-// DOCTOR SCHEDULE MANAGEMENT API - Online Booking Integration
-// ============================================================================
-
-// In-memory storage for doctor schedules (in production, use D1 database)
-const doctorSchedules: Map<string, {
-  weeklySchedule: Record<number, { enabled: boolean; slots: { start: string; end: string }[] }>;
-  blockedTimes: { id: string; reason: string; startTime: string; endTime: string; notes: string }[];
-  settings: {
-    slotDuration: number;
-    bufferTime: number;
-    maxDailySlots: number;
-    allowInstantBooking: boolean;
-    allowOnlineBooking: boolean;
-    bookingWindowDays: number;
-  };
-}> = new Map();
-
-// Initialize default schedule for doctor
-function getOrCreateDoctorSchedule(doctorId: string) {
-  if (!doctorSchedules.has(doctorId)) {
-    // Default schedule: Mon-Fri 9-12, 14-18
-    const defaultWeekly: Record<number, { enabled: boolean; slots: { start: string; end: string }[] }> = {};
-    for (let day = 0; day <= 6; day++) {
-      defaultWeekly[day] = {
-        enabled: day >= 1 && day <= 5, // Mon-Fri enabled
-        slots: day >= 1 && day <= 5 ? [
-          { start: '09:00', end: '12:00' },
-          { start: '14:00', end: '18:00' }
-        ] : []
-      };
-    }
-    
-    doctorSchedules.set(doctorId, {
-      weeklySchedule: defaultWeekly,
-      blockedTimes: [],
-      settings: {
-        slotDuration: 30,
-        bufferTime: 5,
-        maxDailySlots: 20,
-        allowInstantBooking: true,
-        allowOnlineBooking: true,
-        bookingWindowDays: 30
-      }
-    });
-  }
-  return doctorSchedules.get(doctorId)!;
-}
-
-// Get doctor's full schedule
-app.get('/api/instant-connect/doctor/:id/schedule', (c) => {
-  const doctorId = c.req.param('id');
-  const schedule = getOrCreateDoctorSchedule(doctorId);
-  
-  return c.json({
-    success: true,
-    data: {
-      doctorId,
-      weeklySchedule: schedule.weeklySchedule,
-      blockedTimes: schedule.blockedTimes,
-      settings: schedule.settings
-    }
-  });
-});
-
-// Save doctor's weekly schedule
-app.post('/api/instant-connect/doctor/schedule', async (c) => {
-  try {
-    const body = await c.req.json();
-    const { doctorId, schedule: weeklySchedule, settings } = body;
-    
-    if (!doctorId) {
-      return c.json({ success: false, error: 'Doctor ID is required' }, 400);
-    }
-    
-    const existing = getOrCreateDoctorSchedule(doctorId);
-    
-    if (weeklySchedule) {
-      existing.weeklySchedule = weeklySchedule;
-    }
-    
-    if (settings) {
-      existing.settings = { ...existing.settings, ...settings };
-    }
-    
-    doctorSchedules.set(doctorId, existing);
-    
-    return c.json({
-      success: true,
-      message: 'Schedule saved successfully',
-      data: {
-        doctorId,
-        weeklySchedule: existing.weeklySchedule,
-        settings: existing.settings
-      }
-    });
-  } catch (error) {
-    console.error('[Schedule] Save error:', error);
-    return c.json({ success: false, error: 'Failed to save schedule' }, 500);
-  }
-});
-
-// Add blocked time (vacation, personal, etc.)
-app.post('/api/instant-connect/doctor/:id/blocked-time', async (c) => {
-  try {
-    const doctorId = c.req.param('id');
-    const body = await c.req.json();
-    const { reason, startTime, endTime, notes } = body;
-    
-    if (!startTime || !endTime) {
-      return c.json({ success: false, error: 'Start and end time are required' }, 400);
-    }
-    
-    const schedule = getOrCreateDoctorSchedule(doctorId);
-    
-    const blockedTime = {
-      id: `bt-${Date.now()}-${Math.random().toString(36).substring(7)}`,
-      reason: reason || 'personal',
-      startTime,
-      endTime,
-      notes: notes || ''
-    };
-    
-    schedule.blockedTimes.push(blockedTime);
-    doctorSchedules.set(doctorId, schedule);
-    
-    return c.json({
-      success: true,
-      message: 'Time blocked successfully',
-      data: blockedTime
-    });
-  } catch (error) {
-    console.error('[Schedule] Block time error:', error);
-    return c.json({ success: false, error: 'Failed to block time' }, 500);
-  }
-});
-
-// Remove blocked time
-app.delete('/api/instant-connect/doctor/:id/blocked-time/:blockId', (c) => {
-  const doctorId = c.req.param('id');
-  const blockId = c.req.param('blockId');
-  
-  const schedule = getOrCreateDoctorSchedule(doctorId);
-  const initialLength = schedule.blockedTimes.length;
-  
-  schedule.blockedTimes = schedule.blockedTimes.filter(bt => bt.id !== blockId);
-  
-  if (schedule.blockedTimes.length === initialLength) {
-    return c.json({ success: false, error: 'Blocked time not found' }, 404);
-  }
-  
-  doctorSchedules.set(doctorId, schedule);
-  
-  return c.json({
-    success: true,
-    message: 'Blocked time removed successfully'
-  });
-});
-
-// Get available slots for booking (patient-facing)
-app.get('/api/instant-connect/doctor/:id/available-slots', (c) => {
-  const doctorId = c.req.param('id');
-  const date = c.req.query('date'); // YYYY-MM-DD format
-  const weekOffset = parseInt(c.req.query('week') || '0');
-  
-  const schedule = getOrCreateDoctorSchedule(doctorId);
-  
-  // Generate available slots based on schedule
-  const availableSlots: any[] = [];
-  const startDate = date ? new Date(date) : new Date();
-  startDate.setDate(startDate.getDate() + (weekOffset * 7));
-  
-  // Generate for next 7 days (or specific date)
-  const daysToGenerate = date ? 1 : 7;
-  
-  for (let dayOffset = 0; dayOffset < daysToGenerate; dayOffset++) {
-    const currentDate = new Date(startDate);
-    currentDate.setDate(startDate.getDate() + dayOffset);
-    const dayOfWeek = currentDate.getDay();
-    const dateStr = currentDate.toISOString().split('T')[0];
-    
-    const daySchedule = schedule.weeklySchedule[dayOfWeek];
-    if (!daySchedule?.enabled) continue;
-    
-    // Check if date is within blocked times
-    const isBlocked = schedule.blockedTimes.some(bt => {
-      const blockStart = new Date(bt.startTime);
-      const blockEnd = new Date(bt.endTime);
-      return currentDate >= blockStart && currentDate <= blockEnd;
-    });
-    
-    if (isBlocked) continue;
-    
-    // Generate slots from time ranges
-    for (const range of daySchedule.slots) {
-      let [startHour, startMin] = range.start.split(':').map(Number);
-      const [endHour, endMin] = range.end.split(':').map(Number);
-      const endMinutes = endHour * 60 + endMin;
-      
-      let currentMinutes = startHour * 60 + startMin;
-      
-      while (currentMinutes + schedule.settings.slotDuration <= endMinutes) {
-        const slotStart = `${String(Math.floor(currentMinutes / 60)).padStart(2, '0')}:${String(currentMinutes % 60).padStart(2, '0')}`;
-        const slotEnd = `${String(Math.floor((currentMinutes + schedule.settings.slotDuration) / 60)).padStart(2, '0')}:${String((currentMinutes + schedule.settings.slotDuration) % 60).padStart(2, '0')}`;
-        
-        availableSlots.push({
-          id: `${doctorId}-${dateStr}-${slotStart}`,
-          doctorId,
-          date: dateStr,
-          dayOfWeek,
-          startTime: slotStart,
-          endTime: slotEnd,
-          duration: schedule.settings.slotDuration,
-          available: true,
-          type: 'telemedicine'
-        });
-        
-        currentMinutes += schedule.settings.slotDuration + schedule.settings.bufferTime;
-      }
-    }
-  }
-  
-  return c.json({
-    success: true,
-    data: availableSlots,
-    total: availableSlots.length,
-    settings: {
-      allowOnlineBooking: schedule.settings.allowOnlineBooking,
-      bookingWindowDays: schedule.settings.bookingWindowDays
-    }
-  });
-});
-
-// Get doctor's pending consultation requests (for dashboard)
-app.get('/api/instant-connect/doctor/:id/requests', (c) => {
-  const doctorId = c.req.param('id');
-  const status = c.req.query('status') || 'pending';
-  
-  // In production, this would query the database
-  // For now, return simulated data
-  return c.json({
-    success: true,
-    data: [],
-    message: 'No pending requests'
-  });
-});
-
-// Get doctor's consultation history
-app.get('/api/instant-connect/doctor/:id/history', (c) => {
-  const doctorId = c.req.param('id');
-  const limit = parseInt(c.req.query('limit') || '20');
-  const offset = parseInt(c.req.query('offset') || '0');
-  const filter = c.req.query('filter') || 'all';
-  
-  // In production, this would query the database
-  return c.json({
-    success: true,
-    data: [],
-    total: 0,
-    limit,
-    offset
-  });
-});
-
-// Get doctor's earnings summary
-app.get('/api/instant-connect/doctor/:id/earnings', (c) => {
-  const doctorId = c.req.param('id');
-  const period = c.req.query('period') || 'month'; // week, month, year
-  
-  // In production, calculate from transactions
-  return c.json({
-    success: true,
-    data: {
-      period,
-      totalEarnings: 0,
-      consultationCount: 0,
-      avgPerConsultation: 0,
-      pendingPayouts: 0,
-      lastPayout: null
-    }
-  });
-});
-
 // API info
 app.get('/api', (c) => {
   return c.json({
@@ -2702,8 +1822,7 @@ app.get('/api', (c) => {
       accommodations: '/api/accommodations',
       excursions: '/api/excursions',
       bookings: '/api/bookings',
-      patients: '/api/patients',
-      analytics: '/api/analytics'
+      account: '/api/account'
     }
   })
 })
@@ -2729,77 +1848,8 @@ app.get('/api/doctors/:id', (c) => {
 // INTELLIGENT BOOKING SYSTEM - Best Practices from Zocdoc, Doctolib, Cal.com
 // ============================================================================
 
-// In-memory storage for bookings (in production, use D1 database)
-const bookings: any[] = []
-
-// Generate time slots for doctors
-function generateAvailabilitySlots(doctorId: string, weekOffset: number = 0) {
-  const slots: any[] = []
-  const doctor = DOCTORS.find(d => d.id === doctorId)
-  if (!doctor) return slots
-  
-  const today = new Date()
-  const startDate = new Date(today)
-  startDate.setDate(today.getDate() + 1 + (weekOffset * 7)) // Start from tomorrow
-  
-  // Generate slots for next 7 days
-  for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
-    const slotDate = new Date(startDate)
-    slotDate.setDate(startDate.getDate() + dayOffset)
-    const dateStr = slotDate.toISOString().split('T')[0]
-    
-    // Skip weekends (Saturday = 6, Sunday = 0)
-    const dayOfWeek = slotDate.getDay()
-    if (dayOfWeek === 0 || dayOfWeek === 6) continue
-    
-    // Morning slots (9:00 - 12:30) - each slot 30 mins
-    const morningSlots = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00']
-    // Afternoon slots (14:00 - 17:30)
-    const afternoonSlots = ['14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00']
-    
-    const allSlots = [...morningSlots, ...afternoonSlots]
-    
-    for (const time of allSlots) {
-      // Randomly make some slots unavailable (simulating existing bookings)
-      const isBooked = bookings.some(b => 
-        b.doctorId === doctorId && 
-        b.date === dateStr && 
-        b.time === time &&
-        b.status !== 'cancelled'
-      )
-      
-      // Add some random "already booked" slots for realism
-      const randomlyBooked = Math.random() < 0.2
-      
-      if (!isBooked && !randomlyBooked) {
-        slots.push({
-          id: `${doctorId}-${dateStr}-${time}`,
-          doctorId,
-          date: dateStr,
-          startTime: time,
-          endTime: addMinutes(time, 30),
-          duration: 30,
-          available: true,
-          type: 'onsite', // Default to onsite consultation
-          location: doctor.location
-        })
-      }
-    }
-  }
-  
-  return slots
-}
-
-function addMinutes(time: string, minutes: number): string {
-  const [hours, mins] = time.split(':').map(Number)
-  const totalMins = hours * 60 + mins + minutes
-  const newHours = Math.floor(totalMins / 60)
-  const newMins = totalMins % 60
-  return `${String(newHours).padStart(2, '0')}:${String(newMins).padStart(2, '0')}`
-}
-
 // Doctor availability API
-app.get('/api/doctors/:id/availability', (c) => {
+app.get('/api/doctors/:id/availability', async (c) => {
   const doctorId = c.req.param('id')
   const weekOffset = parseInt(c.req.query('week') || '0')
   const consultationType = c.req.query('type') || 'onsite'
@@ -2807,7 +1857,7 @@ app.get('/api/doctors/:id/availability', (c) => {
   const doctor = DOCTORS.find(d => d.id === doctorId)
   if (!doctor) return c.json({ success: false, error: 'Doctor not found' }, 404)
   
-  const slots = generateAvailabilitySlots(doctorId, weekOffset)
+  const slots = await freeSlots(c.env?.DB, doctor, weekOffset)
   
   // Group slots by date for easier UI rendering
   const slotsByDate: Record<string, typeof slots> = {}
@@ -2838,13 +1888,13 @@ app.get('/api/doctors/:id/availability', (c) => {
 })
 
 // Get next available slot for a doctor (for quick booking)
-app.get('/api/doctors/:id/next-available', (c) => {
+app.get('/api/doctors/:id/next-available', async (c) => {
   const doctorId = c.req.param('id')
   const doctor = DOCTORS.find(d => d.id === doctorId)
   if (!doctor) return c.json({ success: false, error: 'Doctor not found' }, 404)
   
   // Get first available slot
-  const slots = generateAvailabilitySlots(doctorId, 0)
+  const slots = await freeSlots(c.env?.DB, doctor)
   const nextSlot = slots[0] || null
   
   return c.json({
@@ -2858,216 +1908,6 @@ app.get('/api/doctors/:id/next-available', (c) => {
       nextAvailable: nextSlot,
       hasAvailability: slots.length > 0
     }
-  })
-})
-
-// Booking creation API
-app.post('/api/bookings', async (c) => {
-  try {
-    const body = await c.req.json()
-    const { 
-      doctorId, 
-      slotId,
-      date,
-      time,
-      patientName, 
-      patientEmail, 
-      patientPhone,
-      notes,
-      consultationType,
-      affiliateCode,
-      symptoms,
-      urgency
-    } = body
-    
-    // Validation
-    if (!doctorId || !patientName || !patientEmail) {
-      return c.json({ 
-        success: false, 
-        error: 'Missing required fields: doctorId, patientName, patientEmail' 
-      }, 400)
-    }
-    
-    const doctor = DOCTORS.find(d => d.id === doctorId)
-    if (!doctor) {
-      return c.json({ success: false, error: 'Doctor not found' }, 404)
-    }
-    
-    // Check if slot is still available
-    const existingBooking = bookings.find(b => 
-      b.doctorId === doctorId && 
-      b.date === date && 
-      b.time === time && 
-      b.status !== 'cancelled'
-    )
-    
-    if (existingBooking) {
-      return c.json({ 
-        success: false, 
-        error: 'This slot has already been booked. Please choose another time.' 
-      }, 409)
-    }
-    
-    // Create booking
-    const bookingId = `BK-${Date.now()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`
-    const booking = {
-      id: bookingId,
-      doctorId,
-      doctorName: doctor.name,
-      doctorSpecialization: doctor.specialization,
-      slotId,
-      date,
-      time,
-      duration: 30,
-      patientName,
-      patientEmail,
-      patientPhone: patientPhone || null,
-      notes: notes || null,
-      consultationType: consultationType || 'onsite',
-      location: doctor.location,
-      symptoms: symptoms || [],
-      urgency: urgency || 'routine',
-      affiliateCode: affiliateCode || null,
-      price: doctor.consultation_fee,
-      currency: 'EUR',
-      status: 'confirmed',
-      paymentStatus: 'pending',
-      createdAt: new Date().toISOString(),
-      confirmationCode: bookingId.split('-')[2],
-      // Reminder settings
-      reminders: {
-        email24h: true,
-        email1h: true,
-        sms24h: !!patientPhone,
-        sms1h: !!patientPhone
-      }
-    }
-    
-    bookings.push(booking)
-    
-    // Calculate points earned (rewards system)
-    const pointsEarned = Math.floor(doctor.consultation_fee * 2)
-    
-    return c.json({
-      success: true,
-      data: {
-        booking,
-        pointsEarned,
-        message: 'Booking confirmed successfully',
-        nextSteps: [
-          'Check your email for confirmation details',
-          'You will receive a reminder 24 hours before your appointment',
-          'Prepare any medical documents or test results to bring with you',
-          'Arrive 15 minutes early to complete check-in'
-        ]
-      }
-    })
-  } catch (error) {
-    console.error('Booking error:', error)
-    return c.json({ success: false, error: 'Failed to create booking' }, 500)
-  }
-})
-
-// Get user bookings
-// Closed: this returned every patient's name, email and phone to anyone.
-// No page uses it. Reopen only behind staff authentication.
-app.get('/api/bookings', (c) => {
-  return c.json({ success: false, error: 'Unauthorized', message: 'Sign-in required' }, 401)
-})
-
-// Get single booking
-app.get('/api/bookings/:id', (c) => {
-  const id = c.req.param('id')
-  const booking = bookings.find(b => b.id === id)
-  
-  if (!booking) {
-    return c.json({ success: false, error: 'Booking not found' }, 404)
-  }
-  
-  return c.json({
-    success: true,
-    data: booking
-  })
-})
-
-// Cancel booking
-app.post('/api/bookings/:id/cancel', (c) => {
-  const id = c.req.param('id')
-  const booking = bookings.find(b => b.id === id)
-  
-  if (!booking) {
-    return c.json({ success: false, error: 'Booking not found' }, 404)
-  }
-  
-  if (booking.status === 'cancelled') {
-    return c.json({ success: false, error: 'Booking is already cancelled' }, 400)
-  }
-  
-  // Check if cancellation is allowed (24 hours before)
-  const appointmentTime = new Date(booking.date + 'T' + booking.time)
-  const hoursUntil = (appointmentTime.getTime() - Date.now()) / (1000 * 60 * 60)
-  
-  if (hoursUntil < 24) {
-    return c.json({ 
-      success: false, 
-      error: 'Cancellations must be made at least 24 hours in advance' 
-    }, 400)
-  }
-  
-  booking.status = 'cancelled'
-  booking.cancelledAt = new Date().toISOString()
-  
-  return c.json({
-    success: true,
-    data: booking,
-    message: 'Booking cancelled successfully'
-  })
-})
-
-// Reschedule booking
-app.post('/api/bookings/:id/reschedule', async (c) => {
-  const id = c.req.param('id')
-  const booking = bookings.find(b => b.id === id)
-  
-  if (!booking) {
-    return c.json({ success: false, error: 'Booking not found' }, 404)
-  }
-  
-  const body = await c.req.json()
-  const { newDate, newTime } = body
-  
-  if (!newDate || !newTime) {
-    return c.json({ success: false, error: 'New date and time required' }, 400)
-  }
-  
-  // Check if new slot is available
-  const conflicting = bookings.find(b => 
-    b.id !== id &&
-    b.doctorId === booking.doctorId && 
-    b.date === newDate && 
-    b.time === newTime && 
-    b.status !== 'cancelled'
-  )
-  
-  if (conflicting) {
-    return c.json({ 
-      success: false, 
-      error: 'New slot is not available' 
-    }, 409)
-  }
-  
-  // Update booking
-  booking.previousDate = booking.date
-  booking.previousTime = booking.time
-  booking.date = newDate
-  booking.time = newTime
-  booking.rescheduledAt = new Date().toISOString()
-  booking.status = 'rescheduled'
-  
-  return c.json({
-    success: true,
-    data: booking,
-    message: 'Booking rescheduled successfully'
   })
 })
 
@@ -3125,8 +1965,8 @@ app.post('/api/booking/suggest', async (c) => {
     })
     
     // Get availability for top 3 doctors
-    const suggestions = recommendedDoctors.slice(0, 3).map(doctor => {
-      const slots = generateAvailabilitySlots(doctor.id, 0)
+    const suggestions = await Promise.all(recommendedDoctors.slice(0, 3).map(async (doctor) => {
+      const slots = await freeSlots(c.env?.DB, doctor)
       const nextSlot = slots[0]
       
       return {
@@ -3146,7 +1986,7 @@ app.post('/api/booking/suggest', async (c) => {
           doctor.specialization.toLowerCase().includes(s.toLowerCase())
         ) ? 'high' : 'medium'
       }
-    })
+    }))
     
     return c.json({
       success: true,
@@ -3165,402 +2005,9 @@ app.post('/api/booking/suggest', async (c) => {
 })
 
 // ============================================================================
-// BOOKING REMINDERS API - Email/SMS Notification System
+// LANGUAGES
 // ============================================================================
 
-// Reminder queue (simulated - in production, use a proper queue service)
-const reminderQueue: Array<{
-  bookingId: string
-  type: 'email' | 'sms'
-  scheduledFor: string
-  status: 'pending' | 'sent' | 'failed'
-  recipient: string
-  message: string
-}> = []
-
-// Send booking reminder
-app.post('/api/bookings/:id/send-reminder', async (c) => {
-  const bookingId = c.req.param('id')
-  const booking = bookings.find(b => b.id === bookingId)
-  
-  if (!booking) {
-    return c.json({ success: false, error: 'Booking not found' }, 404)
-  }
-  
-  const body = await c.req.json()
-  const { type = 'email', timing = '24h' } = body
-  
-  // Calculate send time based on timing
-  const appointmentTime = new Date(`${booking.date}T${booking.time}`)
-  const hoursBeforeMap: Record<string, number> = { '24h': 24, '1h': 1, '2h': 2, '48h': 48 }
-  const hoursBefore = hoursBeforeMap[timing] || 24
-  const sendTime = new Date(appointmentTime.getTime() - (hoursBefore * 60 * 60 * 1000))
-  
-  // Generate reminder message
-  const reminderTemplates = {
-    email: {
-      subject: `Appointment Reminder - ${booking.doctorName}`,
-      body: `Dear ${booking.patientName},
-
-This is a reminder for your upcoming appointment:
-
-📅 Date: ${new Date(booking.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-⏰ Time: ${booking.time}
-👨‍⚕️ Doctor: ${booking.doctorName}
-📍 Location: ${booking.location}
-🏥 Type: ${booking.consultationType === 'onsite' ? 'In-Person Consultation' : 'Video Consultation'}
-
-Confirmation Code: ${booking.confirmationCode}
-
-Please arrive 15 minutes early with:
-- Valid ID
-- Insurance documents (if applicable)
-- Any relevant medical records
-
-Need to reschedule? Contact us at support@selectcare.de
-
-Best regards,
-SelectCareOS™ Team`
-    },
-    sms: {
-      body: `SelectCare Reminder: Your appointment with ${booking.doctorName} is on ${booking.date} at ${booking.time}. Conf: ${booking.confirmationCode}. Reply HELP for support.`
-    }
-  }
-  
-  const template = reminderTemplates[type]
-  
-  // Add to queue
-  const reminder = {
-    bookingId,
-    type,
-    scheduledFor: sendTime.toISOString(),
-    status: 'pending' as const,
-    recipient: type === 'email' ? booking.patientEmail : booking.patientPhone || '',
-    message: type === 'email' ? template.body : template.body
-  }
-  
-  reminderQueue.push(reminder)
-  
-  // Simulate immediate send for demo (in production, this would be handled by a background job)
-  const now = new Date()
-  if (sendTime <= now) {
-    reminder.status = 'sent'
-  }
-  
-  return c.json({
-    success: true,
-    data: {
-      reminder,
-      booking: {
-        id: booking.id,
-        date: booking.date,
-        time: booking.time,
-        doctor: booking.doctorName
-      },
-      message: `${type.toUpperCase()} reminder scheduled for ${sendTime.toISOString()}`
-    }
-  })
-})
-
-// Get reminder status for a booking
-app.get('/api/bookings/:id/reminders', (c) => {
-  const bookingId = c.req.param('id')
-  const booking = bookings.find(b => b.id === bookingId)
-  
-  if (!booking) {
-    return c.json({ success: false, error: 'Booking not found' }, 404)
-  }
-  
-  const bookingReminders = reminderQueue.filter(r => r.bookingId === bookingId)
-  
-  return c.json({
-    success: true,
-    data: {
-      bookingId,
-      reminders: bookingReminders,
-      settings: booking.reminders
-    }
-  })
-})
-
-// Update reminder preferences for a booking
-app.put('/api/bookings/:id/reminders', async (c) => {
-  const bookingId = c.req.param('id')
-  const booking = bookings.find(b => b.id === bookingId)
-  
-  if (!booking) {
-    return c.json({ success: false, error: 'Booking not found' }, 404)
-  }
-  
-  const body = await c.req.json()
-  const { email24h, email1h, sms24h, sms1h } = body
-  
-  // Update reminder settings
-  booking.reminders = {
-    email24h: email24h ?? booking.reminders.email24h,
-    email1h: email1h ?? booking.reminders.email1h,
-    sms24h: sms24h ?? booking.reminders.sms24h,
-    sms1h: sms1h ?? booking.reminders.sms1h
-  }
-  
-  return c.json({
-    success: true,
-    data: {
-      bookingId,
-      reminders: booking.reminders,
-      message: 'Reminder preferences updated'
-    }
-  })
-})
-
-// ============================================================================
-// APPLE HEALTH / GOOGLE FIT INTEGRATION API
-// ============================================================================
-
-// Health data sync endpoints
-const healthIntegrations: Record<string, {
-  provider: 'apple_health' | 'google_fit' | 'fitbit' | 'garmin'
-  userId: string
-  connected: boolean
-  lastSync: string
-  permissions: string[]
-  data: any
-}> = {}
-
-// Connect to health provider
-app.post('/api/health/connect', async (c) => {
-  try {
-    const body = await c.req.json()
-    const { provider, userId, accessToken } = body
-    
-    if (!provider || !userId) {
-      return c.json({ success: false, error: 'Provider and userId are required' }, 400)
-    }
-    
-    const supportedProviders = ['apple_health', 'google_fit', 'fitbit', 'garmin', 'samsung_health']
-    if (!supportedProviders.includes(provider)) {
-      return c.json({ 
-        success: false, 
-        error: `Unsupported provider. Supported: ${supportedProviders.join(', ')}` 
-      }, 400)
-    }
-    
-    // Simulate OAuth connection (in production, use actual OAuth flow)
-    const integrationId = `${provider}-${userId}`
-    healthIntegrations[integrationId] = {
-      provider,
-      userId,
-      connected: true,
-      lastSync: new Date().toISOString(),
-      permissions: ['activity', 'heart_rate', 'sleep', 'weight', 'nutrition'],
-      data: {
-        steps: 0,
-        heartRate: [],
-        sleep: [],
-        weight: [],
-        calories: []
-      }
-    }
-    
-    return c.json({
-      success: true,
-      data: {
-        integrationId,
-        provider,
-        connected: true,
-        permissions: healthIntegrations[integrationId].permissions,
-        message: `Successfully connected to ${provider.replace('_', ' ').toUpperCase()}`
-      }
-    })
-  } catch (error) {
-    return c.json({ success: false, error: 'Failed to connect health provider' }, 500)
-  }
-})
-
-// Disconnect health provider
-app.post('/api/health/disconnect', async (c) => {
-  const body = await c.req.json()
-  const { provider, userId } = body
-  
-  const integrationId = `${provider}-${userId}`
-  
-  if (healthIntegrations[integrationId]) {
-    delete healthIntegrations[integrationId]
-  }
-  
-  return c.json({
-    success: true,
-    message: `Disconnected from ${provider}`
-  })
-})
-
-// Sync health data from provider
-app.post('/api/health/sync', async (c) => {
-  try {
-    const body = await c.req.json()
-    const { provider, userId, dataTypes } = body
-    
-    const integrationId = `${provider}-${userId}`
-    const integration = healthIntegrations[integrationId]
-    
-    if (!integration || !integration.connected) {
-      return c.json({ 
-        success: false, 
-        error: 'Health provider not connected. Please connect first.' 
-      }, 400)
-    }
-    
-    // Simulate fetching data from health provider
-    const now = new Date()
-    const syncedData: any = {}
-    
-    const typesToSync = dataTypes || ['steps', 'heart_rate', 'weight', 'calories']
-    
-    if (typesToSync.includes('steps')) {
-      syncedData.steps = {
-        today: 5000 + Math.floor(Math.random() * 5000),
-        weekly: Array.from({ length: 7 }, () => 4000 + Math.floor(Math.random() * 6000)),
-        goal: 10000
-      }
-    }
-    
-    if (typesToSync.includes('heart_rate')) {
-      syncedData.heartRate = {
-        current: 65 + Math.floor(Math.random() * 20),
-        resting: 58 + Math.floor(Math.random() * 10),
-        max: 120 + Math.floor(Math.random() * 30),
-        history: Array.from({ length: 24 }, (_, i) => ({
-          time: new Date(now.getTime() - i * 3600000).toISOString(),
-          bpm: 60 + Math.floor(Math.random() * 30)
-        }))
-      }
-    }
-    
-    if (typesToSync.includes('weight')) {
-      const baseWeight = 75 + Math.random() * 10
-      syncedData.weight = {
-        current: baseWeight.toFixed(1),
-        unit: 'kg',
-        trend: Array.from({ length: 30 }, (_, i) => ({
-          date: new Date(now.getTime() - i * 86400000).toISOString().split('T')[0],
-          weight: (baseWeight + (Math.random() - 0.5) * 2).toFixed(1)
-        }))
-      }
-    }
-    
-    if (typesToSync.includes('calories')) {
-      syncedData.calories = {
-        burned: 1800 + Math.floor(Math.random() * 800),
-        consumed: 1600 + Math.floor(Math.random() * 600),
-        goal: 2200,
-        breakdown: {
-          bmr: 1500,
-          activity: 300 + Math.floor(Math.random() * 400),
-          exercise: 100 + Math.floor(Math.random() * 300)
-        }
-      }
-    }
-    
-    if (typesToSync.includes('sleep')) {
-      syncedData.sleep = {
-        lastNight: {
-          duration: 6 + Math.random() * 2,
-          quality: ['poor', 'fair', 'good', 'excellent'][Math.floor(Math.random() * 4)],
-          deepSleep: 1 + Math.random(),
-          remSleep: 1.5 + Math.random(),
-          lightSleep: 3 + Math.random()
-        },
-        weeklyAverage: 6.5 + Math.random() * 1.5,
-        goal: 8
-      }
-    }
-    
-    // Update integration data
-    integration.data = { ...integration.data, ...syncedData }
-    integration.lastSync = now.toISOString()
-    
-    return c.json({
-      success: true,
-      data: {
-        provider,
-        syncedAt: integration.lastSync,
-        dataTypes: typesToSync,
-        healthData: syncedData
-      }
-    })
-  } catch (error) {
-    return c.json({ success: false, error: 'Failed to sync health data' }, 500)
-  }
-})
-
-// Get health data
-app.get('/api/health/data', (c) => {
-  const provider = c.req.query('provider')
-  const userId = c.req.query('userId')
-  const dataType = c.req.query('type')
-  
-  if (!provider || !userId) {
-    return c.json({ success: false, error: 'Provider and userId are required' }, 400)
-  }
-  
-  const integrationId = `${provider}-${userId}`
-  const integration = healthIntegrations[integrationId]
-  
-  if (!integration) {
-    return c.json({ success: false, error: 'Health provider not connected' }, 404)
-  }
-  
-  let responseData = integration.data
-  if (dataType && integration.data[dataType]) {
-    responseData = { [dataType]: integration.data[dataType] }
-  }
-  
-  return c.json({
-    success: true,
-    data: {
-      provider: integration.provider,
-      connected: integration.connected,
-      lastSync: integration.lastSync,
-      healthData: responseData
-    }
-  })
-})
-
-// Get connected providers for user
-app.get('/api/health/providers', (c) => {
-  const userId = c.req.query('userId')
-  
-  const userIntegrations = Object.entries(healthIntegrations)
-    .filter(([key, val]) => val.userId === userId)
-    .map(([key, val]) => ({
-      provider: val.provider,
-      connected: val.connected,
-      lastSync: val.lastSync,
-      permissions: val.permissions
-    }))
-  
-  const availableProviders = [
-    { id: 'apple_health', name: 'Apple Health', icon: 'fa-apple', color: '#000000', available: true },
-    { id: 'google_fit', name: 'Google Fit', icon: 'fa-google', color: '#4285F4', available: true },
-    { id: 'fitbit', name: 'Fitbit', icon: 'fa-heartbeat', color: '#00B0B9', available: true },
-    { id: 'garmin', name: 'Garmin Connect', icon: 'fa-watch', color: '#007CC3', available: true },
-    { id: 'samsung_health', name: 'Samsung Health', icon: 'fa-mobile-alt', color: '#1428A0', available: true }
-  ]
-  
-  return c.json({
-    success: true,
-    data: {
-      connected: userIntegrations,
-      available: availableProviders
-    }
-  })
-})
-
-// ============================================================================
-// INTERNATIONALIZATION (i18n) API
-// ============================================================================
-
-// Supported languages
 const SUPPORTED_LANGUAGES = [
   { code: 'en', name: 'English', native: 'English', flag: '🇬🇧', rtl: false },
   { code: 'de', name: 'German', native: 'Deutsch', flag: '🇩🇪', rtl: false },
@@ -5363,7 +3810,7 @@ app.get('/', (c) => {
                 <button class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center text-white">
                     <i class="fas fa-bell"></i>
                 </button>
-                <div class="avatar avatar-gold">SM</div>
+                <div class="avatar avatar-gold">SP</div>
             </div>
         </div>
         
@@ -5930,7 +4377,7 @@ app.get('/profile', (c) => {
         <div class="w-24 h-24 mx-auto bg-gold rounded-full flex items-center justify-center text-navy text-3xl font-bold mb-4">
             JD
         </div>
-        <h1 class="text-white text-xl font-bold">Sherif Metwalli</h1>
+        <h1 class="text-white text-xl font-bold">Sample Patient</h1>
         <p class="text-gold">SELECTCARE+ Patient</p>
         <p class="text-white/60 text-sm mt-1">Patient ID: GS-2024-00847</p>
     </header>
@@ -6933,7 +5380,7 @@ app.get('/onboarding', (c) => {
             <form class="space-y-4">
                 <div class="card p-4">
                     <label class="block text-sm text-gray-500 mb-2">Full Name *</label>
-                    <input type="text" placeholder="Sherif Metwalli" class="w-full p-3 border rounded-xl">
+                    <input type="text" placeholder="First and last name" class="w-full p-3 border rounded-xl">
                 </div>
                 <div class="card p-4">
                     <label class="block text-sm text-gray-500 mb-2">Email *</label>
@@ -8656,7 +7103,7 @@ app.get('/api/user/stats', (c) => {
     data: {
       user: {
         id: 'user-123',
-        name: 'Sherif Metwalli',
+        name: 'Sample Patient',
         tier: 'plus',
         avatar: 'JD'
       },
@@ -8743,9 +7190,10 @@ app.route('/api/medisense-pro', medisenseApiRouter)
 app.route('/medisense-pro', medisenseProRouter)
 app.route('/api/notifications', notificationsRouter)
 
-// Clinical record (staff only). Stays closed until DB and JWT_SECRET are configured.
+// Clinical record (staff only). Stays closed until DB, JWT_SECRET and DATA_KEY are configured.
 app.route('/api/ehr', ehrRoutes)
 app.get('/ehr', ehrPage)
+app.get('/account', accountPage)
 
 // Retreats & Hotels Page Routes
 app.get('/retreats', (c) => c.html(retreatsHotelsPage(c)))
@@ -8917,7 +7365,8 @@ app.get('/api/achievements/:userId', (c) => {
 })
 
 // 404 handler - Returns HTML for pages, JSON for API
-app.notFound((c) => {
+// A last route instead of app.notFound(): the build wraps the app, and notFound() then answers with an empty 200.
+app.all('*', (c) => {
   const path = c.req.path
   
   // Return JSON for API routes

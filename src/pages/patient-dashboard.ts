@@ -1108,7 +1108,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                                 <i class="fas fa-award mr-1"></i>SELECTCARE+
                             </span>
                         </div>
-                        <h1 class="text-3xl md:text-4xl font-bold text-navy mb-2">${t('welcome.back', lang)} Sherif! 👋</h1>
+                        <h1 class="text-3xl md:text-4xl font-bold text-navy mb-2">${t('welcome.back', lang).replace(/[,،]$/, '')}! 👋</h1>
                         <p class="text-navy/80 text-lg flex items-center gap-2">
                             <i class="fas fa-calendar-check"></i>
                             ${t('welcome.nextAppointment', lang)} <span class="font-bold text-navy">3 ${t('welcome.days', lang)}</span>

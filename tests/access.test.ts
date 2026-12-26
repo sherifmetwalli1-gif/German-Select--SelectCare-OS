@@ -12,19 +12,19 @@ const newPatient = async (more = {}) => (await desk.post('/patients', person(mor
 
 describe('session', () => {
   it('stays closed without configuration', async () => {
-    for (const env of [{}, { DB: t.DB }, { DB: t.DB, JWT_SECRET: 'short' }]) expect((await t.app.request('/api/ehr/patients', {}, env)).status).toBe(503)
+    for (const env of [{}, { DB: t.DB }, { DB: t.DB, JWT_SECRET: 'short' }, { DB: t.DB, JWT_SECRET: SECRET }, { DB: t.DB, JWT_SECRET: SECRET, DATA_KEY: SECRET }]) expect((await t.app.request('/api/ehr/patients', {}, env)).status).toBe(503)
   })
   it('refuses missing, forged and unsigned tokens', async () => {
     expect((await t.client().get('/patients')).status).toBe(401)
-    const forged = await sign({ sub: doc.id, v: 1, aud: 'ehr', exp: 9999999999 }, 'another-secret-another-secret-1234', 'HS256')
+    const forged = await sign({ sub: doc.id, v: 2, mfa: true, start: 1, aud: 'ehr', exp: 9999999999 }, 'another-secret-another-secret-1234', 'HS256')
     expect((await t.client('ehr_session=' + forged).get('/patients')).status).toBe(401)
-    const none = btoa('{"alg":"none"}') + '.' + btoa(JSON.stringify({ sub: doc.id, v: 1, aud: 'ehr' })) + '.'
+    const none = btoa('{"alg":"none"}') + '.' + btoa(JSON.stringify({ sub: doc.id, v: 2, mfa: true, start: 1, aud: 'ehr' })) + '.'
     expect((await t.client('ehr_session=' + none).get('/patients')).status).toBe(401)
-    const wrongUse = await sign({ sub: doc.id, v: 1, exp: 9999999999 }, SECRET, 'HS256')
+    const wrongUse = await sign({ sub: doc.id, v: 2, mfa: true, start: 1, aud: 'patient', exp: 9999999999 }, SECRET, 'HS256')
     expect((await t.client('ehr_session=' + wrongUse).get('/patients')).status).toBe(401)
   })
   it('sets a protected cookie and stores no readable password', async () => {
-    const r = await t.client().post('/auth/login', { email: doc.email, password: PASSWORD })
+    const r = await t.signIn(t.client(), doc)
     expect(r.setCookie).toMatch(/HttpOnly/); expect(r.setCookie).toMatch(/Secure/); expect(r.setCookie).toMatch(/SameSite=Strict/)
     expect(JSON.stringify((await t.DB.prepare('SELECT * FROM ehr_staff').all()).results)).not.toContain(PASSWORD)
   })
@@ -36,10 +36,10 @@ describe('session', () => {
     expect((await c.post('/auth/login', { email: v.email, password: PASSWORD })).status).toBe(401)
   })
   it('logout ends copied cookies too', async () => {
-    const c = t.client(); await c.post('/auth/login', { email: other.email, password: PASSWORD })
+    const c = t.client(); await t.signIn(c, other)
     const copy = t.client(c.cookie()); expect((await copy.get('/auth/me')).status).toBe(200)
     await c.post('/auth/logout'); expect((await copy.get('/auth/me')).status).toBe(401)
-    await other.post('/auth/login', { email: other.email, password: PASSWORD })
+    await t.signIn(other, other)
   })
   it('deactivation takes effect at once', async () => {
     const v = await t.member('nurse', 'Leaver')

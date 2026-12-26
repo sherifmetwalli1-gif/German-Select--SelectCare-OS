@@ -65,23 +65,56 @@ export async function commit(db: D1Database, statements: D1PreparedStatement[], 
   }
 }
 
+const WINDOW = 10 * 60_000
+const lastAnchored = new Map<string, number>()
+
 /**
- * Recomputes the chain. Detects edits and removals inside the log. It cannot
- * detect entries cut off the end, so note `head` somewhere outside this database.
+ * Copies the newest fingerprint to a second store, at most once every ten minutes. A copy is never
+ * overwritten: whoever rewrites the log in the database would also have to rewrite the other store.
  */
-export async function verifyChain(db: D1Database, facilityId: string) {
+export async function anchor(db: D1Database, kv: KVNamespace, facilityId: string) {
+  const window = Math.floor(Date.now() / WINDOW)
+  if (lastAnchored.get(facilityId) === window) return
+  const key = `audit:${facilityId}:${new Date(window * WINDOW).toISOString()}`
+  if (!(await kv.get(key))) {
+    const head = await db.prepare('SELECT seq, hash FROM ehr_audit WHERE facility_id = ? ORDER BY seq DESC LIMIT 1').bind(facilityId).first<{ seq: number; hash: string }>()
+    if (!head) return
+    await kv.put(key, JSON.stringify(head), { metadata: head })
+  }
+  lastAnchored.set(facilityId, window)
+}
+
+async function anchors(kv: KVNamespace, facilityId: string) {
+  const found = new Map<number, string>()
+  let cursor: string | undefined
+  do {
+    const page: any = await kv.list<{ seq: number; hash: string }>({ prefix: `audit:${facilityId}:`, cursor })
+    for (const k of page.keys) if (k.metadata) found.set(k.metadata.seq, k.metadata.hash)
+    cursor = page.list_complete ? undefined : page.cursor
+  } while (cursor)
+  return found
+}
+
+/**
+ * Recomputes the chain and compares it with the copies in the second store. The chain alone finds edits
+ * and gaps; the copies also find a log that was rewritten from scratch or cut off at the end.
+ */
+export async function verifyChain(db: D1Database, facilityId: string, kv?: KVNamespace) {
+  const copies = kv ? await anchors(kv, facilityId) : null
+  const missing = new Set(copies?.keys() ?? [])
   let prev = GENESIS, count = 0, seq = 0
+  const result = (brokenAt: number | null) => ({ intact: brokenAt === null, entries: count, head: prev, brokenAt, copies: copies?.size ?? null })
   for (;;) {
     const { results } = await db
       .prepare('SELECT * FROM ehr_audit WHERE facility_id = ? AND seq > ? ORDER BY seq LIMIT 1000')
       .bind(facilityId, seq)
       .all<Record<string, unknown>>()
-    if (!results.length) return { intact: true, entries: count, head: prev, brokenAt: null }
+    if (!results.length) return result(missing.size ? Math.min(...missing) : null)
     for (const r of results) {
       seq = Number(r.seq)
-      if (r.prev_hash !== prev || r.hash !== (await sha256(canonical(r)))) {
-        return { intact: false, entries: count, head: prev, brokenAt: seq }
-      }
+      const copy = copies?.get(seq)
+      if (r.prev_hash !== prev || r.hash !== (await sha256(canonical(r))) || (copy && copy !== r.hash)) return result(seq)
+      missing.delete(seq)
       prev = String(r.hash)
       count++
     }

@@ -1,4 +1,4 @@
-// Local database only. Production bindings are set in the Cloudflare dashboard.
+// Local database only. For production see docs/CLINICAL_SETUP.md.
 {
   "name": "selectcareos-local",
   "compatibility_date": "2024-01-01",

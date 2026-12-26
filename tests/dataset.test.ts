@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { person, setup } from './harness'
+import { vault } from '../src/ehr/vault'
+import { DATA_KEY, person, setup } from './harness'
 
 let t: Awaited<ReturnType<typeof setup>>, doc: any, other: any, desk: any, auditor: any
 beforeAll(async () => {
@@ -9,7 +10,8 @@ beforeAll(async () => {
 afterAll(() => t.mf.dispose())
 const patient = async (more = {}) => (await doc.post('/patients', person(more))).data.id as string
 const visit = async (id: string) => (await doc.post(`/patients/${id}/encounters`, { type: 'outpatient', clinicianId: doc.id, reason: 'check' })).data.id as string
-const drafts = async (id: string) => (await t.DB.prepare('SELECT * FROM ehr_hie_messages WHERE patient_id = ? ORDER BY rowid').bind(id).all<any>()).results
+const drafts = async (id: string) => Promise.all((await t.DB.prepare('SELECT * FROM ehr_hie_messages WHERE patient_id = ? ORDER BY rowid').bind(id).all<any>()).results
+  .map(async (m) => ({ ...m, payload: await (await vault(DATA_KEY)).open('hie:' + m.id, m.payload) })))
 const seg = (payload: string, name: string) => payload.split('\r').find((l) => l.startsWith(name + '|'))!.split('|')
 
 describe('withdrawing wrong entries', () => {
