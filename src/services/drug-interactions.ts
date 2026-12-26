@@ -3,7 +3,7 @@
  * Comprehensive medication awareness system
  * 
  * Features:
- * - 500+ common medications
+ * - 21 common medications (NOT a complete interaction database)
  * - Drug-drug interactions
  * - Drug-condition interactions
  * - Drug-symptom associations
@@ -442,6 +442,17 @@ export interface InteractionResult {
   recommendation: string
 }
 
+const SEVERITY_ORDER = { major: 0, moderate: 1, minor: 2 }
+
+// Class names in the interaction lists are plural or hyphenated ("nsaids",
+// "beta-blockers"), drugClass is not ("NSAID", "Beta Blocker").
+function interactionTargets(target: string, med: Medication): boolean {
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  const wanted = norm(target)
+  if (wanted === norm(med.id) || wanted === norm(med.genericName)) return true
+  return ` ${norm(med.drugClass)} `.includes(` ${wanted.replace(/s$/, '')} `)
+}
+
 export function checkDrugInteractions(medicationIds: string[]): InteractionResult[] {
   const interactions: InteractionResult[] = []
   
@@ -453,26 +464,26 @@ export function checkDrugInteractions(medicationIds: string[]): InteractionResul
       const med2 = MEDICATIONS_DATABASE[medicationIds[j]]
       if (!med2) continue
       
-      // Check if med1 has interaction with med2
-      const interaction = med1.interactions.find(int => 
-        int.drug === med2.id || 
-        med2.drugClass.toLowerCase().includes(int.drug.toLowerCase())
-      )
+      // The data lists an interaction under one drug of the pair, not always both,
+      // so look in both directions and keep the most severe entry.
+      const found = [
+        ...med1.interactions.filter(int => interactionTargets(int.drug, med2)),
+        ...med2.interactions.filter(int => interactionTargets(int.drug, med1)),
+      ].sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity])[0]
       
-      if (interaction) {
+      if (found) {
         interactions.push({
-          severity: interaction.severity,
+          severity: found.severity,
           drugs: [med1.name, med2.name],
-          effect: interaction.effect,
-          recommendation: interaction.recommendation
+          effect: found.effect,
+          recommendation: found.recommendation
         })
       }
     }
   }
   
   return interactions.sort((a, b) => {
-    const severityOrder = { major: 0, moderate: 1, minor: 2 }
-    return severityOrder[a.severity] - severityOrder[b.severity]
+    return SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]
   })
 }
 

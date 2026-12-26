@@ -2969,28 +2969,10 @@ app.post('/api/bookings', async (c) => {
 })
 
 // Get user bookings
+// Closed: this returned every patient's name, email and phone to anyone.
+// No page uses it. Reopen only behind staff authentication.
 app.get('/api/bookings', (c) => {
-  const email = c.req.query('email')
-  const status = c.req.query('status')
-  
-  let filteredBookings = [...bookings]
-  
-  if (email) {
-    filteredBookings = filteredBookings.filter(b => b.patientEmail === email)
-  }
-  
-  if (status) {
-    filteredBookings = filteredBookings.filter(b => b.status === status)
-  }
-  
-  // Sort by date (newest first)
-  filteredBookings.sort((a, b) => new Date(b.date + 'T' + b.time).getTime() - new Date(a.date + 'T' + a.time).getTime())
-  
-  return c.json({
-    success: true,
-    data: filteredBookings,
-    total: filteredBookings.length
-  })
+  return c.json({ success: false, error: 'Unauthorized', message: 'Sign-in required' }, 401)
 })
 
 // Get single booking
@@ -8749,6 +8731,8 @@ import { notificationsRouter } from './routes/notifications'
 import { retreatsHotelsPage } from './pages/retreats-hotels'
 import healthCalculatorsRouter from './pages/health-calculators'
 import docsRouter from './routes/documentation'
+import { ehrRoutes } from './ehr/routes'
+import { ehrPage } from './ehr/page'
 import { documentationPortalPage, documentViewPage } from './pages/documentation'
 
 // Mount route handlers
@@ -8758,6 +8742,10 @@ app.route('/api/wellness', wellness)
 app.route('/api/medisense-pro', medisenseApiRouter)
 app.route('/medisense-pro', medisenseProRouter)
 app.route('/api/notifications', notificationsRouter)
+
+// Clinical record (staff only). Stays closed until DB and JWT_SECRET are configured.
+app.route('/api/ehr', ehrRoutes)
+app.get('/ehr', ehrPage)
 
 // Retreats & Hotels Page Routes
 app.get('/retreats', (c) => c.html(retreatsHotelsPage(c)))

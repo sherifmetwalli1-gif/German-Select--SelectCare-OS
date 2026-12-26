@@ -1,0 +1,6 @@
+// Local database only. Production bindings are set in the Cloudflare dashboard.
+{
+  "name": "selectcareos-local",
+  "compatibility_date": "2024-01-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "selectcareos-local", "database_id": "selectcareos-local", "migrations_dir": "migrations" }]
+}
