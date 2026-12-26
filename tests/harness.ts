@@ -10,7 +10,7 @@ export const PASSWORD = 'correct horse battery'
 export async function setup(facility: Record<string, unknown> = {}) {
   const mf = new Miniflare({ modules: true, script: 'export default {}', compatibilityDate: '2024-01-01', d1Databases: ['DB'] })
   const DB = (await mf.getD1Database('DB')) as unknown as D1Database
-  const sql = readFileSync('migrations/0002_ehr_core.sql', 'utf8').replace(/--.*$/gm, '')
+  const sql = ['0002_ehr_core', '0003_ehr_dataset'].map((f) => readFileSync(`migrations/${f}.sql`, 'utf8')).join('\n').replace(/--.*$/gm, '')
   await DB.batch(sql.split(/;\s*\n/).map((s) => s.trim()).filter(Boolean).map((s) => DB.prepare(s)))
 
   const app = new Hono<any>()

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { toHl7 } from '../src/ehr/interop'
-import { ageOn, checkPrescription, findDrug, isDate, isIcd10, news2, normaliseIdentifier } from '../src/ehr/rules'
+import { ageOn, checkPrescription, findDrug, isDate, isIcd10, isProcedureCode, news2, normaliseIdentifier } from '../src/ehr/rules'
 import { MEDICATIONS_DATABASE, checkDrugInteractions } from '../src/services/drug-interactions'
 
 const well = { respiratoryRate: 16, spo2: 98, onOxygen: false, systolic: 120, heartRate: 70, consciousness: 'alert' as const, temperature: 37 }
@@ -71,9 +71,13 @@ describe('formats', () => {
     expect(isIcd10('E66.01')).toBe(true); expect(isIcd10('Z98.84')).toBe(true); expect(isIcd10('obesity')).toBe(false)
     expect(ageOn('2010-12-27', '2026-12-26')).toBe(15); expect(ageOn('2010-12-26', '2026-12-26')).toBe(16)
   })
+  it('procedure codes by system', () => {
+    expect(isProcedureCode('cpt', '43775')).toBe(true); expect(isProcedureCode('cdt', 'D2740')).toBe(true); expect(isProcedureCode('ops', '5-434.51')).toBe(true)
+    expect(isProcedureCode('cpt', 'sleeve')).toBe(false); expect(isProcedureCode('cpt', null)).toBe(false); expect(isProcedureCode('none', '43775')).toBe(false); expect(isProcedureCode('none', null)).toBe(true)
+  })
   it('HL7 text cannot inject segments or fields', () => {
     const patient = { mrn: '1', family_name: 'A|B^C', given_name: 'X\rOBX|1', birth_date: '1980-01-01', sex: 'female', address: 'a&b~c\\d' }
-    const { payload, issues } = toHl7('ADT^A04', { facility: { country: 'AE' }, patient, identifiers: [{ type: 'emirates_id', value: '784198012345671' }], allergies: [], problems: [], observations: [] }, null, null, 'id')
+    const { payload, issues } = toHl7('ADT^A04', { facility: { country: 'AE' }, patient, identifiers: [{ type: 'emirates_id', value: '784198012345671' }], allergies: [], problems: [], observations: [], procedures: [], coverages: [] }, null, null, 'id')
     const lines = payload.trimEnd().split('\r')
     expect(lines.map((l) => l.slice(0, 3))).toEqual(['MSH', 'EVN', 'PID', 'PV1'])
     const pid = lines[2].split('|')

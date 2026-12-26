@@ -2,9 +2,9 @@
  * FHIR R4 export and HL7 v2.5 message drafts.
  *
  * The HL7 drafts follow the base standard plus the NABIDH points DHA publishes
- * openly (Emirates ID in PID-19, ICD-10-CM in DG1-3, LOINC in OBX-3). The full
- * segment profile is behind the NABIDH developer portal, so these messages must
- * be validated there before any connection is built.
+ * openly for identifiers and code systems. The full segment profile is behind
+ * the NABIDH developer portal, so these messages must be validated there before
+ * any connection is built.
  */
 
 export interface Chart {
@@ -17,6 +17,10 @@ export interface Chart {
   observations: Record<string, any>[]
   prescriptions: Record<string, any>[]
   devices: Record<string, any>[]
+  history: Record<string, any>[]
+  immunizations: Record<string, any>[]
+  procedures: Record<string, any>[]
+  coverages: Record<string, any>[]
 }
 
 const ID_SYSTEMS: Record<string, { code: string; text: string }> = {
@@ -29,6 +33,9 @@ const LOINC = 'http://loinc.org'
 const CLASS: Record<string, [string, string]> = {
   outpatient: ['AMB', 'ambulatory'], follow_up: ['AMB', 'ambulatory'], procedure: ['AMB', 'ambulatory'],
   telehealth: ['VR', 'virtual'], inpatient: ['IMP', 'inpatient encounter'],
+}
+const PROCEDURE_SYSTEMS: Record<string, string> = {
+  cpt: 'http://www.ama-assn.org/go/cpt', cdt: 'http://www.ada.org/cdt', ops: 'http://fhir.de/CodeSystem/bfarm/ops',
 }
 const drop = (o: Record<string, any>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null))
 
@@ -100,6 +107,30 @@ export function toFhir(c: Chart) {
       resourceType: 'Device', id: d.id, patient: subject, manufacturer: d.manufacturer, lotNumber: d.lot, serialNumber: d.serial,
       deviceName: [{ name: d.name, type: 'user-friendly-name' }], udiCarrier: d.udi ? [{ carrierHRF: d.udi }] : undefined,
     })),
+    ...c.history.map((x) => (x.kind === 'family'
+      ? {
+          resourceType: 'FamilyMemberHistory', id: x.id, status: 'completed', patient: subject, date: x.recorded_at, relationship: { text: x.topic },
+          condition: [{ code: drop({ coding: x.icd10 ? [{ system: 'http://hl7.org/fhir/sid/icd-10-cm', code: x.icd10 }] : undefined, text: x.detail }) }],
+        }
+      : {
+          resourceType: 'Observation', id: x.id, status: 'final', subject, effectiveDateTime: x.recorded_at,
+          category: cat('http://terminology.hl7.org/CodeSystem/observation-category', 'social-history'), code: { text: x.topic }, valueString: x.detail,
+        })),
+    ...c.immunizations.map((v) => drop({
+      resourceType: 'Immunization', id: v.id, status: v.status === 'given' ? 'completed' : 'not-done', patient: subject, encounter: enc(v.encounter_id), occurrenceDateTime: v.occurred_on,
+      vaccineCode: drop({ coding: v.cvx ? [{ system: 'http://hl7.org/fhir/sid/cvx', code: v.cvx }] : undefined, text: v.vaccine }), primarySource: !!v.given_here,
+      statusReason: v.status === 'refused' ? { text: 'Refused' } : undefined, lotNumber: v.lot, manufacturer: v.manufacturer ? { display: v.manufacturer } : undefined, site: v.body_site ? { text: v.body_site } : undefined,
+    })),
+    ...c.procedures.map((x) => drop({
+      resourceType: 'Procedure', id: x.id, status: 'completed', subject, encounter: enc(x.encounter_id), performedDateTime: x.performed_on,
+      code: drop({ coding: x.code ? [{ system: PROCEDURE_SYSTEMS[x.code_system], code: x.code }] : undefined, text: x.description }),
+      performer: x.performer ? [{ actor: { display: x.performer } }] : undefined,
+    })),
+    ...c.coverages.map((v) => drop({
+      resourceType: 'Coverage', id: v.id, status: 'active', beneficiary: subject, payor: [{ display: v.payer }], subscriberId: v.member_no,
+      period: v.valid_from || v.valid_to ? drop({ start: v.valid_from, end: v.valid_to }) : undefined,
+      class: v.plan ? [{ type: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/coverage-class', code: 'plan' }] }, value: v.plan }] : undefined,
+    })),
   ]
   return {
     resourceType: 'Bundle',
@@ -125,11 +156,11 @@ function segment(name: string, fields: Record<number, string>): string {
   return [name, ...Array.from({ length: last }, (_, i) => fields[i + 1] ?? '')].join('|')
 }
 
-export type Hl7Event = 'ADT^A04' | 'ADT^A03' | 'ORU^R01'
+export type Hl7Event = 'ADT^A04' | 'ADT^A03' | 'ORU^R01' | 'VXU^V04'
 
 export function toHl7(
   event: Hl7Event,
-  c: Pick<Chart, 'facility' | 'patient' | 'identifiers' | 'allergies' | 'problems' | 'observations'>,
+  c: Pick<Chart, 'facility' | 'patient' | 'identifiers' | 'allergies' | 'problems' | 'observations' | 'procedures' | 'coverages'> & { immunization?: Record<string, any> },
   encounter: Record<string, any> | null,
   clinician: Record<string, any> | null,
   controlId: string,
@@ -137,12 +168,16 @@ export function toHl7(
   const { patient: p, facility: f } = c
   const now = ts(new Date().toISOString())
   const id = (t: string) => c.identifiers.find((i) => i.type === t)?.value
-  const national = id('emirates_id') ?? id('passport')
-  const doctor = clinician ? `${x(clinician.license_no)}^${x(clinician.name)}` : ''
+  const emirates = id('emirates_id'), passport = id('passport')
+  // Staff names are one field here: the last word is taken as the surname.
+  const words = String(clinician?.name ?? '').replace(/^(dr|prof)\.?\s+/i, '').trim().split(/\s+/)
+  const surname = words.pop()
+  const doctor = clinician ? `${x(clinician.license_no)}^${x(surname)}^${x(words.join(' '))}^^^^^^SHERYAN` : ''
+  const site = x(f.license_no)
 
   const issues: string[] = []
   const need = (ok: unknown, what: string) => { if (!ok) issues.push(what) }
-  need(national, 'Emirates ID (or passport if the patient has none)')
+  need(emirates || passport, 'Emirates ID (or passport if the patient has none)')
   need(p.phone, 'Mobile number')
   need(p.nationality, 'Nationality')
   need(p.address, 'Address')
@@ -154,24 +189,25 @@ export function toHl7(
   const out = [
     `MSH|^~\\&|SELECTCAREOS|${x(f.license_no)}|NABIDH|DHA|${now}||${type}^${trigger}|${x(controlId)}|T|2.5|||||${x(f.country)}|UNICODE UTF-8`,
   ]
-  if (type === 'ADT') out.push(segment('EVN', { 1: trigger, 2: now }))
+  if (type === 'ADT') out.push(segment('EVN', { 1: trigger, 2: now, 7: site }))
   out.push(segment('PID', {
     1: '1',
-    3: `${x(p.mrn)}^^^${x(f.license_no)}^MR`,
+    // The Emirates ID has its own field; a passport travels as a second identifier.
+    3: `${x(p.mrn)}^^^${site}^MRN${passport ? `~${x(passport)}^^^GOVERNMENT^PPN` : ''}`,
     5: `${x(p.family_name)}^${x(p.given_name)}^${x(p.middle_name)}`,
     7: day(p.birth_date),
     8: ({ male: 'M', female: 'F', other: 'O', unknown: 'U' } as Record<string, string>)[p.sex],
     11: x(p.address),
     13: x(p.phone),
     15: x(p.language),
-    19: x(national),
+    19: x(emirates),
     28: x(p.nationality),
   }))
   out.push(segment('PV1', {
     1: '1',
     2: encounter?.type === 'inpatient' ? 'I' : 'O',
     7: doctor,
-    19: x(encounter?.id),
+    19: encounter ? `${x(encounter.id)}^^^${site}` : '',
     44: encounter ? ts(encounter.started_at) : '',
     45: encounter?.ended_at ? ts(encounter.ended_at) : '',
   }))
@@ -183,6 +219,22 @@ export function toHl7(
     c.problems.filter((d) => d.status === 'active').forEach((d, i) => out.push(segment('DG1', {
       1: String(i + 1), 3: `${x(d.icd10)}^${x(d.description)}^I10`, 5: ts(d.recorded_at), 6: 'W',
     })))
+    c.procedures.forEach((d, i) => {
+      if (!d.code || d.code_system === 'ops') issues.push(`CPT or CDT code for ${d.description}`)
+      out.push(segment('PR1', { 1: String(i + 1), 3: `${x(d.code)}^${x(d.description)}^${d.code ? { cpt: 'C4', cdt: 'CDT', ops: 'L' }[d.code_system as 'cpt'] : ''}`, 5: day(d.performed_on) }))
+    })
+    c.coverages.forEach((v, i) => out.push(segment('IN1', {
+      1: String(i + 1), 2: x(v.plan), 3: x(v.payer_code), 4: x(v.payer), 12: day(v.valid_from ?? ''), 13: day(v.valid_to ?? ''), 36: x(v.member_no),
+    })))
+  } else if (c.immunization) {
+    const v = c.immunization
+    need(v.cvx, `CVX code for ${v.vaccine}`)
+    out.push(segment('ORC', { 1: 'RE', 3: x(v.id) }))
+    out.push(segment('RXA', {
+      1: '0', 2: '1', 3: day(v.occurred_on), 4: day(v.occurred_on), 5: `${x(v.cvx)}^${x(v.vaccine)}^CVX`, 6: '999',
+      9: v.given_here ? '00^New immunization record^NIP001' : '01^Historical information^NIP001', 15: x(v.lot), 17: v.manufacturer ? `^${x(v.manufacturer)}` : '',
+      20: v.status === 'given' ? 'CP' : 'RE',
+    }))
   } else {
     const at = ts(c.observations[0]?.recorded_at ?? new Date().toISOString())
     out.push(segment('OBR', { 1: '1', 3: x(controlId), 4: c.observations[0]?.category === 'lab' ? '^Laboratory result' : '^Vital signs', 7: at, 16: doctor, 25: 'F' }))

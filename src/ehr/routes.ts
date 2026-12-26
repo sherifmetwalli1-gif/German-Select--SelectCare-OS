@@ -4,7 +4,7 @@ import type { ContentfulStatusCode } from 'hono/utils/http-status'
 import { commit, verifyChain, type AuditEntry } from './audit'
 import { toFhir, toHl7, type Hl7Event } from './interop'
 import {
-  CONSCIOUSNESS, IDENTIFIER_TYPES, VITALS, ageOn, can, checkPrescription, isDate, isIcd10, news2, normaliseIdentifier,
+  CONSCIOUSNESS, IDENTIFIER_TYPES, VITALS, ageOn, can, checkPrescription, isDate, isIcd10, isProcedureCode, news2, normaliseIdentifier,
   type Consciousness, type IdentifierType, type Permission, type Role,
 } from './rules'
 import { DUMMY_HASH, SESSION_SECONDS, checkPassword, createSession, hashPassword, readSession, sha256 } from './security'
@@ -130,25 +130,28 @@ async function encounterOf(c: Ctx, patientId: string, b: Row): Promise<Row | nul
 }
 
 /** Finds a clinical row by id and opens its patient with full access checks. */
-async function openVia(c: Ctx, table: 'ehr_notes' | 'ehr_prescriptions' | 'ehr_orders' | 'ehr_encounters', permission: Permission) {
+async function openVia(c: Ctx, table: 'ehr_notes' | 'ehr_prescriptions' | 'ehr_orders' | 'ehr_encounters' | (typeof WITHDRAWABLE)[keyof typeof WITHDRAWABLE], permission: Permission) {
   const row = await c.env.DB.prepare(`SELECT * FROM ${table} WHERE id = ?`).bind(c.req.param('id')).first<Row>()
   if (!row) throw new ApiError(404, 'not_found', 'Record not found.')
   return { row, access: await openPatient(c, row.patient_id, permission) }
 }
 
 /** Drafts an exchange message. Nothing is transmitted in this release. */
-async function hieDraft(c: Ctx, p: Row, event: Hl7Event, encounter: Row | null, observations: Row[] = []): Promise<D1PreparedStatement[]> {
+async function hieDraft(c: Ctx, p: Row, event: Hl7Event, encounter: Row | null, more: { observations?: Row[]; immunization?: Row } = {}): Promise<D1PreparedStatement[]> {
   const s = c.get('staff')
-  if (!s.hie) return []
-  const [facility, identifiers, allergies, problems, clinician] = await Promise.all([
+  // VIP data must not go to the exchange at all, so no message is even drafted.
+  if (!s.hie || p.vip) return []
+  const [facility, identifiers, allergies, problems, procedures, coverages, clinician] = await Promise.all([
     c.env.DB.prepare('SELECT * FROM ehr_facilities WHERE id = ?').bind(s.facility_id).first<Row>(),
     all(c, 'SELECT * FROM ehr_identifiers WHERE patient_id = ?', p.id),
-    all(c, 'SELECT * FROM ehr_allergies WHERE patient_id = ?', p.id),
-    all(c, 'SELECT * FROM ehr_problems WHERE patient_id = ?', p.id),
+    all(c, 'SELECT * FROM ehr_allergies WHERE patient_id = ? AND withdrawn_at IS NULL', p.id),
+    all(c, 'SELECT * FROM ehr_problems WHERE patient_id = ? AND withdrawn_at IS NULL', p.id),
+    encounter ? all(c, 'SELECT * FROM ehr_procedures WHERE encounter_id = ? AND withdrawn_at IS NULL', encounter.id) : [],
+    all(c, 'SELECT * FROM ehr_coverages WHERE patient_id = ? AND withdrawn_at IS NULL', p.id),
     encounter ? c.env.DB.prepare('SELECT * FROM ehr_staff WHERE id = ?').bind(encounter.clinician_id).first<Row>() : null,
   ])
   const id = uuid()
-  const { payload, issues } = toHl7(event, { facility: facility!, patient: p, identifiers, allergies, problems, observations }, encounter, clinician ?? null, id)
+  const { payload, issues } = toHl7(event, { facility: facility!, patient: p, identifiers, allergies, problems, procedures, coverages, observations: more.observations ?? [], immunization: more.immunization }, encounter, clinician ?? null, id)
   return [insert(c, 'ehr_hie_messages', {
     id, facility_id: s.facility_id, patient_id: p.id, message_type: event, payload, issues: JSON.stringify(issues),
     status: p.hie_opt_out ? 'held_opt_out' : issues.length ? 'incomplete' : 'ready', created_at: now(),
@@ -248,10 +251,13 @@ ehrRoutes.post('/auth/logout', async (c) => {
   return ok(c, null)
 })
 
-ehrRoutes.get('/auth/me', (c) => {
+ehrRoutes.get('/auth/me', async (c) => {
   const s = c.get('staff')
-  const permissions = (['patient:write', 'clinical:read', 'clinical:write', 'prescribe', 'order', 'break_glass', 'staff:manage', 'audit:read', 'hie:read', 'patient:read'] as const).filter((p) => can(s.role, p))
-  return ok(c, { id: s.id, name: s.name, role: s.role, facility: s.facility_name, country: s.country, hie: s.hie, permissions })
+  const permissions = (['patient:write', 'clinical:read', 'clinical:write', 'prescribe', 'order', 'break_glass', 'staff:manage', 'audit:read', 'audit:review', 'hie:read', 'patient:read'] as const).filter((p) => can(s.role, p))
+  const open = can(s.role, 'audit:review')
+    ? await c.env.DB.prepare('SELECT COUNT(*) AS n FROM ehr_break_glass b JOIN ehr_patients p ON p.id = b.patient_id WHERE p.facility_id = ? AND b.reviewed_at IS NULL').bind(s.facility_id).first<Row>()
+    : null
+  return ok(c, { emergenciesToReview: open?.n ?? 0, id: s.id, name: s.name, role: s.role, facility: s.facility_name, country: s.country, hie: s.hie, permissions })
 })
 
 ehrRoutes.post('/auth/password', async (c) => {
@@ -301,7 +307,7 @@ ehrRoutes.post('/staff/:id/active', async (c) => {
 
 // --- Patients -------------------------------------------------------------------------
 
-const PATIENT_LIST = 'id, mrn, given_name, middle_name, family_name, birth_date, sex, phone, restricted'
+const PATIENT_LIST = 'id, mrn, given_name, middle_name, family_name, birth_date, sex, phone, restricted, vip'
 
 ehrRoutes.get('/patients', async (c) => {
   need(c, 'patient:read')
@@ -393,26 +399,31 @@ ehrRoutes.get('/patients/:id', async (c) => {
   const encounters = await all(c, 'SELECT e.*, s.name AS clinician FROM ehr_encounters e JOIN ehr_staff s ON s.id = e.clinician_id WHERE patient_id = ? ORDER BY started_at DESC', id)
   const consents = await all(c, 'SELECT n.*, s.name AS recorded_by_name FROM ehr_consents n JOIN ehr_staff s ON s.id = n.recorded_by WHERE patient_id = ? ORDER BY recorded_at DESC', id)
 
+  const coverages = await all(c, 'SELECT * FROM ehr_coverages WHERE patient_id = ? AND withdrawn_at IS NULL ORDER BY recorded_at DESC', id)
+
   let chart: Row = {}
   if (clinical) {
-    const [allergies, problems, prescriptions, orders, observations, notes, devices] = await Promise.all([
-      all(c, 'SELECT * FROM ehr_allergies WHERE patient_id = ? ORDER BY recorded_at DESC', id),
-      all(c, 'SELECT * FROM ehr_problems WHERE patient_id = ? ORDER BY status, recorded_at DESC', id),
+    const [allergies, problems, prescriptions, orders, observations, notes, devices, history, immunizations, procedures] = await Promise.all([
+      all(c, 'SELECT * FROM ehr_allergies WHERE patient_id = ? AND withdrawn_at IS NULL ORDER BY recorded_at DESC', id),
+      all(c, 'SELECT * FROM ehr_problems WHERE patient_id = ? AND withdrawn_at IS NULL ORDER BY status, recorded_at DESC', id),
       all(c, 'SELECT r.*, s.name AS prescriber FROM ehr_prescriptions r JOIN ehr_staff s ON s.id = r.prescriber_id WHERE patient_id = ? ORDER BY r.status, prescribed_at DESC', id),
       all(c, 'SELECT o.*, s.name AS ordered_by_name FROM ehr_orders o JOIN ehr_staff s ON s.id = o.ordered_by WHERE patient_id = ? ORDER BY ordered_at DESC', id),
       all(c, 'SELECT * FROM ehr_observations WHERE patient_id = ? ORDER BY recorded_at DESC LIMIT 400', id),
       all(c, 'SELECT n.*, s.name AS author FROM ehr_notes n JOIN ehr_staff s ON s.id = n.author_id WHERE patient_id = ? ORDER BY created_at DESC', id),
       all(c, 'SELECT * FROM ehr_devices WHERE patient_id = ? ORDER BY used_on DESC', id),
+      all(c, 'SELECT * FROM ehr_history WHERE patient_id = ? AND withdrawn_at IS NULL ORDER BY kind, recorded_at DESC', id),
+      all(c, 'SELECT * FROM ehr_immunizations WHERE patient_id = ? AND withdrawn_at IS NULL ORDER BY occurred_on DESC', id),
+      all(c, 'SELECT * FROM ehr_procedures WHERE patient_id = ? AND withdrawn_at IS NULL ORDER BY performed_on DESC', id),
     ])
     chart = {
-      allergies, problems, observations, devices,
+      allergies, problems, observations, devices, history, immunizations, procedures,
       prescriptions: prescriptions.map((r) => ({ ...r, alerts: JSON.parse(r.alerts) })), orders,
       // Psychotherapy notes and other people's drafts: shown as existing, content withheld.
       notes: notes.map((n) => (n.author_id !== me && (n.type === 'psychotherapy' || n.status === 'draft') ? { ...n, body: null } : n)),
     }
   }
   await save(c, a, [], 'view', clinical ? 'chart' : 'demographics', id)
-  return ok(c, { patient: a.p, identifiers: ids, encounters: clinical ? encounters : encounters.map(({ reason: _, ...e }) => e), consents, clinical, breakGlass: a.breakGlass, ...chart })
+  return ok(c, { patient: a.p, identifiers: ids, encounters: clinical ? encounters : encounters.map(({ reason: _, ...e }) => e), consents, coverages, clinical, breakGlass: a.breakGlass, ...chart })
 })
 
 ehrRoutes.post('/patients/:id/break-glass', async (c) => {
@@ -430,14 +441,19 @@ ehrRoutes.post('/patients/:id/break-glass', async (c) => {
 ehrRoutes.post('/patients/:id/privacy', async (c) => {
   const a = await openPatient(c, c.req.param('id'), 'clinical:write')
   const b = await readBody(c)
-  if (typeof b.restricted !== 'boolean' || typeof b.hieOptOut !== 'boolean') throw bad('restricted and hieOptOut must be true or false.')
+  const vip = b.vip ?? !!a.p.vip
+  if (typeof b.restricted !== 'boolean' || typeof b.hieOptOut !== 'boolean' || typeof vip !== 'boolean') throw bad('restricted, vip and hieOptOut must be true or false.')
+  // A VIP record is always limited to the people providing care.
+  const restricted = b.restricted || vip
   // Emergency access is temporary: it must not be turned into permanent access here.
   if (a.breakGlass) throw new ApiError(403, 'forbidden', 'Not possible with emergency access.')
   await save(c, a, [
-    c.env.DB.prepare('UPDATE ehr_patients SET restricted = ?, hie_opt_out = ?, updated_at = ? WHERE id = ?').bind(b.restricted ? 1 : 0, b.hieOptOut ? 1 : 0, now(), a.p.id),
+    c.env.DB.prepare('UPDATE ehr_patients SET restricted = ?, vip = ?, hie_opt_out = ?, updated_at = ? WHERE id = ?').bind(restricted ? 1 : 0, vip ? 1 : 0, b.hieOptOut ? 1 : 0, now(), a.p.id),
     // Whoever restricts the record keeps access to it.
     c.env.DB.prepare('INSERT OR IGNORE INTO ehr_care_team (patient_id, staff_id) VALUES (?, ?)').bind(a.p.id, c.get('staff').id),
-  ], 'update', 'privacy', a.p.id, `restricted=${b.restricted} hie_opt_out=${b.hieOptOut}`)
+    // Drafts made before the flag was set have never been sent, and now must not be.
+    ...(vip ? [c.env.DB.prepare('DELETE FROM ehr_hie_messages WHERE patient_id = ?').bind(a.p.id)] : []),
+  ], 'update', 'privacy', a.p.id, `restricted=${restricted} vip=${vip} hie_opt_out=${b.hieOptOut}`)
   return ok(c, null)
 })
 
@@ -512,7 +528,7 @@ ehrRoutes.post('/patients/:id/allergies', async (c) => {
   if (b.noneKnown === true) {
     // Conditional, so a "none known" can never overwrite a recorded allergy.
     const [r] = await save(c, a, [c.env.DB.prepare(
-      "UPDATE ehr_patients SET allergy_status = 'none_known', updated_at = ? WHERE id = ? AND NOT EXISTS (SELECT 1 FROM ehr_allergies WHERE patient_id = ?)",
+      "UPDATE ehr_patients SET allergy_status = 'none_known', updated_at = ? WHERE id = ? AND NOT EXISTS (SELECT 1 FROM ehr_allergies WHERE patient_id = ? AND withdrawn_at IS NULL)",
     ).bind(now(), a.p.id, a.p.id)], 'update', 'allergy_status', a.p.id, 'none known')
     if (!r.meta.changes) throw new ApiError(409, 'has_allergies', 'This patient has recorded allergies.')
     return ok(c, null)
@@ -537,6 +553,81 @@ ehrRoutes.post('/patients/:id/problems', async (c) => {
   })], 'create', 'problem', id, icd10)
   return ok(c, { id }, 201)
 })
+
+ehrRoutes.post('/problems/:id/resolve', async (c) => {
+  const { row, access } = await openVia(c, 'ehr_problems', 'clinical:write')
+  if (row.status !== 'active' || row.withdrawn_at) throw new ApiError(409, 'not_active', 'This diagnosis is not active.')
+  await save(c, access, [c.env.DB.prepare("UPDATE ehr_problems SET status = 'resolved' WHERE id = ?").bind(row.id)], 'resolve', 'problem', row.id)
+  return ok(c, null)
+})
+
+// --- History, vaccinations, procedures, insurance ------------------------------------------
+
+ehrRoutes.post('/patients/:id/history', async (c) => {
+  const a = await openPatient(c, c.req.param('id'), 'clinical:write')
+  const b = await readBody(c), id = uuid(), icd10 = text(b, 'icd10', 10)?.toUpperCase() ?? null
+  if (icd10 && !isIcd10(icd10)) throw bad('icd10 is not a valid ICD-10 code, for example E11.9.')
+  await save(c, a, [insert(c, 'ehr_history', {
+    id, patient_id: a.p.id, kind: oneOf(b, 'kind', ['family', 'social'] as const), topic: must(b, 'topic', 100), detail: must(b, 'detail', 500), icd10, recorded_by: c.get('staff').id, recorded_at: now(),
+  })], 'create', 'history', id)
+  return ok(c, { id }, 201)
+})
+
+ehrRoutes.post('/patients/:id/immunizations', async (c) => {
+  const a = await openPatient(c, c.req.param('id'), 'clinical:write')
+  const b = await readBody(c), id = uuid(), e = await encounterOf(c, a.p.id, b)
+  const cvx = text(b, 'cvx', 4)
+  if (cvx && !/^\d{1,3}$/.test(cvx)) throw bad('cvx is a number with up to three digits.')
+  const row = {
+    id, patient_id: a.p.id, encounter_id: e?.id ?? null, vaccine: must(b, 'vaccine'), cvx, status: oneOf(b, 'status', ['given', 'refused'] as const, 'given'), occurred_on: dateField(b, 'occurredOn', true),
+    given_here: b.givenHere === true ? 1 : 0, lot: text(b, 'lot', 80), manufacturer: text(b, 'manufacturer'), body_site: text(b, 'bodySite'), recorded_by: c.get('staff').id, recorded_at: now(),
+  }
+  if (row.given_here && row.status === 'given' && !row.lot) throw bad('lot is required for a vaccine given here.')
+  await save(c, a, [insert(c, 'ehr_immunizations', row), ...(await hieDraft(c, a.p, 'VXU^V04', e, { immunization: row }))], 'create', 'immunization', id)
+  return ok(c, { id }, 201)
+})
+
+ehrRoutes.post('/patients/:id/procedures', async (c) => {
+  const a = await openPatient(c, c.req.param('id'), 'clinical:write')
+  const b = await readBody(c), id = uuid(), e = await encounterOf(c, a.p.id, b)
+  const system = oneOf(b, 'codeSystem', ['cpt', 'cdt', 'ops', 'none'] as const, 'none'), code = text(b, 'code', 12)?.toUpperCase() ?? null
+  if (!isProcedureCode(system, code)) throw bad(system === 'none' ? 'Choose the code system for this code.' : `That is not a valid ${system.toUpperCase()} code.`)
+  await save(c, a, [insert(c, 'ehr_procedures', {
+    id, patient_id: a.p.id, encounter_id: e?.id, code_system: system, code, description: must(b, 'description', 300), performed_on: dateField(b, 'performedOn', true), performer: text(b, 'performer'), recorded_by: c.get('staff').id, recorded_at: now(),
+  })], 'create', 'procedure', id)
+  return ok(c, { id }, 201)
+})
+
+ehrRoutes.post('/patients/:id/coverages', async (c) => {
+  const a = await openPatient(c, c.req.param('id'), 'patient:write')
+  const b = await readBody(c), id = uuid(), valid_from = dateField(b, 'validFrom'), valid_to = text(b, 'validTo', 10)
+  if (valid_to && !isDate(valid_to)) throw bad('validTo must be a real date (YYYY-MM-DD).')
+  if (valid_from && valid_to && valid_to < valid_from) throw bad('validTo is before validFrom.')
+  await save(c, a, [insert(c, 'ehr_coverages', {
+    id, patient_id: a.p.id, payer: must(b, 'payer'), payer_code: text(b, 'payerCode', 40), member_no: text(b, 'memberNo', 60), plan: text(b, 'plan'), valid_from, valid_to, recorded_by: c.get('staff').id, recorded_at: now(),
+  })], 'create', 'coverage', id)
+  return ok(c, { id }, 201)
+})
+
+/** Withdraws a wrong entry. The row and the reason stay in the database. */
+const WITHDRAWABLE = {
+  allergies: 'ehr_allergies', problems: 'ehr_problems', history: 'ehr_history', immunizations: 'ehr_immunizations', procedures: 'ehr_procedures', coverages: 'ehr_coverages',
+} as const
+for (const [path, table] of Object.entries(WITHDRAWABLE)) {
+  ehrRoutes.post(`/${path}/:id/withdraw`, async (c) => {
+    const { row, access } = await openVia(c, table, path === 'coverages' ? 'patient:write' : 'clinical:write')
+    const reason = must(await readBody(c), 'reason', 300)
+    if (row.withdrawn_at) throw new ApiError(409, 'withdrawn', 'Already withdrawn.')
+    await save(c, access, [
+      c.env.DB.prepare(`UPDATE ${table} SET withdrawn_at = ?, withdrawn_by = ?, withdrawn_reason = ? WHERE id = ? AND withdrawn_at IS NULL`).bind(now(), c.get('staff').id, reason, row.id),
+      // Without a remaining allergy the status is open again and has to be asked anew.
+      ...(path === 'allergies' ? [c.env.DB.prepare(
+        "UPDATE ehr_patients SET allergy_status = 'unknown', updated_at = ? WHERE id = ? AND NOT EXISTS (SELECT 1 FROM ehr_allergies WHERE patient_id = ? AND withdrawn_at IS NULL)",
+      ).bind(now(), row.patient_id, row.patient_id)] : []),
+    ], 'withdraw', path, row.id, reason)
+    return ok(c, null)
+  })
+}
 
 ehrRoutes.post('/patients/:id/vitals', async (c) => {
   const a = await openPatient(c, c.req.param('id'), 'clinical:write')
@@ -569,7 +660,7 @@ ehrRoutes.post('/patients/:id/vitals', async (c) => {
     score = news2({ ...(v as any), onOxygen: b.onOxygen, consciousness: consciousness as Consciousness })
     rows.push({ id: uuid(), ...base, code: 'local:news2', label: 'NEWS2', value: String(score.score), unit: null, flag: score.risk === 'low' ? null : score.risk === 'high' ? 'critical' : 'abnormal' })
   }
-  await save(c, a, [...rows.map((r) => insert(c, 'ehr_observations', r)), ...(await hieDraft(c, a.p, 'ORU^R01', e, rows.filter((r) => !r.code.startsWith('local:'))))], 'create', 'vitals', set_id)
+  await save(c, a, [...rows.map((r) => insert(c, 'ehr_observations', r)), ...(await hieDraft(c, a.p, 'ORU^R01', e, { observations: rows.filter((r) => !r.code.startsWith('local:')) }))], 'create', 'vitals', set_id)
   return ok(c, { news2: score }, 201)
 })
 
@@ -631,7 +722,7 @@ ehrRoutes.post('/notes/:id/addendum', async (c) => {
 async function assess(c: Ctx, p: Row, b: Row) {
   const e = await encounterOf(c, p.id, b)
   const [allergies, activeDrugs] = await Promise.all([
-    all(c, 'SELECT substance FROM ehr_allergies WHERE patient_id = ?', p.id),
+    all(c, 'SELECT substance FROM ehr_allergies WHERE patient_id = ? AND withdrawn_at IS NULL', p.id),
     all(c, "SELECT drug_name FROM ehr_prescriptions WHERE patient_id = ? AND status = 'active'", p.id),
   ])
   return { e, ...checkPrescription({
@@ -703,7 +794,7 @@ ehrRoutes.post('/orders/:id/result', async (c) => {
   await save(c, access, [
     c.env.DB.prepare("UPDATE ehr_orders SET status = 'resulted', report = ?, has_critical = ?, resulted_at = ? WHERE id = ? AND status = 'ordered'").bind(report, critical ? 1 : 0, at, o.id),
     ...rows.map((r) => insert(c, 'ehr_observations', r)),
-    ...(rows.length ? await hieDraft(c, access.p, 'ORU^R01', encounter, rows) : []),
+    ...(rows.length ? await hieDraft(c, access.p, 'ORU^R01', encounter, { observations: rows }) : []),
   ], 'result', 'order', o.id, critical ? 'critical' : undefined)
   return ok(c, null, 201)
 })
@@ -758,14 +849,16 @@ ehrRoutes.get('/patients/:id/fhir', async (c) => {
   const a = await openPatient(c, c.req.param('id'), 'clinical:read')
   const id = a.p.id
   const get = (t: string) => all(c, `SELECT * FROM ${t} WHERE patient_id = ?`, id)
-  const [facility, identifiers, allergies, problems, encounters, observations, prescriptions, devices] = await Promise.all([
+  const current = (t: string) => all(c, `SELECT * FROM ${t} WHERE patient_id = ? AND withdrawn_at IS NULL`, id)
+  const [facility, identifiers, allergies, problems, encounters, observations, prescriptions, devices, history, immunizations, procedures, coverages] = await Promise.all([
     c.env.DB.prepare('SELECT * FROM ehr_facilities WHERE id = ?').bind(a.p.facility_id).first<Row>(),
-    get('ehr_identifiers'), get('ehr_allergies'), get('ehr_problems'), get('ehr_encounters'), get('ehr_observations'), get('ehr_prescriptions'), get('ehr_devices'),
+    get('ehr_identifiers'), current('ehr_allergies'), current('ehr_problems'), get('ehr_encounters'), get('ehr_observations'), get('ehr_prescriptions'), get('ehr_devices'),
+    current('ehr_history'), current('ehr_immunizations'), current('ehr_procedures'), current('ehr_coverages'),
   ])
   await save(c, a, [], 'export', 'fhir_bundle', id)
   c.header('Content-Type', 'application/fhir+json')
   c.header('Content-Disposition', `attachment; filename="${a.p.mrn}.fhir.json"`)
-  return c.body(JSON.stringify(toFhir({ facility: facility!, patient: a.p, identifiers, allergies, problems, encounters, observations, prescriptions, devices }), null, 2))
+  return c.body(JSON.stringify(toFhir({ facility: facility!, patient: a.p, identifiers, allergies, problems, encounters, observations, prescriptions, devices, history, immunizations, procedures, coverages }), null, 2))
 })
 
 ehrRoutes.get('/hie/messages', async (c) => {
@@ -779,12 +872,40 @@ ehrRoutes.get('/hie/messages', async (c) => {
 
 ehrRoutes.get('/audit', async (c) => {
   need(c, 'audit:read')
-  const f = c.get('staff').facility_id, mrn = c.req.query('mrn')?.trim()
+  const f = c.get('staff').facility_id, mrn = c.req.query('mrn')?.trim(), only = c.req.query('only') ?? ''
+  const FILTERS: Record<string, string> = {
+    '': '1', emergency: 'a.break_glass = 1', sensitive: 'a.sensitive = 1', denied: "a.action IN ('access_denied','login_failed')",
+    outside_care: "a.action IN ('view','export') AND a.resource IN ('chart','fhir_bundle') AND NOT EXISTS (SELECT 1 FROM ehr_care_team t WHERE t.patient_id = a.patient_id AND t.staff_id = a.staff_id)",
+  }
+  if (!(only in FILTERS)) throw bad('Unknown filter.')
   const rows = await all(c, `SELECT a.seq, a.at, a.action, a.resource, a.break_glass, a.sensitive, a.detail, a.ip, a.staff_role, s.name AS staff, p.mrn
     FROM ehr_audit a LEFT JOIN ehr_staff s ON s.id = a.staff_id LEFT JOIN ehr_patients p ON p.id = a.patient_id
-    WHERE a.facility_id = ?1 AND (?2 IS NULL OR p.mrn = ?2) ORDER BY a.seq DESC LIMIT 300`, f, mrn || null)
+    WHERE a.facility_id = ?1 AND (?2 IS NULL OR p.mrn = ?2) AND (?3 IS NULL OR a.staff_id = ?3) AND ${FILTERS[only]} ORDER BY a.seq DESC LIMIT 300`, f, mrn || null, c.req.query('staffId') || null)
   await commit(c.env.DB, [], entry(c, 'view', 'audit_log'))
   return ok(c, rows)
+})
+
+ehrRoutes.get('/audit/emergencies', async (c) => {
+  need(c, 'audit:read')
+  const rows = await all(c, `SELECT b.id, b.reason, b.created_at, b.expires_at, b.reviewed_at, b.review_outcome, b.review_note, s.name AS staff, r.name AS reviewer, p.mrn,
+    (SELECT COUNT(*) FROM ehr_audit a WHERE a.patient_id = b.patient_id AND a.staff_id = b.staff_id AND a.break_glass = 1 AND a.at BETWEEN b.created_at AND b.expires_at) AS actions
+    FROM ehr_break_glass b JOIN ehr_patients p ON p.id = b.patient_id JOIN ehr_staff s ON s.id = b.staff_id LEFT JOIN ehr_staff r ON r.id = b.reviewed_by
+    WHERE p.facility_id = ? ORDER BY b.reviewed_at IS NOT NULL, b.created_at DESC LIMIT 100`, c.get('staff').facility_id)
+  await commit(c.env.DB, [], entry(c, 'view', 'emergency_access'))
+  return ok(c, rows)
+})
+
+ehrRoutes.post('/audit/emergencies/:id/review', async (c) => {
+  need(c, 'audit:review')
+  const b = await readBody(c), s = c.get('staff')
+  const g = await c.env.DB.prepare('SELECT b.* FROM ehr_break_glass b JOIN ehr_patients p ON p.id = b.patient_id WHERE b.id = ? AND p.facility_id = ?').bind(c.req.param('id'), s.facility_id).first<Row>()
+  if (!g) throw new ApiError(404, 'not_found', 'Emergency access not found.')
+  if (g.reviewed_at) throw new ApiError(409, 'reviewed', 'Already reviewed.')
+  const outcome = oneOf(b, 'outcome', ['justified', 'not_justified'] as const)
+  await commit(c.env.DB, [
+    c.env.DB.prepare('UPDATE ehr_break_glass SET reviewed_by = ?, reviewed_at = ?, review_outcome = ?, review_note = ? WHERE id = ? AND reviewed_at IS NULL').bind(s.id, now(), outcome, must(b, 'note', 500), g.id),
+  ], entry(c, 'review', 'emergency_access', { resourceId: g.id, patientId: g.patient_id, detail: outcome }))
+  return ok(c, null)
 })
 
 ehrRoutes.get('/audit/verify', async (c) => {

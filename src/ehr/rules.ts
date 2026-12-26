@@ -9,11 +9,11 @@ export type Permission =
   | 'patient:read' | 'patient:write'
   | 'clinical:read' | 'clinical:write'
   | 'prescribe' | 'order'
-  | 'break_glass' | 'staff:manage' | 'audit:read' | 'hie:read'
+  | 'break_glass' | 'staff:manage' | 'audit:read' | 'audit:review' | 'hie:read'
 
 const PERMISSIONS: Record<Role, Permission[]> = {
   // Admins run the system. They do not get to read charts by virtue of being admin.
-  admin: ['patient:read', 'patient:write', 'staff:manage', 'audit:read', 'hie:read'],
+  admin: ['patient:read', 'patient:write', 'staff:manage', 'audit:read', 'audit:review', 'hie:read'],
   physician: ['patient:read', 'patient:write', 'clinical:read', 'clinical:write', 'prescribe', 'order', 'break_glass'],
   nurse: ['patient:read', 'patient:write', 'clinical:read', 'clinical:write'],
   reception: ['patient:read', 'patient:write'],
@@ -40,6 +40,12 @@ export function normaliseIdentifier(type: IdentifierType, raw: string): string |
 }
 
 export const isIcd10 = (code: string): boolean => /^[A-Z]\d[0-9A-Z](\.[0-9A-Z]{1,4})?$/.test(code)
+
+/** Checks the form of a code only. Whether it exists is for the licensed code list to say. */
+export function isProcedureCode(system: 'cpt' | 'cdt' | 'ops' | 'none', code: string | null): boolean {
+  if (system === 'none') return !code
+  return !!code && { cpt: /^\d{4}[0-9A-Z]$/, cdt: /^D\d{4}$/, ops: /^\d-\d{2}[0-9A-Z](\.[0-9A-Z]{1,2})?$/ }[system].test(code)
+}
 
 export function isDate(s: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false

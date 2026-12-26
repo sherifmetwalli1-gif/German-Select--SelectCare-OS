@@ -82,7 +82,7 @@
         h('nav', { class: 'row', 'aria-label': 'Main' },
           nav('work', 'My work', worklist, can('clinical:read')), nav('patients', 'Patients', () => patients(), can('patient:read')),
           nav('recall', 'Batch recall', recall, can('clinical:read')), nav('exchange', 'Exchange', exchange, can('hie:read') && !!me.hie),
-          nav('staff', 'Staff', staffPage, can('staff:manage')), nav('audit', 'Access log', audit, can('audit:read'))),
+          nav('staff', 'Staff', staffPage, can('staff:manage')), nav('audit', me.emergenciesToReview ? `Access log (${me.emergenciesToReview} to review)` : 'Access log', () => audit(), can('audit:read'))),
         h('div', { class: 'who' }, me.name, h('br'), `${nice(me.role)}, ${me.facility}`),
         h('button', { onclick: guard(async () => { await api('/auth/logout', 'POST'); me = null; login() }) }, 'Sign out')),
       h('main', {}, content))
@@ -110,7 +110,7 @@
     const search = h('input', { type: 'search', value: q, 'aria-label': 'Search patients', placeholder: 'Name, MRN, birth date (YYYY-MM-DD) or ID number' })
     shell('patients', h('div', { class: 'row' }, h('h1', {}, 'Patients'), can('patient:write') && h('button', { class: 'main push', onclick: () => register() }, 'Register patient')), h('br'),
       card(null, h('form', { class: 'row', onsubmit: guard(async (e) => { e.preventDefault(); await patients(search.value) }) }, h('div', { style: null, class: 'push wide' }), search, h('button', { type: 'submit' }, 'Search')),
-        rows.length ? table(['Name', 'MRN', 'Born', 'Sex', 'Phone', ''], rows.map((p) => cells([fullName(p), ' ', p.restricted ? tag('Restricted', 'warn') : ''], p.mrn, p.birth_date, nice(p.sex), p.phone || '', h('button', { class: 'small', onclick: guard(() => { tab = 'overview'; return patient(p.id) }) }, 'Open')))) : empty(q ? 'No patient matches this search.' : 'No patients yet.')))
+        rows.length ? table(['Name', 'MRN', 'Born', 'Sex', 'Phone', ''], rows.map((p) => cells([fullName(p), ' ', p.vip ? tag('VIP', 'bad') : p.restricted ? tag('Restricted', 'warn') : ''], p.mrn, p.birth_date, nice(p.sex), p.phone || '', h('button', { class: 'small', onclick: guard(() => { tab = 'overview'; return patient(p.id) }) }, 'Open')))) : empty(q ? 'No patient matches this search.' : 'No patients yet.')))
     if (q) root.querySelector('input[type=search]').focus()
   }
   const ID_LABEL = { emirates_id: 'Emirates ID', passport: 'Passport', egypt_national_id: 'Egyptian national ID', de_insurance_no: 'German insurance number' }
@@ -153,15 +153,16 @@
     const visits = d.encounters.filter((e) => e.status === 'open'), visit = visits[0]
     const write = can('clinical:write') && d.clinical
     const visitField = ['encounterId', 'Visit', { choices: [...visits.map((e) => [e.id, `${nice(e.type)}, ${when(e.started_at)}`]), ['', 'No visit']], value: visit?.id || '' }]
+    const withdraw = (path, x) => fold('Entered by mistake', () => form([['reason', 'Reason', { required: true }]], 'Withdraw entry', post(`/${path}/${x.id}/withdraw`, 'Entry withdrawn')))
     const age = Math.floor((Date.now() - new Date(p.birth_date)) / 31556952000)
 
-    const tabs = { overview, ...(d.clinical ? { vitals, notes, medication, orders, implants } : {}), privacy, details }
+    const tabs = { overview, ...(d.clinical ? { background, vitals, notes, medication, orders, implants } : {}), privacy, details }
     if (!tabs[tab]) tab = 'overview'
     const allergy = !d.clinical ? null : p.allergy_status === 'recorded' ? tag('Allergies: ' + d.allergies.map((a) => a.substance).join(', '), 'bad') : p.allergy_status === 'none_known' ? tag('No known allergies', 'good') : tag('Allergy status not recorded', 'warn')
 
     shell('patients',
       d.breakGlass && h('div', { class: 'box bad' }, 'Emergency access is active. Every view is recorded.'),
-      h('div', { class: 'card row' }, h('div', {}, h('h1', {}, fullName(p)), h('span', { class: 'mute' }, `${p.mrn}, born ${p.birth_date} (${age}), ${nice(p.sex)}`)), allergy, p.restricted ? tag('Restricted', 'warn') : null,
+      h('div', { class: 'card row' }, h('div', {}, h('h1', {}, fullName(p)), h('span', { class: 'mute' }, `${p.mrn}, born ${p.birth_date} (${age}), ${nice(p.sex)}`)), allergy, p.vip ? tag('VIP', 'bad') : p.restricted ? tag('Restricted', 'warn') : null,
         d.clinical && h('a', { class: 'push', href: `/api/ehr/patients/${id}/fhir`, download: true }, 'Export (FHIR)')),
       h('div', { class: 'tabs', role: 'tablist' }, Object.keys(tabs).map((t) => h('button', { role: 'tab', 'aria-selected': String(t === tab), onclick: guard(() => { tab = t; return reload() }) }, nice(t)))),
       tabs[tab]())
@@ -178,11 +179,24 @@
           ], 'Start visit', post(`/patients/${id}/encounters`, 'Visit started')))),
         ),
         d.clinical && h('div', {},
-          card('Allergies', d.allergies.map((a) => h('div', { class: 'item row' }, h('strong', {}, a.substance), a.reaction || '', h('span', { class: 'push' }, tag(nice(a.severity), a.severity === 'severe' ? 'bad' : 'warn')))),
+          card('Allergies', d.allergies.map((a) => h('div', { class: 'item row' }, h('strong', {}, a.substance), a.reaction || '', h('span', { class: 'push' }, tag(nice(a.severity), a.severity === 'severe' ? 'bad' : 'warn')), write && withdraw('allergies', a))),
             !d.allergies.length && (p.allergy_status === 'none_known' ? empty('No known allergies.') : write ? h('button', { onclick: guard(() => post(`/patients/${id}/allergies`)({ noneKnown: true })) }, 'Confirm: no known allergies') : empty('Not recorded.')),
             write && fold('Add allergy', () => form([['substance', 'Substance', { required: true }], ['reaction', 'Reaction'], ['severity', 'Severity', { choices: ['unknown', 'mild', 'moderate', 'severe'] }]], 'Add', post(`/patients/${id}/allergies`)))),
-          card('Diagnoses', d.problems.length ? d.problems.map((x) => h('div', { class: 'item' }, h('strong', {}, x.icd10), ' ', x.description, h('div', { class: 'mute' }, x.onset_date ? 'Since ' + x.onset_date : when(x.recorded_at)))) : empty('No diagnoses.'),
+          card('Diagnoses', d.problems.length ? d.problems.map((x) => h('div', { class: 'item' }, h('strong', {}, x.icd10), ' ', x.description, h('div', { class: 'mute' }, `${x.onset_date ? 'Since ' + x.onset_date : when(x.recorded_at)}${x.status === 'resolved' ? ', resolved' : ''}`), write && h('div', { class: 'row' }, x.status === 'active' && h('button', { class: 'small', onclick: guard(() => post(`/problems/${x.id}/resolve`, 'Marked as resolved')()) }, 'Mark as resolved'), withdraw('problems', x)))) : empty('No diagnoses.'),
             write && fold('Add diagnosis', () => form([['icd10', 'ICD-10 code', { required: true }], ['description', 'Description', { required: true }], ['onsetDate', 'Since', { type: 'date' }], visitField], 'Add', post(`/patients/${id}/problems`))))))
+    }
+
+    function background() {
+      const list = (rows, path, line, none) => (rows.length ? rows.map((x) => h('div', { class: 'item' }, line(x), write && withdraw(path, x))) : empty(none))
+      const today = new Date().toISOString().slice(0, 10)
+      return h('div', { class: 'two' },
+        h('div', {},
+          card('Family and social history', list(d.history, 'history', (x) => [h('strong', {}, `${nice(x.kind)}: ${x.topic}`), ' ', x.detail, x.icd10 ? ` (${x.icd10})` : ''], 'Nothing recorded.'),
+            write && fold('Add history', () => form([['kind', 'Type', { choices: ['family', 'social'] }], ['topic', 'Relative, or topic such as tobacco', { required: true }], ['detail', 'Details', { required: true, wide: true }], ['icd10', 'ICD-10 code (optional)']], 'Add', post(`/patients/${id}/history`)))),
+          card('Procedures', list(d.procedures, 'procedures', (x) => [h('strong', {}, x.description), x.code ? ` ${x.code_system.toUpperCase()} ${x.code}` : '', h('div', { class: 'mute' }, [x.performed_on, x.performer].filter(Boolean).join(', '))], 'No procedures recorded.'),
+            write && fold('Add procedure', () => form([['description', 'Procedure', { required: true, wide: true }], ['performedOn', 'Date', { type: 'date', required: true, value: today }], ['performer', 'Performed by'], ['codeSystem', 'Code system', { choices: [['none', 'No code'], ['cpt', 'CPT'], ['cdt', 'CDT (dental)'], ['ops', 'OPS (Germany)']] }], ['code', 'Code'], visitField], 'Add', post(`/patients/${id}/procedures`))))),
+        card('Vaccinations', list(d.immunizations, 'immunizations', (x) => [h('div', { class: 'row' }, h('strong', {}, x.vaccine), x.status === 'refused' && tag('Refused', 'warn')), h('div', { class: 'mute' }, [x.occurred_on, x.given_here ? 'given here' : 'reported', x.lot && `lot ${x.lot}`, x.manufacturer].filter(Boolean).join(', '))], 'No vaccinations recorded.'),
+          write && fold('Add vaccination', () => form([['vaccine', 'Vaccine', { required: true }], ['cvx', 'CVX code'], ['status', 'Status', { choices: ['given', 'refused'] }], ['occurredOn', 'Date', { type: 'date', required: true, value: today }], ['lot', 'Lot / batch'], ['manufacturer', 'Manufacturer'], ['bodySite', 'Body site'], visitField, ['givenHere', 'Given here (needs the lot number)', { type: 'checkbox', wide: true }]], 'Add', post(`/patients/${id}/immunizations`)))))
     }
 
     function vitals() {
@@ -277,14 +291,16 @@
       return h('div', { class: 'two' },
         card('Consents', d.consents.length ? d.consents.map((x) => h('div', { class: 'item' }, h('strong', {}, nice(x.type)), ' ', tag(nice(x.status), x.status === 'granted' ? 'good' : 'bad'), h('div', { class: 'mute' }, `${nice(x.method)}, ${x.recorded_by_name}, ${when(x.recorded_at)}`, x.detail ? `. ${x.detail}` : ''))) : empty('No consents recorded.'),
           can('patient:write') && fold('Record consent', () => form([['type', 'For', { choices: ['treatment', 'procedure', 'telehealth', 'photography', 'recording', 'cross_border_sharing', 'marketing'] }], ['status', 'Decision', { choices: ['granted', 'withdrawn'] }], ['method', 'How', { choices: ['written', 'electronic', 'verbal'] }], ['detail', 'Details', { wide: true }]], 'Record', post(`/patients/${id}/consents`)))),
-        write && card('Access', form([['restricted', 'Restrict this record to the care team', { type: 'checkbox', wide: true, checked: !!p.restricted }], ['hieOptOut', 'Patient opts out of health information exchange', { type: 'checkbox', wide: true, checked: !!p.hie_opt_out }]], 'Save', post(`/patients/${id}/privacy`)),
+        write && card('Access', form([['restricted', 'Restrict this record to the care team', { type: 'checkbox', wide: true, checked: !!p.restricted }], ['vip', 'VIP: always restricted, and nothing goes to the health information exchange', { type: 'checkbox', wide: true, checked: !!p.vip }], ['hieOptOut', 'Patient opts out of health information exchange', { type: 'checkbox', wide: true, checked: !!p.hie_opt_out }]], 'Save', post(`/patients/${id}/privacy`)),
           fold('Add a colleague to the care team', () => form([['staffId', 'Colleague', { choices: staff.filter((s) => ['physician', 'nurse'].includes(s.role)).map((s) => [s.id, s.name]) }]], 'Add', post(`/patients/${id}/care-team`))))) 
     }
 
     function details() {
-      return card('Personal details', can('patient:write')
+      const insurance = card('Insurance', d.coverages.length ? d.coverages.map((x) => h('div', { class: 'item' }, h('strong', {}, x.payer), ' ', x.plan || '', h('div', { class: 'mute' }, [x.member_no && `Member ${x.member_no}`, x.valid_from && `from ${x.valid_from}`, x.valid_to && `until ${x.valid_to}`].filter(Boolean).join(', ')), can('patient:write') && withdraw('coverages', x))) : empty('No insurance recorded.'),
+        can('patient:write') && fold('Add insurance', () => form([['payer', 'Insurer', { required: true }], ['payerCode', 'Insurer code'], ['memberNo', 'Member number'], ['plan', 'Plan'], ['validFrom', 'Valid from', { type: 'date' }], ['validTo', 'Valid until', { type: 'date' }]], 'Add', post(`/patients/${id}/coverages`))))
+      return h('div', {}, card('Personal details', can('patient:write')
         ? form(patientFields(p, d.identifiers), 'Save', async (x) => { await api('/patients/' + id, 'PUT', patientBody(x)); toast('Saved'); await reload() })
-        : table(['', ''], [cells('Phone', p.phone || ''), cells('Email', p.email || ''), cells('Address', p.address || '')]))
+        : table(['', ''], [cells('Phone', p.phone || ''), cells('Email', p.email || ''), cells('Address', p.address || '')])), insurance)
     }
   }
 
@@ -307,11 +323,15 @@
     shell('staff', h('h1', {}, 'Staff'), h('br'), card(null, table(['Name', 'Role', 'Email', 'Licence', ''], staff.map((s) => cells(s.name, nice(s.role), s.email, s.license_no || '', s.id === me.id ? 'You' : h('button', { class: 'small', onclick: guard(async () => { await api(`/staff/${s.id}/active`, 'POST', { active: !s.active }); await staffPage() }) }, s.active ? 'Deactivate' : 'Activate'))))),
       card('Add staff member', form([['name', 'Name', { required: true }], ['email', 'Email', { type: 'email', required: true }], ['role', 'Role', { choices: ['physician', 'nurse', 'reception', 'auditor', 'admin'] }], ['licenseNo', 'Licence number'], ['password', 'First password (12+ characters)', { type: 'password', required: true, auto: 'new-password' }]], 'Add', async (d) => { await api('/staff', 'POST', d); toast('Added'); await staffPage() })))
   }
-  async function audit(mrn = '') {
-    const rows = await api('/audit?mrn=' + encodeURIComponent(mrn))
+  async function audit(f = {}) {
+    const [rows, urgent] = await Promise.all([api('/audit?' + new URLSearchParams(Object.entries(f).filter(([, v]) => v))), api('/audit/emergencies')])
+    me.emergenciesToReview = can('audit:review') ? urgent.filter((r) => !r.reviewed_at).length : 0
     const state = h('span', {}, '')
     shell('audit', h('div', { class: 'row' }, h('h1', {}, 'Access log'), state, h('button', { class: 'push', onclick: guard(async () => { const v = await api('/audit/verify'); state.replaceChildren(v.intact ? tag(`Intact, ${v.entries} entries`, 'good') : tag(`Changed at entry ${v.brokenAt}`, 'bad')) }) }, 'Check integrity')), h('br'),
-      card(null, form([['mrn', 'Who opened this record? (MRN)', { value: mrn }]], 'Filter', async (d) => audit(d.mrn.trim())),
+      card('Emergency access', urgent.length ? urgent.map((r) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, r.staff), `opened ${r.mrn}`, h('span', { class: 'push' }, r.reviewed_at ? tag(nice(r.review_outcome), r.review_outcome === 'justified' ? 'good' : 'bad') : tag('To review', 'warn'))),
+        h('p', {}, r.reason), h('div', { class: 'mute' }, `${when(r.created_at)}, ${r.actions} recorded actions${r.reviewed_at ? `. Reviewed by ${r.reviewer}: ${r.review_note}` : ''}`),
+        !r.reviewed_at && can('audit:review') && fold('Review', () => form([['outcome', 'Result', { choices: ['justified', 'not_justified'] }], ['note', 'Note', { required: true, wide: true }]], 'Save review', async (x) => { await api(`/audit/emergencies/${r.id}/review`, 'POST', x); toast('Reviewed'); await audit(f) })))) : empty('Emergency access has not been used.')),
+      card('All activity', form([['mrn', 'Record (MRN)', { value: f.mrn }], ['staffId', 'Staff member', { choices: [['', 'Everyone'], ...staff.map((s) => [s.id, s.name])], value: f.staffId || '' }], ['only', 'Show', { choices: [['', 'Everything'], ['emergency', 'Emergency access'], ['sensitive', 'Restricted records'], ['outside_care', 'Charts opened outside the care team'], ['denied', 'Refused access and failed logins']], value: f.only || '' }]], 'Filter', async (d) => audit({ ...d, mrn: d.mrn.trim() })),
         table(['When', 'Who', 'Action', 'Patient', 'Detail'], rows.map((r) => cells(when(r.at), [r.staff || '', h('div', { class: 'mute' }, nice(r.staff_role))], [`${nice(r.action)}: ${nice(r.resource)} `, r.break_glass ? tag('Emergency', 'bad') : ''], r.mrn || '', r.detail || '')))))
   }
 
