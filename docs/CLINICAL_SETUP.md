@@ -135,7 +135,7 @@ The relay sees internet addresses but cannot decrypt the call. Without it, calls
 
 **Germany:** the service is not certified under Annex 31b BMV-Ä. Do not bill it to statutory health insurance.
 
-## 7. Optional
+## 9. Optional
 
 - `KV` (KV namespace binding): keeps a second copy of the access log fingerprint, so that a shortened log is noticed.
 
@@ -175,6 +175,17 @@ Have these points checked by your data protection officer or a lawyer. This list
 - **Never sent:** psychotherapy notes and anything about VIP patients. Recording is blocked during a video consultation.
 - The access log shows consent, sending, answers and taking over, without contents. A signed note names the aids used.
 - Nothing is added to diagnoses, prescriptions or orders. Codes that the source does not contain are removed and listed.
+## 8. Invoices
+
+An administrator fills in **Invoices > The clinic's details for invoices**. Without name, address, tax number and bank account nothing can be issued in Germany.
+
+- **Who:** doctors and nurses write, issue and cancel. The front desk sees names and amounts, records payments and writes reminders, but sees no diagnoses or services. Administrators set prices and details. Doctors and administrators see totals and the CSV export.
+- **Germany:** items come from the official text of the GOÄ (`src/ehr/goae-data.ts`, state of the text at the top of the file). When the law changes, run `scripts/goae-extract.mjs` again and check the tests. Laboratory services (section M) and rare sections are missing. Agreements above the highest multiplier (§ 2) are not supported. Warnings about services side by side cover only the notes to single items.
+- **Other countries:** own services and the clinic's currency only.
+- **Numbers** run without gaps for each clinic and year. Issued invoices cannot be changed or deleted, only cancelled by a second document. No automatic deletion is built in: decide with the tax adviser how long to keep them (§ 147 AO).
+- **Nothing is sent.** Print invoices and reminders or save them as PDF. Reminders add no fees or interest.
+
+Before the first real invoice, a tax adviser and a GOÄ billing expert have to check a few samples: VAT on each kind of service, own prices, wording of invoices and reminders, and the number range if other software was used before. The CSV is a plain table for the adviser, not a certified accounting export, and invoices are not electronic invoices in a structured format.
 
 ## Local
 

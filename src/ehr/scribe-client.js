@@ -202,7 +202,7 @@ const SCRIBE = (() => {
   }
 
   // --- Workbench ----------------------------------------------------------------------------------
-  const KIND = { number: 'Number', dose: 'Amount', medicine: 'Medicine', negation: 'Negation', sentence: 'Statement', code: 'Code removed' }
+  const KIND = { number: 'Figure', dose: 'Dose or amount', medicine: 'Medicine', negation: 'Negation', sentence: 'Statement', code: 'Code removed' }
   /** One per patient. It survives moving around in the app, so nothing typed is lost by opening another page. */
   function bench(ctx) {
     let type = TYPE_FOR[ctx.visit?.type] || 'consultation', checks = [], version = 0, aid = '', changed = false, saving = false, busy = false, timer = null, queue = Promise.resolve(), sorted = false, sortedText = null, sentText = null, ready = false

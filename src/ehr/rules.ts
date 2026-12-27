@@ -10,13 +10,15 @@ export type Permission =
   | 'clinical:read' | 'clinical:write'
   | 'prescribe' | 'order'
   | 'break_glass' | 'staff:manage' | 'audit:read' | 'audit:review' | 'hie:read'
+  // Invoices name diagnoses and treatments, so only clinical roles write and read them. The desk sees amounts and takes payments.
+  | 'billing:write' | 'billing:pay' | 'billing:setup' | 'billing:totals'
 
 const PERMISSIONS: Record<Role, Permission[]> = {
   // Admins run the system. They do not get to read charts by virtue of being admin.
-  admin: ['patient:read', 'patient:write', 'staff:manage', 'audit:read', 'audit:review', 'hie:read'],
-  physician: ['patient:read', 'patient:write', 'clinical:read', 'clinical:write', 'prescribe', 'order', 'break_glass'],
-  nurse: ['patient:read', 'patient:write', 'clinical:read', 'clinical:write'],
-  reception: ['patient:read', 'patient:write'],
+  admin: ['patient:read', 'patient:write', 'staff:manage', 'audit:read', 'audit:review', 'hie:read', 'billing:setup', 'billing:totals'],
+  physician: ['patient:read', 'patient:write', 'clinical:read', 'clinical:write', 'prescribe', 'order', 'break_glass', 'billing:write', 'billing:pay', 'billing:totals'],
+  nurse: ['patient:read', 'patient:write', 'clinical:read', 'clinical:write', 'billing:write', 'billing:pay'],
+  reception: ['patient:read', 'patient:write', 'billing:pay'],
   auditor: ['audit:read', 'hie:read'],
 }
 

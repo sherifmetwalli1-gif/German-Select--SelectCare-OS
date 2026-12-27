@@ -1,4 +1,5 @@
 import type { Context } from 'hono'
+import billing from './billing-ui.js?raw'
 import client from './client.js?raw'
 import css from './style.css?raw'
 import texts from './texts.js?raw'
@@ -20,5 +21,5 @@ export function ehrPage(c: Context<any>) {
 <meta name="robots" content="noindex"><title>Clinical record | SelectCare OS</title>
 <style nonce="${nonce}">${css}</style>
 </head><body><div id="app"></div><footer class="legal"><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a></footer><div id="toast" role="status" aria-live="polite"></div>
-<script nonce="${nonce}">${[ui, texts, call, scribe, client].join('\n;\n')}</script></body></html>`)
+<script nonce="${nonce}">${[ui, texts, call, scribe, billing, client].join('\n;\n')}</script></body></html>`)
 }

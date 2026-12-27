@@ -925,8 +925,8 @@ The microphone is blocked. Allow it in your browser, then try again.|Das Mikrofo
 No microphone was found.|Es wurde kein Mikrofon gefunden.
 The microphone is used by another program.|Das Mikrofon wird von einem anderen Programm benutzt.
 The microphone could not be started.|Das Mikrofon konnte nicht gestartet werden.
-Number|Zahl
-Amount|Menge
+Figure|Zahl
+Dose or amount|Menge
 Negation|Verneinung
 Statement|Aussage
 Code removed|Code entfernt
@@ -957,4 +957,178 @@ Structure service|Dienst zum Sortieren
 Quick phrase|Kurztext
 Note template|Notizvorlage
 Receive|Antwort erhalten
+A service at the patient's request is without VAT. Please check: only medical treatment is exempt.|Eine Leistung auf Verlangen ist ohne Umsatzsteuer angesetzt. Bitte prüfen: Befreit sind nur Heilbehandlungen.
+Account holder|Kontoinhaber
+Actual cost with VAT ({0})|Tatsächliche Kosten inkl. USt ({0})
+Add expense|Auslage hinzufügen
+Add service|Leistung anlegen
+Addition, for example time or organ|Zusatz, zum Beispiel Uhrzeit oder Organ
+All|Alle
+Amount|Betrag
+Amount ({0})|Betrag ({0})
+An expense above 25.56 euros needs its receipt attached.|Bei einer Auslage über 25,56 Euro muss der Beleg beiliegen.
+An invoice needs 1 to 100 lines.|Eine Rechnung braucht 1 bis 100 Positionen.
+An issued invoice cannot be changed. Cancel it and write a new one.|Eine ausgestellte Rechnung kann nicht geändert werden. Stornieren Sie sie und schreiben Sie eine neue.
+An issued invoice cannot be deleted. Cancel it instead.|Eine ausgestellte Rechnung kann nicht gelöscht werden. Stornieren Sie sie stattdessen.
+BIC (optional)|BIC (freiwillig)
+Bank transfer|Überweisung
+Billed|Berechnet
+Cancel invoice|Rechnung stornieren
+Cancel this invoice|Diese Rechnung stornieren
+Cancel this invoice? A cancellation document with its own number is made. This cannot be undone.|Diese Rechnung stornieren? Es entsteht eine Stornorechnung mit eigener Nummer. Das lässt sich nicht rückgängig machen.
+Cancellation document|Stornorechnung
+Cancellation {0}|Stornorechnung {0}
+Cancellations|Stornos
+Cancelled by {0}.|Storniert durch {0}.
+Cancels invoice {0}.|Storniert die Rechnung {0}.
+Card|Karte
+Cash|Bar
+Change|Ändern
+Change draft|Entwurf ändern
+Contains record numbers instead of names, and no diagnoses.|Enthält Aktennummern statt Namen und keine Diagnosen.
+Currency|Währung
+Days to pay|Zahlungsziel in Tagen
+Delete draft|Entwurf löschen
+Delete this draft?|Diesen Entwurf löschen?
+Diagnosis on the invoice|Diagnose auf der Rechnung
+Doctors have to bill medical services by the official fee schedule (GOÄ). Use own prices only for services it does not cover, and ask an expert if you are not sure.|Ärztliche Leistungen müssen nach der GOÄ abgerechnet werden. Eigene Preise sind nur für Leistungen gedacht, die nicht unter die GOÄ fallen. Fragen Sie im Zweifel eine Fachperson.
+Draft deleted|Entwurf gelöscht
+Drafts|Entwürfe
+Dunning letter|Mahnung
+Enter payment|Zahlung eintragen
+Entered by|Eingetragen von
+Examined organ or body part *|Untersuchtes Organ oder Körperteil *
+Export for the tax adviser (CSV)|Export für die Steuerberatung (CSV)
+Find a service|Leistung suchen
+Friendly reminder|Zahlungserinnerung
+GOÄ number or word, for example 1 or Ultraschall|GOÄ-Nummer oder Wort, z. B. 1 oder Ultraschall
+GOÄ {0} is billed more than once on a day. Put each one on its own line with its time.|GOÄ {0} ist an einem Tag mehrmals angesetzt. Tragen Sie jede Leistung in einer eigenen Zeile mit Uhrzeit ein.
+Hospital stay (reduction under § 6a GOÄ)|Stationär (Minderung nach § 6a GOÄ)
+IBAN|IBAN
+Invoice|Rechnung
+Invoice cancelled|Storniert
+Invoice not found.|Rechnung nicht gefunden.
+Invoice to|Rechnung an
+Invoice {0}|Rechnung {0}
+Invoices|Rechnungen
+Issue invoice|Rechnung ausstellen
+Issue this invoice? It gets its number and cannot be changed afterwards.|Diese Rechnung ausstellen? Sie erhält ihre Nummer und kann danach nicht mehr geändert werden.
+Issued as {0}|Ausgestellt als {0}
+Issued invoices keep the details they were issued with.|Ausgestellte Rechnungen behalten die Angaben, mit denen sie ausgestellt wurden.
+Issued on|Ausgestellt am
+Laboratory services (section M) and rare services are not in the list yet.|Laborleistungen (Abschnitt M) und seltene Leistungen fehlen noch in der Liste.
+Last dunning letter|Letzte Mahnung
+Letters before the number (optional)|Buchstaben vor der Nummer (freiwillig)
+Line {0}: {1}|Position {0}: {1}
+Method|Zahlungsart
+Month|Monat
+More than the open amount cannot be recorded, and nothing on a cancelled invoice.|Mehr als der offene Betrag kann nicht eingetragen werden, und auf eine stornierte Rechnung gar nichts.
+More than what was paid cannot be taken back.|Mehr als gezahlt wurde, kann nicht zurückgenommen werden.
+More: similar service, time, VAT|Mehr: Analogleistung, Uhrzeit, USt
+Multiplier (reason needed above {0}, at most {1})|Faktor (über {0} mit Begründung, höchstens {1})
+Name of the clinic or doctor|Name der Klinik oder Praxis
+Name of the service|Name der Leistung
+Name the organ or body part. The fee schedule asks for it on the invoice.|Nennen Sie das Organ oder den Körperteil. Die GOÄ verlangt das auf der Rechnung.
+New invoice|Neue Rechnung
+New time to pay in days|Neue Zahlungsfrist in Tagen
+No VAT|Ohne USt
+No fees or interest are added.|Es werden keine Gebühren oder Zinsen aufgeschlagen.
+No invoices here.|Hier sind keine Rechnungen.
+No invoices in this year.|Keine Rechnungen in diesem Jahr.
+No invoices yet.|Noch keine Rechnungen.
+No payments yet.|Noch keine Zahlungen.
+No, outpatient|Nein, ambulant
+None|Keiner
+Not medically necessary, at the patient's request|Medizinisch nicht notwendig, auf Verlangen
+Not offered|Nicht angeboten
+Not paid yet|Offen
+Note at the end of each invoice (optional)|Hinweis am Ende jeder Rechnung (freiwillig)
+Nothing found.|Nichts gefunden.
+Number|Nummer
+Number of times|Anzahl
+Number, name or MRN|Nummer, Name oder Aktennummer
+Offer this service|Diese Leistung anbieten
+Official notes|Amtliche Hinweise
+On the same day, GOÄ {0} and GOÄ {1} may usually not be billed side by side. Read the official notes.|GOÄ {0} und GOÄ {1} dürfen am selben Tag in der Regel nicht nebeneinander berechnet werden. Lesen Sie die amtlichen Hinweise.
+Only an issued invoice can be cancelled.|Nur eine ausgestellte Rechnung kann storniert werden.
+Open amount|Offener Betrag
+Open now: {0}, of this overdue: {1}|Derzeit offen: {0}, davon überfällig: {1}
+Other method|Sonstige
+Own services and prices|Eigene Leistungen und Preise
+Paid|Bezahlt
+Partly paid|Teilweise bezahlt
+Payment saved|Zahlung gespeichert
+Payments|Zahlungen
+Payments belong to the invoice, not to its cancellation.|Zahlungen gehören zur Rechnung, nicht zur Stornorechnung.
+Please check|Bitte prüfen
+Please enter a valid period.|Bitte geben Sie einen gültigen Zeitraum ein.
+Please enter an amount between 0.01 and 100,000.|Bitte geben Sie einen Betrag zwischen 0,01 und 100.000 ein.
+Please enter an amount.|Bitte geben Sie einen Betrag ein.
+Postcode|Postleitzahl
+Price with VAT ({0})|Preis inkl. USt ({0})
+Prices or settings have changed since this draft was saved. Open it, check it and save it again.|Preise oder Einstellungen haben sich seit diesem Entwurf geändert. Öffnen und prüfen Sie ihn und speichern Sie ihn erneut.
+Reason (printed on the cancellation)|Grund (steht auf der Stornorechnung)
+Reason for this multiplier (printed on the invoice)|Begründung für diesen Faktor (steht auf der Rechnung)
+Receipt is attached (needed above 25.56 euros)|Beleg liegt bei (nötig über 25,56 Euro)
+Refund or correction|Rückzahlung oder Korrektur
+Reminder not found.|Mahnschreiben nicht gefunden.
+Reminders|Erinnerungen und Mahnungen
+Save draft and check|Entwurf speichern und prüfen
+Save payment|Zahlung speichern
+Save refund|Rückzahlung speichern
+Saved. Print the letter and send it, no message is sent.|Gespeichert. Drucken und verschicken Sie das Schreiben, es wird keine Nachricht gesendet.
+Search invoices|Rechnungen suchen
+Service not found.|Leistung nicht gefunden.
+Service really given, if this number only stands for a similar one (§ 6 (2) GOÄ)|Tatsächlich erbrachte Leistung, wenn die Nummer nur entsprechend gilt (Analogleistung, § 6 Abs. 2 GOÄ)
+Services|Leistungen
+Still missing, no invoice can be issued: {0}|Noch nicht ausgefüllt, so kann keine Rechnung ausgestellt werden: {0}
+Street and number|Straße und Hausnummer
+Take from the record:|Aus der Akte übernehmen:
+Tax number or VAT number|Steuernummer oder USt-IdNr.
+That appointment does not belong to this patient.|Dieser Termin gehört nicht zu diesem Patienten.
+The BIC is wrong.|Die BIC ist falsch.
+The German fee schedule is only for clinics in Germany.|Die GOÄ gilt nur für Kliniken in Deutschland.
+The IBAN is wrong. Please check every digit.|Die IBAN ist falsch. Bitte prüfen Sie jede Ziffer.
+The address of the recipient is missing.|Die Anschrift des Rechnungsempfängers fehlt.
+The clinic's details for invoices|Angaben der Klinik für Rechnungen
+The clinic's details for invoices are not complete.|Die Angaben der Klinik für Rechnungen sind nicht vollständig.
+The last dunning letter was already written. Decide with a lawyer or a collection service what comes next.|Die letzte Mahnung wurde schon geschrieben. Klären Sie mit Anwalt oder Inkasso, wie es weitergeht.
+The new time to pay must be 7 to 60 days.|Die neue Zahlungsfrist muss 7 bis 60 Tage betragen.
+The number of services must be 1 to 99.|Die Anzahl muss zwischen 1 und 99 liegen.
+The prefix starts with a letter and has only capital letters, digits and hyphens.|Der Zusatz beginnt mit einem Buchstaben und enthält nur Großbuchstaben, Ziffern und Bindestriche.
+The stored content does not match what was issued. Do not use it, and tell the person responsible for the system.|Der gespeicherte Inhalt stimmt nicht mit der ausgestellten Rechnung überein. Nicht verwenden und die für das System zuständige Person informieren.
+The time given in the last reminder is not over yet.|Die Frist aus dem letzten Schreiben ist noch nicht abgelaufen.
+The time to pay must be 1 to 90 days.|Das Zahlungsziel muss 1 bis 90 Tage betragen.
+This VAT rate is not possible.|Dieser Umsatzsteuersatz ist nicht möglich.
+This invoice is cancelled, but money was received. Pay it back and enter the refund.|Diese Rechnung ist storniert, es ging aber Geld ein. Zahlen Sie es zurück und tragen Sie die Rückzahlung ein.
+This invoice is not overdue.|Diese Rechnung ist nicht überfällig.
+This invoice was changed in the meantime. Please reload.|Diese Rechnung wurde inzwischen geändert. Bitte neu laden.
+This multiplier is not allowed for this service.|Dieser Faktor ist für diese Leistung nicht zulässig.
+This multiplier needs a written reason (at least 10 characters).|Dieser Faktor braucht eine schriftliche Begründung (mindestens 10 Zeichen).
+This number is not in the list.|Diese Nummer steht nicht in der Liste.
+This service is not in the list.|Diese Leistung steht nicht in der Liste.
+This year is not possible.|Dieses Jahr ist nicht möglich.
+To pay by|Zahlbar bis
+To pay by {0}|Zahlbar bis {0}
+Total|Gesamt
+Total {0}, paid {1}|Gesamt {0}, bezahlt {1}
+Totals for each month|Summen je Monat
+Town|Ort
+Treated by|Behandelt durch
+VAT|USt
+VAT in it|Darin USt
+VAT in percent|USt in Prozent
+What for|Wofür
+Write a new invoice from the patient record, tab "Invoices", or from a finished appointment in the calendar.|Eine neue Rechnung schreiben Sie in der Patientenakte unter „Rechnungen“ oder im Kalender bei einem erledigten Termin.
+Write letter|Schreiben erstellen
+Write: {0}|Erstellen: {0}
+Yes, 15 % less (affiliated doctor or own practice)|Ja, 15 % weniger (Belegarzt oder niedergelassen)
+Yes, 25 % less|Ja, 25 % weniger
+includes {0} % VAT|inkl. {0} % USt
+open {0}|offen {0}
+{0} more. Type another word.|{0} weitere. Geben Sie ein weiteres Wort ein.
+{0} simple rate|{0} einfacher Satz
+{0}. Expense|{0}. Auslage
+{0}. GOÄ {1}|{0}. GOÄ {1}
+{0}. Own service|{0}. Eigene Leistung
 `.split('\n').filter(Boolean).map((l) => l.replace(/\\n/g, '\n').split('|'))) }
