@@ -58,10 +58,10 @@ describe('Impressum and claims', () => {
     for (const x of [de, en]) { expect(x).not.toMatch(/ec\.europa\.eu|zollsoft|doctolib|HRB 507075|HRB 175963/i); expect(x.includes('MStV')).toBe(LEGAL.editor !== null) }
   })
   it.each(['/', '/doctors', '/services', '/subscription', '/booking', '/video', '/account', '/ehr', '/instant-doctor', '/patient-dashboard', '/medisense'])('%s links to it once and makes no unproven certification claim', async (p) => {
-    const s = await page(p); expect(s.split('href="/impressum"')).toHaveLength(2); expect(s).not.toMatch(/JCI|TEMOS|ISO 13485|ISO 27001|SOC 2|(HIPAA|GDPR|DSGVO)[ -](Compliant|Ready|konform)/i)
+    const s = await page(p); expect(s.split('href="/impressum"')).toHaveLength(2); expect(s).not.toMatch(/JCI|TEMOS|ISO 13485|ISO 27001|SOC 2|(HIPAA|GDPR|DSGVO)[ -](Compliant|Ready|konform)|MD Reviewed/i)
   })
   it('no source file claims a certificate, or HIPAA or GDPR compliance', () => {
     const files = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(`${d}/${f}`).isDirectory() ? files(`${d}/${f}`) : [`${d}/${f}`]))
-    expect(files('src').filter((f) => /JCI|Joint Commission|TEMOS|ISO 13485|ISO 27001|SOC 2|(HIPAA|GDPR|DSGVO)[/ -]*(GDPR)?[ -]*(compliant|ready|konform|certified)|(hipaa|gdpr)Compliant/i.test(readFileSync(f, 'utf8')))).toEqual([])
+    expect(files('src').filter((f) => /JCI|Joint Commission|TEMOS|ISO 13485|ISO 27001|SOC 2|(HIPAA|GDPR|DSGVO)[/ -]*(GDPR)?[ -]*(compliant|ready|konform|certified)|(hipaa|gdpr)Compliant|MD[ -]Reviewed/i.test(readFileSync(f, 'utf8')))).toEqual([])
   })
 })

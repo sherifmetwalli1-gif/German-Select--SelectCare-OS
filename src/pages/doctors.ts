@@ -363,22 +363,18 @@ export function doctorsPage(c: Context): string {
                         <i class="fas fa-shield-alt"></i>
                         <span class="font-semibold text-sm">German Medical Standards</span>
                     </div>
-                    <div class="badge-premium backdrop-blur-sm px-5 py-2 rounded-full inline-flex items-center space-x-2">
-                        <i class="fas fa-star"></i>
-                        <span class="font-semibold text-sm">5-Star Care</span>
-                    </div>
                 </div>
                 
                 <!-- Main Headline -->
                 <h1 class="text-4xl md:text-5xl font-bold mb-4 text-white">
-                    World-Class Medical <span class="text-yellow-300">Specialists</span>
+                    Our Medical <span class="text-yellow-300">Specialists</span>
                 </h1>
                 <p class="text-xl text-white/80 max-w-3xl mx-auto mb-8">
-                    German-certified surgeons with 15+ years experience • Personalized care plans • Lifetime follow-up support
+                    Read about their training and experience, then book a consultation
                 </p>
                 
                 <!-- Stats Row -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
+                <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
                     <div class="bg-white/15 backdrop-blur-md rounded-2xl p-5 border border-white/20">
                         <div class="text-4xl font-bold text-white mb-1" id="doctor-count">0</div>
                         <div class="text-sm text-white/80">Specialists</div>
@@ -386,17 +382,6 @@ export function doctorsPage(c: Context): string {
                     <div class="bg-white/15 backdrop-blur-md rounded-2xl p-5 border border-white/20">
                         <div class="text-4xl font-bold text-yellow-300 mb-1" id="spec-count">0</div>
                         <div class="text-sm text-white/80">Specializations</div>
-                    </div>
-                    <div class="bg-white/15 backdrop-blur-md rounded-2xl p-5 border border-white/20">
-                        <div class="text-4xl font-bold text-white mb-1">4.9</div>
-                        <div class="text-sm text-white/80">Average Rating</div>
-                        <div class="flex justify-center gap-0.5 mt-1 text-yellow-400 text-xs">
-                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                        </div>
-                    </div>
-                    <div class="bg-white/15 backdrop-blur-md rounded-2xl p-5 border border-white/20">
-                        <div class="text-4xl font-bold text-yellow-300 mb-1">16+</div>
-                        <div class="text-sm text-white/80">Years Experience</div>
                     </div>
                 </div>
             </div>
@@ -415,11 +400,7 @@ export function doctorsPage(c: Context): string {
                 <select id="specialization-filter" class="px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white min-w-[200px]">
                     <option value="">All Specializations</option>
                 </select>
-                <select id="premium-filter" class="px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition bg-white min-w-[160px]">
-                    <option value="">All Doctors</option>
-                    <option value="true">⭐ Premium Only</option>
-                </select>
-                <button onclick="document.getElementById('search').value=''; document.getElementById('specialization-filter').value=''; document.getElementById('premium-filter').value=''; setupFilters();" 
+                <button onclick="document.getElementById('search').value=''; document.getElementById('specialization-filter').value=''; renderDoctors(doctors);" 
                         class="px-6 py-3 bg-gray-100 hover:bg-gray-200 rounded-xl transition text-gray-600 font-medium">
                     <i class="fas fa-redo mr-2"></i>Reset
                 </button>
@@ -442,11 +423,11 @@ export function doctorsPage(c: Context): string {
             <div class="relative">
                 <h2 class="text-3xl font-bold mb-4 text-white">Can't Find Your Specialist?</h2>
                 <p class="text-xl text-white/80 mb-8 max-w-2xl mx-auto">
-                    Book a free consultation and our medical team will match you with the perfect doctor for your needs.
+                    Book a consultation and our medical team will help you find the right doctor.
                 </p>
                 <div class="flex flex-col sm:flex-row justify-center gap-4">
                     <a href="/booking" class="btn-gold px-8 py-4 rounded-xl text-lg inline-flex items-center justify-center">
-                        <i class="fas fa-calendar-check mr-2"></i>Book Free Consultation
+                        <i class="fas fa-calendar-check mr-2"></i>Book a consultation
                     </a>
                     <a href="/medisense" class="bg-white/10 backdrop-blur-md border-2 border-white text-white px-8 py-4 rounded-xl text-lg hover:bg-white hover:text-primary transition inline-flex items-center justify-center">
                         <i class="fas fa-brain mr-2"></i>Check your symptoms
@@ -528,12 +509,11 @@ export function doctorsPage(c: Context): string {
 
         async function loadSpecializations() {
             try {
-                const response = await fetch('/api/doctors/specializations');
-                const data = await response.json();
-                if (data.success) {
-                    document.getElementById('spec-count').textContent = data.data.length;
+                const specs = [...new Set(doctors.map((d) => d.specialization))].sort();
+                if (specs.length) {
+                    document.getElementById('spec-count').textContent = specs.length;
                     const select = document.getElementById('specialization-filter');
-                    data.data.forEach(spec => {
+                    specs.forEach(spec => {
                         const option = document.createElement('option');
                         option.value = spec;
                         option.textContent = spec;
@@ -554,8 +534,7 @@ export function doctorsPage(c: Context): string {
             }
             
             grid.innerHTML = docs.map(doctor => \`
-                <div class="doctor-card \${doctor.isPremium ? 'premium-doctor' : ''}" onclick="window.location.href='/doctor/\${doctor.id}'" style="cursor:pointer">
-                    \${doctor.isPremium ? '<div class="shimmer-gold text-center py-2 text-xs font-bold text-white uppercase tracking-wider"><i class="fas fa-crown mr-1"></i>Premium Specialist</div>' : ''}
+                <div class="doctor-card" onclick="window.location.href='/doctor/\${doctor.id}'" style="cursor:pointer">
                     <div class="p-6">
                         <!-- Doctor Header -->
                         <div class="flex items-start gap-4 mb-5">
@@ -567,16 +546,8 @@ export function doctorsPage(c: Context): string {
                             <div class="flex-1">
                                 <div class="flex items-center gap-2 mb-1">
                                     <a href="/doctor/\${doctor.id}" class="font-bold text-lg text-gray-800 hover:text-primary transition">\${doctor.name}</a>
-                                    \${doctor.isPremium ? '<i class="fas fa-check-circle text-yellow-500" title="Verified Premium"></i>' : ''}
                                 </div>
                                 <p class="text-primary font-medium text-sm">\${doctor.title}</p>
-                                <div class="flex items-center gap-1 mt-1">
-                                    <div class="flex text-yellow-400 text-xs">
-                                        \${Array(5).fill().map((_, i) => i < Math.floor(doctor.rating) ? '<i class="fas fa-star"></i>' : '<i class="far fa-star text-gray-300"></i>').join('')}
-                                    </div>
-                                    <span class="text-sm font-semibold text-gray-700">\${doctor.rating}</span>
-                                    <span class="text-xs text-gray-400">(\${doctor.reviewCount} reviews)</span>
-                                </div>
                             </div>
                         </div>
 
@@ -600,7 +571,7 @@ export function doctorsPage(c: Context): string {
                                 <div class="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center mr-3">
                                     <i class="fas fa-clock text-green-500"></i>
                                 </div>
-                                <span>\${doctor.experienceYears} years experience</span>
+                                <span>\${doctor.experience_years} years experience</span>
                             </div>
                             <div class="flex items-center text-gray-600 text-sm">
                                 <div class="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center mr-3">
@@ -615,7 +586,7 @@ export function doctorsPage(c: Context): string {
                             <div class="flex items-center justify-between mb-4">
                                 <div>
                                     <span class="text-xs text-gray-500 uppercase tracking-wider">Consultation</span>
-                                    <p class="text-2xl font-bold text-primary">€\${doctor.consultationFee}</p>
+                                    <p class="text-2xl font-bold text-primary">€\${doctor.consultation_fee}</p>
                                 </div>
                                 <div class="text-right">
                                     <span class="inline-flex items-center gap-1 text-xs text-green-600 bg-green-50 px-2 py-1 rounded-full">
@@ -627,7 +598,7 @@ export function doctorsPage(c: Context): string {
                                 <a href="/doctor/\${doctor.id}" class="flex-1 btn-outline py-3 rounded-xl font-semibold flex items-center justify-center text-sm" onclick="event.stopPropagation()">
                                     <i class="fas fa-user mr-2"></i>View Profile
                                 </a>
-                                <a href="/booking?doctor=\${doctor.id}" class="flex-1 \${doctor.isPremium ? 'btn-gold' : 'btn-primary'} py-3 rounded-xl font-semibold flex items-center justify-center text-sm" onclick="event.stopPropagation()">
+                                <a href="/booking?doctor=\${doctor.id}" class="flex-1 btn-primary py-3 rounded-xl font-semibold flex items-center justify-center text-sm" onclick="event.stopPropagation()">
                                     <i class="fas fa-calendar-check mr-2"></i>Book
                                 </a>
                             </div>
@@ -640,20 +611,17 @@ export function doctorsPage(c: Context): string {
         function setupFilters() {
             const search = document.getElementById('search');
             const specFilter = document.getElementById('specialization-filter');
-            const premiumFilter = document.getElementById('premium-filter');
 
             const applyFilters = () => {
                 const searchTerm = search.value.toLowerCase();
                 const spec = specFilter.value;
-                const premium = premiumFilter.value;
 
                 const filtered = doctors.filter(d => {
                     const matchSearch = !searchTerm || 
                         d.name.toLowerCase().includes(searchTerm) ||
                         d.specialization.toLowerCase().includes(searchTerm);
                     const matchSpec = !spec || d.specialization.includes(spec);
-                    const matchPremium = !premium || d.isPremium === (premium === 'true');
-                    return matchSearch && matchSpec && matchPremium;
+                    return matchSearch && matchSpec;
                 });
 
                 renderDoctors(filtered);
@@ -661,7 +629,6 @@ export function doctorsPage(c: Context): string {
 
             search.addEventListener('input', applyFilters);
             specFilter.addEventListener('change', applyFilters);
-            premiumFilter.addEventListener('change', applyFilters);
         }
     </script>
     

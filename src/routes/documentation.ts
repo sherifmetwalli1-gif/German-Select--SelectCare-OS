@@ -283,6 +283,14 @@ const PDF_STYLES = `
     color: #001F3F;
   }
   
+  /* Phones */
+  @media screen and (max-width: 600px) {
+    body { padding: 16px; }
+    .cover-page { margin: -16px; padding: 24px; height: auto; min-height: 100vh; }
+    .cover-logo { font-size: 28pt; }
+    table, pre { display: block; overflow-x: auto; }
+  }
+  
   /* Print optimizations */
   @media print {
     body {
@@ -319,6 +327,7 @@ function generatePDFDocument(title: string, subtitle: string, content: string): 
         <div class="cover-logo">SelectCare<span>OS</span>™</div>
         <div class="cover-title">${title}</div>
         <div class="cover-subtitle">${subtitle}</div>
+        <p>This is a plan. It describes goals, not what works today.</p>
         
         <div class="cover-meta">
             <div class="divider" style="margin: 0 auto;"></div>
@@ -487,15 +496,15 @@ function getMVPSpecContent(): string {
     <h1>1. Executive Summary</h1>
     
     <h2>1.1 Vision Statement</h2>
-    <p>SelectCareOS™ is a groundbreaking digital health platform revolutionizing cross-border healthcare between Egypt and Germany. We combine German medical excellence with Red Sea therapeutic recovery, delivered through world-class telemedicine, intelligent booking systems, and AI-powered healthcare solutions.</p>
+    <p>SelectCareOS™ is planned as a digital health platform for care between Egypt and Germany: treatment, recovery at the Red Sea, video consultations and booking in one place.</p>
     
     <h2>1.2 Problem Statement</h2>
     <table>
       <tr><th>Problem</th><th>Impact</th><th>Our Solution</th></tr>
       <tr><td>German healthcare waitlists</td><td>6+ months for elective procedures</td><td>2-6 weeks with SelectCareOS</td></tr>
       <tr><td>High European medical costs</td><td>€22,000+ for gastric sleeve</td><td>€7,500 with German surgeons</td></tr>
-      <tr><td>Fragmented medical tourism</td><td>Poor coordination, communication gaps</td><td>Integrated end-to-end platform</td></tr>
-      <tr><td>Post-op recovery challenges</td><td>Limited monitoring, poor outcomes</td><td>Red Sea recovery + 12mo digital follow-up</td></tr>
+      <tr><td>Fragmented medical tourism</td><td>Poor coordination, communication gaps</td><td>One platform from request to follow-up</td></tr>
+      <tr><td>Post-op recovery challenges</td><td>Limited monitoring</td><td>Red Sea recovery + 12mo digital follow-up</td></tr>
       <tr><td>Language barriers</td><td>Miscommunication, safety risks</td><td>Native German/English/Arabic support</td></tr>
     </table>
     
@@ -546,7 +555,7 @@ function getMVPSpecContent(): string {
     
     <h4>Telemedicine System (Instant Connect v2.3.0)</h4>
     <ul>
-      <li>Real-time video consultations via Jitsi Meet (FREE, no API key)</li>
+      <li>Video consultations, encrypted from browser to browser</li>
       <li>Smart doctor-patient matching with AI scoring</li>
       <li>Priority queue management (Emergency > Urgent > Routine)</li>
       <li>Doctor dashboard with schedule, earnings, availability</li>
@@ -580,13 +589,13 @@ function getMVPSpecContent(): string {
     <h1>3. Core MVP Features</h1>
     
     <h2>3.1 Telemedicine Platform</h2>
-    <p>WebRTC video rooms with in-session tools including screen sharing, virtual backgrounds, consent-based recording, and real-time chat. Features integrated clinical notes with auto-save, secure file uploads with end-to-end encryption, and comprehensive session management.</p>
+    <p>WebRTC video rooms with in-session tools including screen sharing, virtual backgrounds, consent-based recording, and real-time chat. Features integrated clinical notes with auto-save, file uploads, and comprehensive session management.</p>
     
     <h2>3.2 Intelligent Multi-Modal Booking</h2>
     <p>Three consultation types (Online, Onsite in Egypt, Hybrid Co-Expert), smart scheduling with Google Calendar/Outlook/iCal integration, automatic time-zone handling for Egypt-Germany, conflict prevention, symptom-based provider matching, insurance verification, and price transparency.</p>
     
     <h2>3.3 Therapeutic Retreat Booking</h2>
-    <p>Catalog of medically-supervised post-op retreats at 5-star Red Sea resorts with accommodation options, package builder (Single Treatment, All-Inclusive, Add-Ons), medical integration with primary care access, 24/7 nursing, and emergency protocols.</p>
+    <p>Catalog of medically-supervised post-op retreats at 5-star Red Sea resorts with accommodation options, package builder (Single Treatment, All-Inclusive, Add-Ons), medical integration with primary care access, nursing, and emergency protocols.</p>
     
     <h2>3.4 User Management</h2>
     <p>Four account types (Provider: Doctor, CRM Staff, Admin; Patient) with comprehensive profiles, dashboards, and role-based access controls. Patient health history vault with secure data storage.</p>
@@ -645,7 +654,7 @@ function getFSDContent(): string {
     
     <p><strong>Pain Points:</strong></p>
     <ul>
-      <li>Doesn't trust "cheap" Turkish clinics</li>
+      <li>Unsure which clinic to trust</li>
       <li>Worried about language barriers</li>
       <li>Needs ongoing care coordination</li>
     </ul>
@@ -770,7 +779,7 @@ function getTSDContent(): string {
       <tr><td>Database</td><td>Cloudflare D1 (SQLite)</td><td>Primary Data Store</td></tr>
       <tr><td>Cache</td><td>Cloudflare KV</td><td>Session & Cache</td></tr>
       <tr><td>Storage</td><td>Cloudflare R2</td><td>File Storage</td></tr>
-      <tr><td>Video</td><td>Jitsi Meet / Daily.co</td><td>Telemedicine</td></tr>
+      <tr><td>Video</td><td>WebRTC, browser to browser</td><td>Telemedicine</td></tr>
       <tr><td>Payments</td><td>Stripe</td><td>Payment Processing</td></tr>
     </table>
     
@@ -806,7 +815,7 @@ function getTSDContent(): string {
 │                                                              │
 │  External Services:                                          │
 │  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐                       │
-│  │Stripe│ │Jitsi │ │Twilio│ │OpenAI│                       │
+│  │Stripe│ │WebRTC│ │Twilio│ │OpenAI│                       │
 │  └──────┘ └──────┘ └──────┘ └──────┘                       │
 │                                                              │
 └─────────────────────────────────────────────────────────────┘
@@ -898,7 +907,7 @@ CREATE TABLE consultations (
     <ul>
       <li>TLS 1.3 encryption in transit</li>
       <li>AES-256 encryption at rest</li>
-      <li>End-to-end encryption for medical files</li>
+      <li>Encryption for medical files</li>
       <li>Data protection</li>
       <li>Health data storage</li>
     </ul>
@@ -947,7 +956,7 @@ function getRoadmapContent(): string {
     <h3>Sprint 8-10: Video Consultation Room</h3>
     <table>
       <tr><th>Task</th><th>Duration</th><th>Dependencies</th></tr>
-      <tr><td>Jitsi Meet integration</td><td>5 days</td><td>Booking</td></tr>
+      <tr><td>Video integration</td><td>5 days</td><td>Booking</td></tr>
       <tr><td>Pre-call device testing</td><td>3 days</td><td>Video</td></tr>
       <tr><td>Virtual waiting room</td><td>3 days</td><td>Video</td></tr>
       <tr><td>In-call controls (mute, camera, etc.)</td><td>2 days</td><td>Video</td></tr>

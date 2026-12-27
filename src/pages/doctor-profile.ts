@@ -175,17 +175,6 @@ export function doctorProfilePage(doctorId: string): string {
         }
         
         /* Review Card */
-        .review-card {
-            background: white;
-            border-radius: 16px;
-            padding: 20px;
-            border: 1px solid #E5E7EB;
-            transition: all 0.3s ease;
-        }
-        .review-card:hover {
-            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-            border-color: var(--gold);
-        }
         
         /* Time Slot */
         .time-slot {
@@ -276,7 +265,7 @@ export function doctorProfilePage(doctorId: string): string {
     <div id="doctor-profile">
         <!-- Loading State -->
         <div id="loading-state" class="max-w-7xl mx-auto px-4 py-8">
-            <div class="grid lg:grid-cols-3 gap-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <div class="lg:col-span-2">
                     <div class="card p-8">
                         <div class="flex gap-6">
@@ -309,15 +298,6 @@ export function doctorProfilePage(doctorId: string): string {
                         <!-- Doctor Info -->
                         <div class="flex-1 text-center lg:text-left">
                             <div class="flex flex-wrap justify-center lg:justify-start gap-2 mb-3">
-                                <span id="premium-badge" class="hidden badge-premium px-4 py-1.5 rounded-full text-sm font-bold">
-                                    <i class="fas fa-crown mr-1"></i>Premium Specialist
-                                </span>
-                                <span class="badge-verified text-white px-4 py-1.5 rounded-full text-sm font-semibold">
-                                    <i class="fas fa-check-circle mr-1"></i>Verified
-                                </span>
-                                <span id="available-badge" class="bg-green-500 text-white px-4 py-1.5 rounded-full text-sm font-semibold">
-                                    <i class="fas fa-circle text-xs mr-1 pulse"></i>Available
-                                </span>
                             </div>
                             
                             <h1 class="text-3xl md:text-4xl font-bold text-white mb-2" id="doctor-name">Loading...</h1>
@@ -326,11 +306,6 @@ export function doctorProfilePage(doctorId: string): string {
                             
                             <!-- Quick Stats -->
                             <div class="flex flex-wrap justify-center lg:justify-start gap-6 text-white/90">
-                                <div class="flex items-center gap-2">
-                                    <i class="fas fa-star text-yellow-400"></i>
-                                    <span class="font-bold" id="doctor-rating">--</span>
-                                    <span class="text-white/60">(<span id="doctor-reviews">--</span> reviews)</span>
-                                </div>
                                 <div class="flex items-center gap-2">
                                     <i class="fas fa-briefcase-medical text-yellow-300"></i>
                                     <span><span id="doctor-experience">--</span> years exp.</span>
@@ -362,14 +337,13 @@ export function doctorProfilePage(doctorId: string): string {
             </section>
             
             <main class="max-w-7xl mx-auto px-4 py-8">
-                <div class="grid lg:grid-cols-3 gap-8">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     <!-- Main Content -->
                     <div class="lg:col-span-2 space-y-8">
                         <!-- Tabs -->
                         <div class="flex gap-2 overflow-x-auto pb-2">
                             <button class="tab-btn active" onclick="showTab('about')">About</button>
                             <button class="tab-btn" onclick="showTab('qualifications')">Qualifications</button>
-                            <button class="tab-btn" onclick="showTab('reviews')">Reviews</button>
                             <button class="tab-btn" onclick="showTab('procedures')">Procedures</button>
                         </div>
                         
@@ -409,33 +383,6 @@ export function doctorProfilePage(doctorId: string): string {
                             </div>
                         </div>
                         
-                        <!-- Reviews Tab -->
-                        <div id="tab-reviews" class="tab-content hidden">
-                            <div class="card p-6">
-                                <div class="flex items-center justify-between mb-6">
-                                    <h2 class="text-xl font-bold flex items-center gap-2">
-                                        <i class="fas fa-star text-yellow-500"></i>Patient Reviews
-                                    </h2>
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-3xl font-bold text-primary" id="review-score">--</span>
-                                        <div>
-                                            <div class="flex text-yellow-400" id="review-stars"></div>
-                                            <span class="text-sm text-gray-500"><span id="review-count">--</span> reviews</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <!-- Reviews List -->
-                                <div class="space-y-4" id="reviews-list">
-                                    <!-- Sample reviews - in production, fetch from API -->
-                                </div>
-                                
-                                <button class="w-full mt-6 py-3 border-2 border-gray-200 rounded-xl text-gray-600 font-medium hover:border-primary hover:text-primary transition">
-                                    Load More Reviews
-                                </button>
-                            </div>
-                        </div>
-                        
                         <!-- Procedures Tab -->
                         <div id="tab-procedures" class="tab-content hidden">
                             <div class="card p-6">
@@ -466,50 +413,10 @@ export function doctorProfilePage(doctorId: string): string {
                                 <p class="text-xs text-gray-500 mt-1">Video or In-person consultation</p>
                             </div>
                             
-                            <!-- Date Selection -->
-                            <div class="mb-4">
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Select Date</label>
-                                <input type="date" id="booking-date" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 transition">
-                            </div>
-                            
-                            <!-- Time Slots -->
-                            <div class="mb-6">
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Available Times</label>
-                                <div class="grid grid-cols-3 gap-2" id="time-slots">
-                                    <div class="time-slot text-center" onclick="selectTime(this)">09:00</div>
-                                    <div class="time-slot text-center" onclick="selectTime(this)">10:00</div>
-                                    <div class="time-slot text-center" onclick="selectTime(this)">11:00</div>
-                                    <div class="time-slot text-center" onclick="selectTime(this)">14:00</div>
-                                    <div class="time-slot text-center" onclick="selectTime(this)">15:00</div>
-                                    <div class="time-slot text-center" onclick="selectTime(this)">16:00</div>
-                                </div>
-                            </div>
-                            
-                            <!-- Consultation Type -->
-                            <div class="mb-6">
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Consultation Type</label>
-                                <div class="grid grid-cols-2 gap-3">
-                                    <label class="flex items-center gap-3 p-3 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-primary transition has-[:checked]:border-gold has-[:checked]:bg-gold/5">
-                                        <input type="radio" name="consult-type" value="video" class="hidden" checked>
-                                        <i class="fas fa-video text-primary"></i>
-                                        <span class="font-medium">Video Call</span>
-                                    </label>
-                                    <label class="flex items-center gap-3 p-3 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-primary transition has-[:checked]:border-gold has-[:checked]:bg-gold/5">
-                                        <input type="radio" name="consult-type" value="inperson" class="hidden">
-                                        <i class="fas fa-hospital text-primary"></i>
-                                        <span class="font-medium">In-Person</span>
-                                    </label>
-                                </div>
-                            </div>
-                            
                             <!-- Book Button -->
-                            <button onclick="bookAppointment()" class="btn-gold w-full py-4 rounded-xl text-lg flex items-center justify-center">
-                                <i class="fas fa-calendar-check mr-2"></i>Confirm Booking
-                            </button>
-                            
-                            <p class="text-xs text-gray-500 text-center mt-3">
-                                <i class="fas fa-shield-alt mr-1"></i>Free cancellation up to 24 hours before
-                            </p>
+                            <a href="/booking?doctor=${doctorId}" class="btn-gold w-full py-4 rounded-xl text-lg flex items-center justify-center">
+                                <i class="fas fa-calendar-check mr-2"></i>See free times
+                            </a>
                         </div>
                         
                         <!-- Contact Card -->
@@ -525,13 +432,13 @@ export function doctorProfilePage(doctorId: string): string {
                                         <p class="text-sm text-gray-500">+20 101 7531111</p>
                                     </div>
                                 </a>
-                                <a href="/ai-concierge" class="flex items-center gap-3 text-gray-600 hover:text-primary transition">
+                                <a href="/medisense" class="flex items-center gap-3 text-gray-600 hover:text-primary transition">
                                     <div class="w-10 h-10 bg-gold/10 rounded-lg flex items-center justify-center">
-                                        <i class="fas fa-robot text-gold"></i>
+                                        <i class="fas fa-brain text-gold"></i>
                                     </div>
                                     <div>
-                                        <p class="font-medium">AI Concierge</p>
-                                        <p class="text-sm text-gray-500">24/7 assistance</p>
+                                        <p class="font-medium">Check your symptoms</p>
+                                        <p class="text-sm text-gray-500">See how soon you need help</p>
                                     </div>
                                 </a>
                             </div>
@@ -572,7 +479,6 @@ export function doctorProfilePage(doctorId: string): string {
         
         document.addEventListener('DOMContentLoaded', () => {
             loadDoctorProfile();
-            setMinDate();
         });
         
         async function loadDoctorProfile() {
@@ -610,8 +516,6 @@ export function doctorProfilePage(doctorId: string): string {
             document.getElementById('doctor-name').textContent = doctor.name;
             document.getElementById('doctor-title').textContent = doctor.title;
             document.getElementById('doctor-specialization').textContent = doctor.specialization;
-            document.getElementById('doctor-rating').textContent = doctor.rating;
-            document.getElementById('doctor-reviews').textContent = doctor.total_reviews || doctor.reviewCount;
             document.getElementById('doctor-experience').textContent = doctor.experience_years || doctor.experienceYears;
             document.getElementById('doctor-location').textContent = doctor.location;
             
@@ -622,16 +526,7 @@ export function doctorProfilePage(doctorId: string): string {
             document.getElementById('doctor-fee-mobile').textContent = fee;
             
             // Premium badge
-            if (doctor.is_premium || doctor.isPremium) {
-                document.getElementById('premium-badge').classList.remove('hidden');
-            }
             
-            // Availability
-            if (!doctor.available) {
-                document.getElementById('available-badge').innerHTML = '<i class="fas fa-clock mr-1"></i>Unavailable';
-                document.getElementById('available-badge').classList.remove('bg-green-500');
-                document.getElementById('available-badge').classList.add('bg-gray-500');
-            }
             
             // Bio
             document.getElementById('doctor-bio').textContent = generateBio(doctor);
@@ -661,60 +556,15 @@ export function doctorProfilePage(doctorId: string): string {
             ).join('');
             document.getElementById('qualifications-list').innerHTML = qualificationsHtml || '<p class="text-gray-500">No qualifications listed</p>';
             
-            // Reviews
-            document.getElementById('review-score').textContent = doctor.rating;
-            document.getElementById('review-count').textContent = doctor.total_reviews || doctor.reviewCount;
-            document.getElementById('review-stars').innerHTML = generateStars(doctor.rating);
-            document.getElementById('reviews-list').innerHTML = generateSampleReviews(doctor);
-            
             // Procedures
             document.getElementById('procedures-list').innerHTML = generateProcedures(doctor);
         }
         
         function generateBio(doctor) {
-            return doctor.name + ' is a highly experienced ' + doctor.specialization + ' specialist with ' + 
+            return doctor.name + ' works in ' + doctor.specialization + ' and has ' + 
                    (doctor.experience_years || doctor.experienceYears) + ' years of clinical experience. ' +
-                   'Based in ' + doctor.location + ', ' + doctor.name.split(' ')[0] + ' provides exceptional care ' +
-                   'with a focus on ' + (doctor.subspecialties ? doctor.subspecialties[0] : doctor.specialization) + '. ' +
-                   'Fluent in ' + (doctor.languages || []).join(', ') + ', ensuring clear communication with international patients.';
-        }
-        
-        function generateStars(rating) {
-            let html = '';
-            for (let i = 1; i <= 5; i++) {
-                if (i <= Math.floor(rating)) {
-                    html += '<i class="fas fa-star"></i>';
-                } else if (i - 0.5 <= rating) {
-                    html += '<i class="fas fa-star-half-alt"></i>';
-                } else {
-                    html += '<i class="far fa-star text-gray-300"></i>';
-                }
-            }
-            return html;
-        }
-        
-        function generateSampleReviews(doctor) {
-            const reviews = [
-                { name: 'Anna M.', country: 'Germany', rating: 5, text: 'Excellent care and professionalism. The consultation was thorough and all my questions were answered. Highly recommend!' },
-                { name: 'James W.', country: 'UK', rating: 5, text: 'Outstanding experience. The doctor took time to explain everything in detail. The video consultation was seamless.' },
-                { name: 'Sarah K.', country: 'USA', rating: 4, text: 'Very knowledgeable and caring doctor. Made me feel comfortable throughout the entire process.' }
-            ];
-            
-            return reviews.map(r => 
-                '<div class="review-card">' +
-                    '<div class="flex items-center justify-between mb-3">' +
-                        '<div class="flex items-center gap-3">' +
-                            '<div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center font-bold text-primary">' + r.name[0] + '</div>' +
-                            '<div>' +
-                                '<p class="font-medium">' + r.name + '</p>' +
-                                '<p class="text-sm text-gray-500">' + r.country + '</p>' +
-                            '</div>' +
-                        '</div>' +
-                        '<div class="flex text-yellow-400 text-sm">' + generateStars(r.rating) + '</div>' +
-                    '</div>' +
-                    '<p class="text-gray-600">' + r.text + '</p>' +
-                '</div>'
-            ).join('');
+                   'Location: ' + doctor.location + '. ' +
+                   'Languages: ' + (doctor.languages || []).join(', ') + '.';
         }
         
         function generateProcedures(doctor) {
@@ -748,12 +598,6 @@ export function doctorProfilePage(doctorId: string): string {
                         '<p class="font-medium text-gray-800">' + d.name + '</p>' +
                         '<p class="text-sm text-gray-500">' + d.specialization.split(',')[0] + '</p>' +
                     '</div>' +
-                    '<div class="text-right">' +
-                        '<div class="flex items-center gap-1 text-yellow-500 text-sm">' +
-                            '<i class="fas fa-star"></i>' +
-                            '<span>' + d.rating + '</span>' +
-                        '</div>' +
-                    '</div>' +
                 '</a>'
             ).join('');
             
@@ -780,41 +624,8 @@ export function doctorProfilePage(doctorId: string): string {
             event.target.classList.add('active');
         }
         
-        // Time slot selection
-        function selectTime(element) {
-            document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
-            element.classList.add('selected');
-        }
-        
-        // Set minimum date to today
-        function setMinDate() {
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('booking-date').min = today;
-            document.getElementById('booking-date').value = today;
-        }
-        
-        // Booking
-        function bookAppointment() {
-            const date = document.getElementById('booking-date').value;
-            const selectedTime = document.querySelector('.time-slot.selected');
-            const consultType = document.querySelector('input[name="consult-type"]:checked').value;
-            
-            if (!date) {
-                alert('Please select a date');
-                return;
-            }
-            
-            if (!selectedTime) {
-                alert('Please select a time slot');
-                return;
-            }
-            
-            // Redirect to booking page with pre-filled info
-            window.location.href = '/booking?doctor=' + doctorId + '&date=' + date + '&time=' + selectedTime.textContent + '&type=' + consultType;
-        }
-        
         function startVideoCall() {
-            alert('Video consultation feature coming soon! For now, please book an appointment.');
+            window.location.href = '/video';
         }
         
         function shareDoctor() {

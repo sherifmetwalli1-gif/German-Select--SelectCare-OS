@@ -1,6 +1,6 @@
 /**
  * SelectCareOS™ Premium Subscription Tiers
- * World-Class Monetization with Tiered Access
+ * Prices and contents of the plans
  */
 
 export const SUBSCRIPTION_TIERS = {
@@ -31,7 +31,6 @@ export const SUBSCRIPTION_TIERS = {
     id: 'basic',
     name: 'SelectCare Basic',
     price: 29,
-    originalPrice: 49,
     currency: 'EUR',
     interval: 'month',
     annualPrice: 290,
@@ -60,7 +59,6 @@ export const SUBSCRIPTION_TIERS = {
     id: 'plus',
     name: 'SelectCare Plus',
     price: 79,
-    originalPrice: 129,
     currency: 'EUR',
     interval: 'month',
     annualPrice: 790,
@@ -88,13 +86,12 @@ export const SUBSCRIPTION_TIERS = {
     },
     cta: 'Upgrade to Plus',
     popular: true,
-    badge: 'MOST POPULAR',
+    badge: 'RECOMMENDED',
   },
   elite: {
     id: 'elite',
     name: 'SelectCare Elite',
     price: 199,
-    originalPrice: 349,
     currency: 'EUR',
     interval: 'month',
     annualPrice: 1990,
@@ -103,7 +100,7 @@ export const SUBSCRIPTION_TIERS = {
       'Everything in Plus',
       'Unlimited Video Consultations',
       'Dedicated Care Manager',
-      '24/7 Emergency Hotline',
+      'Personal contact by phone',
       'VIP Doctor Access',
       'Global Second Opinions',
       'Concierge Travel Planning',
@@ -125,7 +122,7 @@ export const SUBSCRIPTION_TIERS = {
     },
     cta: 'Go Elite',
     popular: false,
-    badge: 'BEST VALUE',
+    badge: 'ALL FEATURES',
   },
   enterprise: {
     id: 'enterprise',
@@ -142,7 +139,6 @@ export const SUBSCRIPTION_TIERS = {
       'Employee Wellness Programs',
       'Bulk Licensing Discounts',
       'On-site Health Events',
-      'SLA Guarantees',
     ],
     limits: {
       consultations: -1,
@@ -183,11 +179,10 @@ export const subscriptionPage = () => `
         .card { background: white; border-radius: 20px; box-shadow: 0 10px 40px rgba(0, 31, 63, 0.1); transition: all 0.3s; }
         .card:hover { transform: translateY(-8px); box-shadow: 0 20px 60px rgba(0, 31, 63, 0.15); }
         .card-popular { border: 3px solid var(--gold); position: relative; }
-        .card-popular::before { content: 'MOST POPULAR'; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: var(--gold); color: var(--navy); padding: 4px 20px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+        .card-popular::before { content: 'RECOMMENDED'; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: var(--gold); color: var(--navy); padding: 4px 20px; border-radius: 20px; font-size: 11px; font-weight: 700; }
         .btn-gold { background: var(--gold); color: var(--navy); padding: 14px 32px; border-radius: 12px; font-weight: 600; transition: all 0.2s; }
         .btn-gold:hover { background: #B8922A; transform: scale(1.02); }
         .btn-navy { background: var(--navy); color: white; padding: 14px 32px; border-radius: 12px; font-weight: 600; }
-        .price-strike { text-decoration: line-through; opacity: 0.5; }
         .toggle-btn { transition: all 0.3s; }
         .toggle-btn.active { background: var(--gold); color: var(--navy); }
         .feature-check { color: #22C55E; }
@@ -228,19 +223,20 @@ export const subscriptionPage = () => `
     <header class="gradient-navy px-6 pt-16 pb-24 text-center">
         <a href="/" class="text-gold mb-6 inline-block"><i class="fas fa-arrow-left mr-2"></i>Back to Dashboard</a>
         <h1 class="text-white text-4xl font-bold mb-4">Choose Your Health Journey</h1>
-        <p class="text-gold text-xl mb-8">German Medical Excellence at Your Fingertips</p>
+        <p class="text-gold text-xl mb-8">Plans for patients and families</p>
         
         <!-- Billing Toggle -->
         <div class="inline-flex bg-white/10 rounded-full p-1">
             <button id="monthlyBtn" class="toggle-btn active px-6 py-2 rounded-full text-white font-medium" onclick="toggleBilling('monthly')">Monthly</button>
             <button id="annualBtn" class="toggle-btn px-6 py-2 rounded-full text-white font-medium" onclick="toggleBilling('annual')">
-                Annual <span class="savings-badge ml-2">Save 20%</span>
+                Annual <span class="savings-badge ml-2">2 months free</span>
             </button>
         </div>
     </header>
     
     <!-- Pricing Cards -->
     <main class="max-w-7xl mx-auto px-6 -mt-16 pb-20">
+        <p role="note" class="card relative p-4 mb-10 text-sm text-gray-700 border-l-4 border-gold"><i class="fas fa-info-circle text-gold mr-2"></i>The plans cannot be ordered on this website yet. Write to us if you are interested. You can book single consultations today.</p>
         <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             <!-- Free Tier -->
             <div class="card p-6">
@@ -261,7 +257,7 @@ export const subscriptionPage = () => `
                     <li class="flex items-center text-sm"><i class="fas fa-check feature-check mr-3"></i>Basic Symptom Checker</li>
                 </ul>
                 
-                <button class="w-full btn-navy">Get Started Free</button>
+                <a href="/account" class="w-full btn-navy block text-center">My account</a>
             </div>
             
             <!-- Basic Tier -->
@@ -269,12 +265,11 @@ export const subscriptionPage = () => `
                 <div class="text-center mb-6">
                     <h3 class="text-xl font-bold text-navy">Basic</h3>
                     <div class="mt-4">
-                        <span class="price-strike text-gray-400 text-lg">€49</span>
                         <span class="text-4xl font-bold text-navy ml-2 monthly-price">€29</span>
                         <span class="text-4xl font-bold text-navy ml-2 annual-price hidden">€24</span>
                         <span class="text-gray-500">/month</span>
                     </div>
-                    <p class="text-sm text-gray-500 mt-2">Perfect for individuals</p>
+                    <p class="text-sm text-gray-500 mt-2">For one person</p>
                 </div>
                 
                 <ul class="space-y-3 mb-6">
@@ -286,7 +281,7 @@ export const subscriptionPage = () => `
                     <li class="flex items-center text-sm"><i class="fas fa-check feature-check mr-3"></i>5GB Secure Storage</li>
                 </ul>
                 
-                <button class="w-full btn-gold">Start Basic Plan</button>
+                <a href="mailto:info@germanselect.org?subject=SelectCare%20Basic" class="w-full btn-gold block text-center">Ask about Basic</a>
             </div>
             
             <!-- Plus Tier (Popular) -->
@@ -294,17 +289,16 @@ export const subscriptionPage = () => `
                 <div class="text-center mb-6">
                     <h3 class="text-xl font-bold text-gold">Plus</h3>
                     <div class="mt-4">
-                        <span class="price-strike text-gray-400 text-lg">€129</span>
                         <span class="text-4xl font-bold text-navy ml-2 monthly-price">€79</span>
                         <span class="text-4xl font-bold text-navy ml-2 annual-price hidden">€66</span>
                         <span class="text-gray-500">/month</span>
                     </div>
-                    <p class="text-sm text-gray-500 mt-2">Best for families</p>
+                    <p class="text-sm text-gray-500 mt-2">For families</p>
                 </div>
                 
                 <ul class="space-y-3 mb-6">
                     <li class="flex items-center text-sm"><i class="fas fa-check feature-check mr-3"></i>5 Video Consultations/mo</li>
-                    <li class="flex items-center text-sm"><i class="fas fa-check feature-check mr-3"></i><strong>Unlimited</strong> AI Concierge</li>
+                    <li class="flex items-center text-sm"><i class="fas fa-check feature-check mr-3"></i><strong>Unlimited</strong>&nbsp;AI Concierge</li>
                     <li class="flex items-center text-sm"><i class="fas fa-check feature-check mr-3"></i>Unlimited Devices</li>
                     <li class="flex items-center text-sm"><i class="fas fa-check feature-check mr-3"></i>Family Plan (4 members)</li>
                     <li class="flex items-center text-sm"><i class="fas fa-check feature-check mr-3"></i>Priority Doctor Matching</li>
@@ -313,13 +307,13 @@ export const subscriptionPage = () => `
                     <li class="flex items-center text-sm"><i class="fas fa-check feature-check mr-3"></i>SelectPoints 2x</li>
                 </ul>
                 
-                <button class="w-full btn-gold">Upgrade to Plus</button>
+                <a href="mailto:info@germanselect.org?subject=SelectCare%20Plus" class="w-full btn-gold block text-center">Ask about Plus</a>
             </div>
             
             <!-- Elite Tier -->
             <div class="card p-6 bg-navy text-white relative overflow-visible">
                 <div class="absolute -top-3 right-4 z-10">
-                    <span class="bg-gradient-to-r from-yellow-400 to-yellow-500 text-navy text-xs font-bold px-4 py-1.5 rounded-full shadow-lg">✨ BEST VALUE</span>
+                    <span class="bg-gradient-to-r from-yellow-400 to-yellow-500 text-navy text-xs font-bold px-4 py-1.5 rounded-full shadow-lg">ALL FEATURES</span>
                 </div>
                 <div class="text-center mb-6 pt-2">
                     <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-gold to-yellow-500 mb-3 shadow-lg">
@@ -327,32 +321,30 @@ export const subscriptionPage = () => `
                     </div>
                     <h3 class="text-2xl font-bold text-gold">Elite</h3>
                     <div class="mt-4">
-                        <span class="price-strike text-gray-400 text-lg">€349</span>
                         <span class="text-5xl font-bold text-white ml-2 monthly-price">€199</span>
                         <span class="text-5xl font-bold text-white ml-2 annual-price hidden">€166</span>
                         <span class="text-gray-300 text-lg">/month</span>
                     </div>
-                    <p class="text-sm text-gold mt-2 font-medium">Ultimate care experience</p>
-                    <p class="text-xs text-gray-400 mt-1">Billed annually: €1,990/year</p>
+                    <p class="text-sm text-gold mt-2 font-medium">For patients who want everything</p>
+                    <p class="text-xs text-gray-400 mt-1">€1,990 when paid for a year</p>
                 </div>
                 
                 <ul class="space-y-3 mb-6">
                     <li class="flex items-center text-sm text-white"><i class="fas fa-crown text-gold mr-3 w-5"></i><strong class="text-gold">Unlimited</strong>&nbsp;Video Consultations</li>
                     <li class="flex items-center text-sm text-white"><i class="fas fa-user-tie text-gold mr-3 w-5"></i>Dedicated Care Manager</li>
-                    <li class="flex items-center text-sm text-white"><i class="fas fa-phone-alt text-gold mr-3 w-5"></i>24/7 Emergency Hotline</li>
+                    <li class="flex items-center text-sm text-white"><i class="fas fa-phone-alt text-gold mr-3 w-5"></i>Personal contact by phone</li>
                     <li class="flex items-center text-sm text-white"><i class="fas fa-star text-gold mr-3 w-5"></i>VIP Doctor Access</li>
                     <li class="flex items-center text-sm text-white"><i class="fas fa-globe text-gold mr-3 w-5"></i>Global Second Opinions</li>
                     <li class="flex items-center text-sm text-white"><i class="fas fa-plane text-gold mr-3 w-5"></i>Concierge Travel Planning</li>
                     <li class="flex items-center text-sm text-white"><i class="fas fa-spa text-gold mr-3 w-5"></i>Premium Retreat Discounts</li>
-                    <li class="flex items-center text-sm text-white"><i class="fas fa-coins text-gold mr-3 w-5"></i>SelectPoints <strong class="text-gold">5x</strong> Earning</li>
+                    <li class="flex items-center text-sm text-white"><i class="fas fa-coins text-gold mr-3 w-5"></i>SelectPoints&nbsp;<strong class="text-gold">5x</strong></li>
                     <li class="flex items-center text-sm text-white"><i class="fas fa-dna text-gold mr-3 w-5"></i>Genetic Testing Included</li>
                     <li class="flex items-center text-sm text-white"><i class="fas fa-brain text-gold mr-3 w-5"></i>Mental Wellness Programs</li>
                 </ul>
                 
-                <button class="w-full bg-gradient-to-r from-gold to-yellow-500 text-navy py-4 rounded-xl font-bold hover:from-yellow-400 hover:to-yellow-500 transition shadow-lg transform hover:scale-[1.02]">
-                    <i class="fas fa-crown mr-2"></i>Go Elite
-                </button>
-                <p class="text-center text-xs text-gray-400 mt-3">30-day money-back guarantee</p>
+                <a href="mailto:info@germanselect.org?subject=SelectCare%20Elite" class="block text-center w-full bg-gradient-to-r from-gold to-yellow-500 text-navy py-4 rounded-xl font-bold hover:from-yellow-400 hover:to-yellow-500 transition shadow-lg transform hover:scale-[1.02]">
+                    <i class="fas fa-crown mr-2"></i>Ask about Elite
+                </a>
             </div>
         </div>
         
@@ -363,9 +355,9 @@ export const subscriptionPage = () => `
                     <h3 class="text-2xl font-bold mb-2">Enterprise Solutions</h3>
                     <p class="text-gray-300">Custom health programs for organizations of 50+ employees</p>
                 </div>
-                <button class="btn-gold">
-                    <i class="fas fa-building mr-2"></i>Contact Sales
-                </button>
+                <a href="mailto:info@germanselect.org?subject=SelectCare%20Enterprise" class="btn-gold">
+                    <i class="fas fa-building mr-2"></i>Write to us
+                </a>
             </div>
         </div>
         

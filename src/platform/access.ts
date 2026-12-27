@@ -16,7 +16,7 @@ const RULES: [Kind, string, RegExp][] = [
   // Catalogue and reference content
   ['public', 'GET', /^\/api(\/health)?$/],
   ['public', 'GET', /^\/api\/(doctors|packages|treatments|surgery-timelines|aesthetic-packages|retreats|hotels|retreat-packages|accommodations|excursions|pricing|services|docs|i18n)(\/|$)/],
-  ['public', 'GET', /^\/api\/(dashboard\/calculators|dashboard\/metrics|subscriptions\/tiers|subscription\/urgency|rewards\/config|marketplace\/products)$/],
+  ['public', 'GET', /^\/api\/(dashboard\/calculators|dashboard\/metrics|subscriptions\/tiers|rewards\/config|marketplace\/products)$/],
   ['public', 'GET', /^\/api\/wellness$/],
   ['public', 'GET', /^\/api\/wellness\/(plans|exercise-programs|nutrition-plans|exercises|nutrition|stats|mappings|condition-mappings)(\/|$)/],
   // Calculators
@@ -24,8 +24,8 @@ const RULES: [Kind, string, RegExp][] = [
   ['public', 'POST', /^\/api\/wellness\/(recommend|recommendations|plans\/recommend)$/],
 
   // Example data
-  ['sample', 'GET', /^\/api\/(vitals\/(current|history)|devices|ai\/analysis|appointments|messages|timeline|dashboard\/journey|user\/stats|tasks\/daily|rewards\/user|marketplace\/cart|family|analytics\/overview)$/],
-  ['sample', 'GET', /^\/api\/(recommendations|achievements|user\/streak|payments\/subscription-status)\/[^/]+$/],
+  ['sample', 'GET', /^\/api\/(vitals\/(current|history)|devices|appointments|messages|timeline|dashboard\/journey|user\/stats|tasks\/daily|rewards\/user|marketplace\/cart|family|analytics\/overview)$/],
+  ['sample', 'GET', /^\/api\/(achievements|user\/streak|payments\/subscription-status)\/[^/]+$/],
   ['sample', 'GET', /^\/api\/wellness\/(daily|tasks|meal-plan|weekly|challenges)\/[^/]+$/],
   ['sample', 'GET', /^\/api\/engagement\//],
   ['sample', 'GET', /^\/api\/notifications(\/(medications|medications\/logs|appointments|surgery-prep|video-call\/[^/]+))?$/],
@@ -56,7 +56,7 @@ export const SITE_CSP = [
 ].join('; ')
 
 /** Screens that show made-up people, appointments or health values. */
-const SAMPLE_PAGES = /^\/(|dashboard|dashboard-v2|patient-dashboard|timeline|care-team|messages|compose|profile|health-analytics|health-devices|onboarding|telemedicine|doctor-dashboard|doctor\/dashboard|dr|admin|admin\/dashboard|analytics|affiliate|rewards|points|family|family-hub|daily-wellness|wellness-hub|premium|enterprise|enterprise-dashboard)$/
+const SAMPLE_PAGES = /^\/(dashboard|dashboard-v2|patient-dashboard|timeline|care-team|messages|compose|profile|health-devices|doctor-dashboard|doctor\/dashboard|dr|admin|admin\/dashboard|analytics|affiliate|rewards|points|family|family-hub|daily-wellness|wellness-hub|premium|enterprise|enterprise-dashboard)$/
 
 const NOTICE: Record<string, string> = {
   en: 'Example screen. The people, appointments and health values shown here are made up. Nothing you enter is saved.',

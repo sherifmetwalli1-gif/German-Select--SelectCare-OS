@@ -1,13 +1,11 @@
 /**
- * Instant Doctor Access - 24/7 Emergency Medical Consultation
+ * Video consultation: who can be reached now, and the doctors to book
  * SelectCareOS™ Branding - Inspired by SurgeryBridge doctor-availability
  * 
  * Features:
- * - Real-time doctor availability display
- * - Instant video consultation booking
- * - Queue management system
+ * - Doctors who are signed in and patients waiting (real numbers from /api/video/status)
+ * - Link into the waiting room, links to booking
  * - Multi-language support
- * - Emergency priority escalation
  */
 
 import { Context } from 'hono'
@@ -22,9 +20,7 @@ const INSTANT_DOCTORS = [
     title: 'Founder, CEO & CMO',
     specialization: 'Plastic & Reconstructive Surgery',
     avatar: 'SM',
-    languages: ['German', 'English', 'Arabic'],
-    rating: 4.9,
-    reviews: 247
+    languages: ['German', 'English', 'Arabic']
   },
   // CHIEF BARIATRIC SURGEON
   {
@@ -33,9 +29,7 @@ const INSTANT_DOCTORS = [
     title: 'Chief Consultant Bariatric Surgery',
     specialization: 'Bariatric Surgery',
     avatar: 'SA',
-    languages: ['German', 'English', 'Arabic'],
-    rating: 4.95,
-    reviews: 487
+    languages: ['German', 'English', 'Arabic']
   },
   // GENERAL SURGERY
   {
@@ -44,9 +38,7 @@ const INSTANT_DOCTORS = [
     title: 'Consultant General Surgery',
     specialization: 'General & GI Surgery',
     avatar: 'HE',
-    languages: ['German', 'English', 'Arabic'],
-    rating: 4.8,
-    reviews: 156
+    languages: ['German', 'English', 'Arabic']
   },
   // CARDIOLOGY
   {
@@ -55,9 +47,7 @@ const INSTANT_DOCTORS = [
     title: 'Assoc. Prof., Deputy Head of Cardiology',
     specialization: 'Cardiology',
     avatar: 'KM',
-    languages: ['German', 'English'],
-    rating: 4.9,
-    reviews: 156
+    languages: ['German', 'English']
   },
   // ORTHOPEDICS
   {
@@ -66,9 +56,7 @@ const INSTANT_DOCTORS = [
     title: 'Senior Consultant, Head of Arthroscopy Unit',
     specialization: 'Orthopedics',
     avatar: 'LW',
-    languages: ['German', 'English'],
-    rating: 4.8,
-    reviews: 189
+    languages: ['German', 'English']
   },
   // ANESTHESIA
   {
@@ -77,9 +65,7 @@ const INSTANT_DOCTORS = [
     title: 'Dept. Head Anesthesia & Pain Management',
     specialization: 'Anesthesia & Pain Management',
     avatar: 'PK',
-    languages: ['German', 'English'],
-    rating: 4.9,
-    reviews: 98
+    languages: ['German', 'English']
   },
   {
     id: 'dr-hoffmann',
@@ -87,9 +73,7 @@ const INSTANT_DOCTORS = [
     title: 'Consultant',
     specialization: 'Internal Medicine & Gastroenterology',
     avatar: 'JH',
-    languages: ['German', 'English'],
-    rating: 4.7,
-    reviews: 167
+    languages: ['German', 'English']
   }
 ];
 
@@ -99,32 +83,30 @@ export function instantDoctorPage(c: Context): string {
   // Translations
   const t: Record<string, Record<string, string>> = {
     en: {
-      title: 'Instant Doctor Access',
-      subtitle: 'Connect with a qualified doctor in under 2 minutes, 24/7',
-      avgWaitTime: 'Avg. Wait Time',
+      title: 'Talk to a Doctor by Video',
+      subtitle: 'See which doctors are online now, or book a time that suits you',
       doctorsOnline: 'Doctors Online',
       patientsInQueue: 'In Queue',
-      consultationsToday: 'Consultations Today',
-      instantConnect: 'Instant Connect',
-      instantConnectDesc: 'Get matched with the next available doctor automatically',
-      connectNow: 'Connect Now',
+      instantConnect: 'Online Waiting Room',
+      instantConnectDesc: 'Join the waiting room when a doctor is online',
+      connectNow: 'Go to the Waiting Room',
       perSession: 'per 30 min session',
-      guaranteedResponse: 'Guaranteed response time',
-      underMinutes: 'Under 2 Minutes',
-      boardCertified: 'Board Certified',
-      boardCertifiedDesc: 'All German-qualified doctors',
+      guaranteedResponse: 'You see the free times first',
+      underMinutes: 'By Appointment',
+      boardCertified: 'German-Trained Doctors',
+      boardCertifiedDesc: 'See each profile',
       multiLanguage: 'Multi-Language',
       multiLanguageDesc: 'EN, DE, AR, FR supported',
-      howItWorks: 'How 24/7 Access Works',
-      step1Title: 'Click Connect',
-      step1Desc: 'Choose instant connect or select a specific doctor',
-      step2Title: 'Smart Matching',
-      step2Desc: 'Our AI matches you with the best available doctor',
+      howItWorks: 'How It Works',
+      step1Title: 'Choose',
+      step1Desc: 'Join the waiting room or select a specific doctor',
+      step2Title: 'Waiting Room',
+      step2Desc: 'A doctor who is online accepts your call',
       step3Title: 'Video Consultation',
-      step3Desc: 'Connect via HD video in under 2 minutes',
-      step4Title: 'Prescription & Records',
-      step4Desc: 'Get prescriptions and records instantly',
-      availableDoctors: 'Available Doctors',
+      step3Desc: 'You talk by video in your browser',
+      step4Title: 'Next Steps',
+      step4Desc: 'The doctor explains what comes next',
+      availableDoctors: 'Our Doctors',
       selectDoctor: 'Select a Doctor',
       viewProfile: 'View Profile',
       bookNow: 'Book Now',
@@ -132,43 +114,38 @@ export function instantDoctorPage(c: Context): string {
       busy: 'Busy',
       offline: 'Offline',
       available: 'Available',
-      nextAvailable: 'Available in',
-      reviews: 'reviews',
       languages: 'Languages',
       emergency: 'Emergency',
       emergencyDesc: 'Life-threatening situation?',
       emergencyCall: 'Call Emergency',
       emergencyNote: 'For immediate medical emergencies, call local emergency services',
       consultationFee: 'Consultation Fee',
-      freeForMembers: 'Free for SelectCare+ members'
     },
     de: {
-      title: 'Sofort-Arzt-Zugang',
-      subtitle: 'Verbinden Sie sich in unter 2 Minuten mit einem qualifizierten Arzt, 24/7',
-      avgWaitTime: 'Durchschn. Wartezeit',
+      title: 'Arztgespräch per Video',
+      subtitle: 'Sehen Sie, welche Ärzte gerade online sind, oder buchen Sie einen Termin',
       doctorsOnline: 'Ärzte Online',
       patientsInQueue: 'In Warteschlange',
-      consultationsToday: 'Konsultationen Heute',
-      instantConnect: 'Sofort Verbinden',
-      instantConnectDesc: 'Automatisch mit dem nächsten verfügbaren Arzt verbunden werden',
-      connectNow: 'Jetzt Verbinden',
+      instantConnect: 'Online-Wartezimmer',
+      instantConnectDesc: 'Gehen Sie ins Wartezimmer, wenn ein Arzt online ist',
+      connectNow: 'Zum Wartezimmer',
       perSession: 'pro 30 Min. Sitzung',
-      guaranteedResponse: 'Garantierte Reaktionszeit',
-      underMinutes: 'Unter 2 Minuten',
-      boardCertified: 'Board Certified',
-      boardCertifiedDesc: 'Alle deutsch-qualifizierten Ärzte',
+      guaranteedResponse: 'Freie Zeiten vorab sehen',
+      underMinutes: 'Mit Termin',
+      boardCertified: 'In Deutschland ausgebildet',
+      boardCertifiedDesc: 'Siehe Profile der Ärzte',
       multiLanguage: 'Mehrsprachig',
       multiLanguageDesc: 'EN, DE, AR, FR unterstützt',
-      howItWorks: 'Wie 24/7-Zugang funktioniert',
-      step1Title: 'Klicken Sie Verbinden',
-      step1Desc: 'Wählen Sie Sofortverbindung oder einen bestimmten Arzt',
-      step2Title: 'Intelligente Zuordnung',
-      step2Desc: 'Unsere KI verbindet Sie mit dem besten verfügbaren Arzt',
+      howItWorks: 'So funktioniert es',
+      step1Title: 'Auswählen',
+      step1Desc: 'Gehen Sie ins Wartezimmer oder wählen Sie einen bestimmten Arzt',
+      step2Title: 'Wartezimmer',
+      step2Desc: 'Ein Arzt, der online ist, nimmt Ihren Anruf an',
       step3Title: 'Video-Konsultation',
-      step3Desc: 'Verbinden Sie sich per HD-Video in unter 2 Minuten',
-      step4Title: 'Rezept & Unterlagen',
-      step4Desc: 'Erhalten Sie Rezepte und Unterlagen sofort',
-      availableDoctors: 'Verfügbare Ärzte',
+      step3Desc: 'Sie sprechen per Video im Browser',
+      step4Title: 'Nächste Schritte',
+      step4Desc: 'Der Arzt erklärt, wie es weitergeht',
+      availableDoctors: 'Unsere Ärzte',
       selectDoctor: 'Wählen Sie einen Arzt',
       viewProfile: 'Profil ansehen',
       bookNow: 'Jetzt buchen',
@@ -176,43 +153,38 @@ export function instantDoctorPage(c: Context): string {
       busy: 'Beschäftigt',
       offline: 'Offline',
       available: 'Verfügbar',
-      nextAvailable: 'Verfügbar in',
-      reviews: 'Bewertungen',
       languages: 'Sprachen',
       emergency: 'Notfall',
       emergencyDesc: 'Lebensbedrohliche Situation?',
       emergencyCall: 'Notfall anrufen',
       emergencyNote: 'Bei sofortigen medizinischen Notfällen rufen Sie den lokalen Notdienst an',
       consultationFee: 'Konsultationsgebühr',
-      freeForMembers: 'Kostenlos für SelectCare+ Mitglieder'
     },
     ar: {
-      title: 'الوصول الفوري للطبيب',
-      subtitle: 'تواصل مع طبيب مؤهل في أقل من دقيقتين، على مدار الساعة',
-      avgWaitTime: 'متوسط وقت الانتظار',
+      title: 'تحدث مع طبيب عبر الفيديو',
+      subtitle: 'شاهد الأطباء المتصلين الآن أو احجز موعداً يناسبك',
       doctorsOnline: 'أطباء متصلين',
       patientsInQueue: 'في الانتظار',
-      consultationsToday: 'استشارات اليوم',
-      instantConnect: 'اتصال فوري',
-      instantConnectDesc: 'يتم ربطك تلقائياً بالطبيب المتاح التالي',
-      connectNow: 'اتصل الآن',
+      instantConnect: 'غرفة الانتظار',
+      instantConnectDesc: 'ادخل غرفة الانتظار عندما يكون أحد الأطباء متصلاً',
+      connectNow: 'إلى غرفة الانتظار',
       perSession: 'لكل جلسة 30 دقيقة',
-      guaranteedResponse: 'وقت استجابة مضمون',
-      underMinutes: 'أقل من دقيقتين',
-      boardCertified: 'معتمد من البورد',
-      boardCertifiedDesc: 'جميع الأطباء مؤهلين ألمانياً',
+      guaranteedResponse: 'ترى الأوقات المتاحة أولاً',
+      underMinutes: 'بموعد',
+      boardCertified: 'تدريب ألماني',
+      boardCertifiedDesc: 'انظر ملف كل طبيب',
       multiLanguage: 'متعدد اللغات',
       multiLanguageDesc: 'يدعم EN, DE, AR, FR',
-      howItWorks: 'كيف يعمل الوصول على مدار الساعة',
-      step1Title: 'انقر اتصال',
-      step1Desc: 'اختر الاتصال الفوري أو اختر طبيباً محدداً',
-      step2Title: 'مطابقة ذكية',
-      step2Desc: 'يربطك الذكاء الاصطناعي لدينا بأفضل طبيب متاح',
+      howItWorks: 'كيف يعمل',
+      step1Title: 'اختر',
+      step1Desc: 'ادخل غرفة الانتظار أو اختر طبيباً محدداً',
+      step2Title: 'غرفة الانتظار',
+      step2Desc: 'يقبل مكالمتك طبيب متصل',
       step3Title: 'استشارة فيديو',
-      step3Desc: 'تواصل عبر فيديو عالي الدقة في أقل من دقيقتين',
-      step4Title: 'الوصفات والسجلات',
-      step4Desc: 'احصل على الوصفات والسجلات فوراً',
-      availableDoctors: 'الأطباء المتاحون',
+      step3Desc: 'تتحدثان عبر الفيديو في المتصفح',
+      step4Title: 'الخطوات التالية',
+      step4Desc: 'يشرح لك الطبيب ما يلي',
+      availableDoctors: 'أطباؤنا',
       selectDoctor: 'اختر طبيباً',
       viewProfile: 'عرض الملف',
       bookNow: 'احجز الآن',
@@ -220,43 +192,38 @@ export function instantDoctorPage(c: Context): string {
       busy: 'مشغول',
       offline: 'غير متصل',
       available: 'متاح',
-      nextAvailable: 'متاح خلال',
-      reviews: 'تقييم',
       languages: 'اللغات',
       emergency: 'طوارئ',
       emergencyDesc: 'حالة تهدد الحياة؟',
       emergencyCall: 'اتصل بالطوارئ',
       emergencyNote: 'للحالات الطبية الطارئة، اتصل بخدمات الطوارئ المحلية',
       consultationFee: 'رسوم الاستشارة',
-      freeForMembers: 'مجاناً لأعضاء SelectCare+'
     },
     fr: {
-      title: 'Accès Médecin Instantané',
-      subtitle: 'Connectez-vous avec un médecin qualifié en moins de 2 minutes, 24h/24',
-      avgWaitTime: 'Temps d\'attente moy.',
+      title: 'Parler à un médecin en vidéo',
+      subtitle: 'Voyez quels médecins sont en ligne ou réservez un rendez-vous',
       doctorsOnline: 'Médecins en ligne',
       patientsInQueue: 'En attente',
-      consultationsToday: 'Consultations aujourd\'hui',
-      instantConnect: 'Connexion Instantanée',
-      instantConnectDesc: 'Soyez automatiquement mis en relation avec le prochain médecin disponible',
-      connectNow: 'Se connecter maintenant',
+      instantConnect: 'Salle d\'attente en ligne',
+      instantConnectDesc: 'Entrez dans la salle d\'attente quand un médecin est en ligne',
+      connectNow: 'Vers la salle d\'attente',
       perSession: 'par session de 30 min',
-      guaranteedResponse: 'Temps de réponse garanti',
-      underMinutes: 'Moins de 2 minutes',
-      boardCertified: 'Certifié',
-      boardCertifiedDesc: 'Tous médecins qualifiés allemands',
+      guaranteedResponse: 'Créneaux libres visibles avant',
+      underMinutes: 'Sur rendez-vous',
+      boardCertified: 'Formés en Allemagne',
+      boardCertifiedDesc: 'Voir chaque profil',
       multiLanguage: 'Multilingue',
       multiLanguageDesc: 'EN, DE, AR, FR supportés',
-      howItWorks: 'Comment fonctionne l\'accès 24/7',
-      step1Title: 'Cliquez Connecter',
-      step1Desc: 'Choisissez connexion instantanée ou sélectionnez un médecin',
-      step2Title: 'Correspondance Intelligente',
-      step2Desc: 'Notre IA vous met en relation avec le meilleur médecin disponible',
+      howItWorks: 'Comment ça marche',
+      step1Title: 'Choisir',
+      step1Desc: 'Entrez dans la salle d\'attente ou choisissez un médecin',
+      step2Title: 'Salle d\'attente',
+      step2Desc: 'Un médecin en ligne accepte votre appel',
       step3Title: 'Consultation Vidéo',
-      step3Desc: 'Connectez-vous en vidéo HD en moins de 2 minutes',
-      step4Title: 'Ordonnance & Dossiers',
-      step4Desc: 'Obtenez ordonnances et dossiers instantanément',
-      availableDoctors: 'Médecins Disponibles',
+      step3Desc: 'Vous parlez en vidéo dans votre navigateur',
+      step4Title: 'Et ensuite',
+      step4Desc: 'Le médecin explique la suite',
+      availableDoctors: 'Nos médecins',
       selectDoctor: 'Sélectionner un médecin',
       viewProfile: 'Voir profil',
       bookNow: 'Réserver',
@@ -264,15 +231,12 @@ export function instantDoctorPage(c: Context): string {
       busy: 'Occupé',
       offline: 'Hors ligne',
       available: 'Disponible',
-      nextAvailable: 'Disponible dans',
-      reviews: 'avis',
       languages: 'Langues',
       emergency: 'Urgence',
       emergencyDesc: 'Situation mettant la vie en danger?',
       emergencyCall: 'Appeler les urgences',
       emergencyNote: 'Pour les urgences médicales immédiates, appelez les services d\'urgence locaux',
       consultationFee: 'Frais de consultation',
-      freeForMembers: 'Gratuit pour les membres SelectCare+'
     }
   };
   
@@ -596,10 +560,6 @@ export function instantDoctorPage(c: Context): string {
         <section class="gradient-navy py-16 px-6">
             <div class="max-w-6xl mx-auto">
                 <div class="text-center mb-10">
-                    <div class="inline-flex items-center gap-2 bg-green-500/20 text-green-400 px-4 py-2 rounded-full text-sm font-semibold mb-6">
-                        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-                        24/7 Available
-                    </div>
                     <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">
                         ${tr.title}
                     </h1>
@@ -630,22 +590,19 @@ export function instantDoctorPage(c: Context): string {
                         <p class="text-gray-600 mb-6">${tr.instantConnectDesc}</p>
                         
                         <button onclick="startInstantConnect()" class="btn-gold video-btn w-full text-lg py-4 mb-4">
-                            <i class="fas fa-bolt ${isRTL ? 'ml-2' : 'mr-2'}"></i>${tr.connectNow}
+                            <i class="fas fa-video ${isRTL ? 'ml-2' : 'mr-2'}"></i>${tr.connectNow}
                         </button>
                         
                         <div class="flex items-center justify-center gap-2 text-sm text-gray-500">
                             <span class="font-bold text-navy">€50</span>
                             <span>/ ${tr.perSession}</span>
                         </div>
-                        <p class="text-xs text-green-600 mt-2">
-                            <i class="fas fa-crown ${isRTL ? 'ml-1' : 'mr-1'}"></i>${tr.freeForMembers}
-                        </p>
                         
                         <!-- Features -->
                         <div class="grid grid-cols-3 gap-4 mt-8 pt-8 border-t">
                             <div class="text-center">
                                 <div class="w-10 h-10 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-2">
-                                    <i class="fas fa-clock text-green-600"></i>
+                                    <i class="fas fa-calendar-check text-green-600"></i>
                                 </div>
                                 <p class="text-xs font-semibold text-navy">${tr.underMinutes}</p>
                                 <p class="text-xs text-gray-500">${tr.guaranteedResponse}</p>
@@ -722,14 +679,6 @@ export function instantDoctorPage(c: Context): string {
                                     <h3 class="font-bold text-navy">${doctor.name}</h3>
                                     <p class="text-sm text-gold">${doctor.specialization}</p>
                                     <p class="text-xs text-gray-500">${doctor.title}</p>
-                                    
-                                    <!-- Rating -->
-                                    <div class="flex items-center gap-2 mt-2">
-                                        <div class="flex text-gold text-xs">
-                                            ${'<i class="fas fa-star"></i>'.repeat(Math.floor(doctor.rating))}
-                                        </div>
-                                        <span class="text-xs text-gray-600">${doctor.rating} (${doctor.reviews} ${tr.reviews})</span>
-                                    </div>
                                 </div>
                             </div>
                             

@@ -1,6 +1,6 @@
 /**
  * 🏥 Unified Bottom Navigation Component v4.0
- * SelectCareOS™ - World-Class Healthcare Navigation
+ * SelectCareOS™ - bottom navigation
  * 
  * ENHANCED MOBILE-FIRST NAVIGATION
  * ================================

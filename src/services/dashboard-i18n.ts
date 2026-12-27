@@ -127,7 +127,7 @@ export const DASHBOARD_TRANSLATIONS: Record<SupportedLanguage, Record<string, st
     'premium.earned': 'earned',
     'premium.dayStreak': 'Day Streak',
     'premium.dailyTasks': 'Daily Tasks',
-    'premium.liveMetrics': 'Live Health Metrics',
+    'premium.liveMetrics': 'Health Metrics',
     'premium.synced': 'Synced',
     'premium.ago': 'ago',
     
@@ -189,7 +189,7 @@ export const DASHBOARD_TRANSLATIONS: Record<SupportedLanguage, Record<string, st
     'treatments.dental': 'Dental Care',
     'treatments.dentalDesc': 'Implants & cosmetic',
     'treatments.cost': 'cost',
-    'treatments.popular': 'MOST POPULAR',
+    'treatments.popular': 'RECOMMENDED',
     'treatments.gastricSleeve': 'Gastric Sleeve Surgery',
     'treatments.gastricSleeveDesc': 'All-inclusive package with resort stay'
   },
@@ -274,7 +274,7 @@ export const DASHBOARD_TRANSLATIONS: Record<SupportedLanguage, Record<string, st
     'premium.earned': 'مكتسب',
     'premium.dayStreak': 'أيام متتالية',
     'premium.dailyTasks': 'مهام اليوم',
-    'premium.liveMetrics': 'المؤشرات الحية',
+    'premium.liveMetrics': 'المؤشرات الصحية',
     'premium.synced': 'تمت المزامنة',
     'premium.ago': 'مضت',
     
@@ -421,7 +421,7 @@ export const DASHBOARD_TRANSLATIONS: Record<SupportedLanguage, Record<string, st
     'premium.earned': 'verdient',
     'premium.dayStreak': 'Tage-Serie',
     'premium.dailyTasks': 'Tägliche Aufgaben',
-    'premium.liveMetrics': 'Live-Gesundheitswerte',
+    'premium.liveMetrics': 'Gesundheitswerte',
     'premium.synced': 'Synchronisiert',
     'premium.ago': 'vor',
     
@@ -568,7 +568,7 @@ export const DASHBOARD_TRANSLATIONS: Record<SupportedLanguage, Record<string, st
     'premium.earned': 'gagné',
     'premium.dayStreak': 'Jours Consécutifs',
     'premium.dailyTasks': 'Tâches Quotidiennes',
-    'premium.liveMetrics': 'Métriques de Santé en Direct',
+    'premium.liveMetrics': 'Métriques de santé',
     'premium.synced': 'Synchronisé',
     'premium.ago': 'il y a',
     

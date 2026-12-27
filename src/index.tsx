@@ -1,6 +1,6 @@
 /**
  * SelectCareOS™ - German Select Medical Tourism Platform
- * World-Class Digital Health Platform
+ * Website and app
  * 
  * Features:
  * - Patient Dashboard with Surgery Prep & Recovery Tracking
@@ -96,7 +96,7 @@ const CARE_PACKAGES = [
       'Airport Transfers',
       '1-Year Digital Follow-up',
       'SelectCareOS™ Access',
-      '24/7 Support Line'
+      'Support Line'
     ],
     inclusions: ['Surgery', '2 Nights Hospital', '3 Nights Recovery', 'Medications', 'Lab Tests', 'Accommodation', 'Transfers'],
     duration_days: 5,
@@ -149,7 +149,7 @@ const CARE_PACKAGES = [
     turkey_comparison: null,
     savings_vs_germany: 36500,
     currency: 'EUR',
-    description: 'Complex surgery with world-class luxury care',
+    description: 'Complex surgery with extended care and comfort',
     // Surgery Timeline for Complex: 5-7 nights hospital + extended recovery
     hospitalNights: 7,
     recoveryNights: 14,
@@ -161,7 +161,7 @@ const CARE_PACKAGES = [
       'Extended Recovery Stay',
       'Private Villa Accommodation',
       'Personal Chef Service',
-      'Private Nurse 24/7',
+      'Private Nurse',
       'Helicopter Transfer Option',
       'Lifetime Support Program',
       'Concierge Service',
@@ -799,24 +799,21 @@ const ACCOMMODATIONS = [
     name: '4-Star Hotel',
     type: 'Hotel',
     price_per_night: 120,
-    features: ['Sea View', 'Breakfast Included', 'Airport Transfer', 'Wi-Fi'],
-    rating: 4.2
+    features: ['Sea View', 'Breakfast Included', 'Airport Transfer', 'Wi-Fi']
   },
   {
     id: 'premium-resort',
     name: '5-Star Resort',
     type: 'Resort',
     price_per_night: 280,
-    features: ['Private Beach', 'All-Inclusive', 'Spa Access', 'Butler Service', 'Pool'],
-    rating: 4.8
+    features: ['Private Beach', 'All-Inclusive', 'Spa Access', 'Butler Service', 'Pool']
   },
   {
     id: 'private-villa',
     name: 'Private Villa',
     type: 'Villa',
     price_per_night: 550,
-    features: ['Private Pool', 'Personal Chef', 'Private Nurse Option', '24/7 Concierge', 'Sea View'],
-    rating: 5.0
+    features: ['Private Pool', 'Personal Chef', 'Private Nurse Option', 'Concierge', 'Sea View']
   }
 ]
 
@@ -837,13 +834,13 @@ const MEDICAL_RETREATS = [
   {
     id: 'longevity-reset',
     name: 'Longevity Reset Retreat',
-    tagline: 'Science-Based Anti-Aging & Rejuvenation',
+    tagline: 'Anti-Aging & Rejuvenation',
     category: 'anti-aging',
     duration: { nights: 7, days: 8 },
     priceRange: { min: 8500, max: 12000 },
     currency: 'EUR',
     medicalSupervision: 'Full-time physician + nursing staff',
-    description: 'A comprehensive 7-night medical retreat combining cutting-edge longevity science with Red Sea relaxation. Includes full health assessment, personalized treatment plan, and ongoing support.',
+    description: 'A comprehensive 7-night medical retreat combining longevity medicine with Red Sea relaxation. Includes full health assessment, personalized treatment plan, and ongoing support.',
     highlights: [
       'Comprehensive health & longevity assessment',
       'Personalized IV therapy protocols (NAD+, Vitamins)',
@@ -865,8 +862,6 @@ const MEDICAL_RETREATS = [
     ],
     inclusions: ['All medical treatments', 'Luxury accommodation', 'All meals (nutritionist-designed)', 'Airport transfers', 'Daily spa access', 'Personal concierge'],
     accommodation: 'Steigenberger Pure Lifestyle or equivalent 5-star',
-    rating: 4.9,
-    reviewCount: 127,
     popular: true
   },
   {
@@ -897,8 +892,6 @@ const MEDICAL_RETREATS = [
     ],
     inclusions: ['All medical supervision', 'Fitness sessions', 'Calorie-controlled meals', 'Accommodation', 'Supplements', 'Take-home program'],
     accommodation: 'Baron Palace Sahl Hasheesh or equivalent 5-star',
-    rating: 4.8,
-    reviewCount: 89,
     popular: true
   },
   {
@@ -909,10 +902,10 @@ const MEDICAL_RETREATS = [
     duration: { nights: 10, days: 11 },
     priceRange: { min: 4500, max: 7500 },
     currency: 'EUR',
-    medicalSupervision: '24/7 nursing + daily physician visits',
+    medicalSupervision: 'Nursing care + daily physician visits',
     description: 'Specialized recovery program for patients after surgery. Combines medical monitoring with therapeutic activities in a 5-star resort environment.',
     highlights: [
-      '24/7 medical nursing care',
+      'Medical nursing care',
       'Daily physician rounds',
       'Physical rehabilitation sessions',
       'Wound care & monitoring',
@@ -928,8 +921,6 @@ const MEDICAL_RETREATS = [
     ],
     inclusions: ['All medical care', 'Private room', 'Special recovery meals', 'Rehabilitation equipment', 'Compression garments', 'Airport wheelchair service'],
     accommodation: 'Medical-adjacent luxury suite',
-    rating: 4.9,
-    reviewCount: 156,
     popular: true
   },
   {
@@ -961,8 +952,6 @@ const MEDICAL_RETREATS = [
     ],
     inclusions: ['All therapy sessions', 'Luxury suite', 'Wellness meals', 'Spa treatments', 'Meditation app subscription', 'Follow-up teleconsultations'],
     accommodation: 'Oberoi Sahl Hasheesh or equivalent 5-star',
-    rating: 4.7,
-    reviewCount: 64,
     popular: false
   },
   {
@@ -993,8 +982,6 @@ const MEDICAL_RETREATS = [
     ],
     inclusions: ['All detox protocols', 'Organic juices & meals', 'Spa therapies', 'Accommodation', 'Supplements', 'Recipe book'],
     accommodation: 'Wellness-focused 5-star resort',
-    rating: 4.6,
-    reviewCount: 78,
     popular: false
   },
   {
@@ -1025,8 +1012,6 @@ const MEDICAL_RETREATS = [
     ],
     inclusions: ['All medical assessments', 'Acupuncture sessions', 'Couples accommodation', 'Fertility-focused meals', 'Supplements', 'Follow-up support'],
     accommodation: 'Romantic 5-star resort suite',
-    rating: 4.8,
-    reviewCount: 42,
     popular: false
   }
 ]
@@ -1041,7 +1026,7 @@ const SELECT_HOTELS = [
     distanceToClinic: '15 min',
     pricePerNight: { min: 180, max: 350 },
     currency: 'EUR',
-    description: 'Adults-only luxury resort with contemporary design, private beach, and world-class spa. Ideal for recovery in a sophisticated atmosphere.',
+    description: 'Adults-only luxury resort with contemporary design, private beach, and spa. Ideal for recovery in a sophisticated atmosphere.',
     features: [
       'Adults Only (16+)',
       'Private Beach',
@@ -1064,8 +1049,6 @@ const SELECT_HOTELS = [
       { type: 'Sea View Suite', price: 280, size: '65m²' },
       { type: 'Presidential Suite', price: 550, size: '120m²' }
     ],
-    rating: 4.8,
-    reviewCount: 1247,
     popular: true
   },
   {
@@ -1082,7 +1065,7 @@ const SELECT_HOTELS = [
       'Private Beach',
       'Butler Service',
       'Private Pool Villas',
-      'Award-winning Spa',
+      'Spa',
       'Fine Dining Restaurants',
       'Yoga & Meditation',
       'Water Sports',
@@ -1090,7 +1073,7 @@ const SELECT_HOTELS = [
     ],
     medicalAmenities: [
       'In-villa medical setup possible',
-      '24/7 concierge for medical needs',
+      'Concierge for medical needs',
       'Private nurse arrangement',
       'Customized recovery meals',
       'Quiet recovery-focused wing'
@@ -1100,8 +1083,6 @@ const SELECT_HOTELS = [
       { type: 'Premier Suite with Pool', price: 550, size: '110m²' },
       { type: 'Royal Suite', price: 1200, size: '250m²' }
     ],
-    rating: 4.9,
-    reviewCount: 892,
     popular: true
   },
   {
@@ -1136,8 +1117,6 @@ const SELECT_HOTELS = [
       { type: 'Family Suite', price: 220, size: '75m²' },
       { type: 'Royal Suite', price: 400, size: '140m²' }
     ],
-    rating: 4.6,
-    reviewCount: 2134,
     popular: true
   },
   {
@@ -1172,8 +1151,6 @@ const SELECT_HOTELS = [
       { type: 'Grand Deluxe Suite', price: 450, size: '90m²' },
       { type: 'Imperial Suite', price: 900, size: '200m²' }
     ],
-    rating: 4.7,
-    reviewCount: 756,
     popular: false
   },
   {
@@ -1208,8 +1185,6 @@ const SELECT_HOTELS = [
       { type: 'Club Room', price: 180, size: '45m²' },
       { type: 'Junior Suite', price: 250, size: '65m²' }
     ],
-    rating: 4.4,
-    reviewCount: 1876,
     popular: false
   },
   {
@@ -1244,8 +1219,6 @@ const SELECT_HOTELS = [
       { type: '3-Bedroom Villa with Pool', price: 900, size: '350m²' },
       { type: 'Beachfront Estate', price: 2500, size: '600m²' }
     ],
-    rating: 5.0,
-    reviewCount: 47,
     popular: true
   }
 ]
@@ -1378,7 +1351,6 @@ app.get('/api/doctors/:id/availability', async (c) => {
         specialization: doctor.specialization,
         location: doctor.location,
         consultationFee: doctor.consultation_fee,
-        rating: doctor.rating,
         avatar: doctor.avatar
       },
       slots,
@@ -1460,12 +1432,8 @@ app.post('/api/booking/suggest', async (c) => {
       recommendedDoctors = DOCTORS.filter(d => d.available)
     }
     
-    // Sort by rating and premium status
-    recommendedDoctors.sort((a, b) => {
-      if (a.is_premium && !b.is_premium) return -1
-      if (!a.is_premium && b.is_premium) return 1
-      return b.rating - a.rating
-    })
+    // Premium doctors first
+    recommendedDoctors.sort((a, b) => Number(b.is_premium) - Number(a.is_premium))
     
     // Get availability for top 3 doctors
     const suggestions = await Promise.all(recommendedDoctors.slice(0, 3).map(async (doctor) => {
@@ -1477,8 +1445,6 @@ app.post('/api/booking/suggest', async (c) => {
           id: doctor.id,
           name: doctor.name,
           specialization: doctor.specialization,
-          rating: doctor.rating,
-          totalReviews: doctor.total_reviews,
           consultationFee: doctor.consultation_fee,
           isPremium: doctor.is_premium,
           avatar: doctor.avatar
@@ -2435,75 +2401,6 @@ app.get('/api/devices', (c) => {
   })
 })
 
-// AI Health Analysis API
-app.get('/api/ai/analysis', (c) => {
-  return c.json({
-    success: true,
-    data: {
-      overall_score: 85,
-      score_change: 5,
-      analysis_date: new Date().toISOString(),
-      risk_factors: [
-        {
-          name: 'Cardiovascular Risk',
-          score: 15,
-          level: 'low',
-          trend: 'improving',
-          recommendation: 'Continue current exercise routine. Consider adding 10 more minutes of cardio daily.'
-        },
-        {
-          name: 'Metabolic Health',
-          score: 45,
-          level: 'moderate',
-          trend: 'improving',
-          recommendation: 'Blood sugar levels improving. Consider reducing carbohydrate intake by 10% further.'
-        },
-        {
-          name: 'Recovery Progress',
-          score: 85,
-          level: 'excellent',
-          trend: 'ahead_of_schedule',
-          recommendation: 'Post-operative recovery is 25% ahead of typical timeline. Continue current protocol.'
-        },
-        {
-          name: 'Sleep Quality',
-          score: 72,
-          level: 'good',
-          trend: 'stable',
-          recommendation: 'Sleep duration is adequate. Consider consistent bedtime for improved deep sleep.'
-        }
-      ],
-      recommendations: [
-        {
-          category: 'Activity',
-          title: 'Increase Daily Steps',
-          description: 'Studies show 7,500+ daily steps improve post-bariatric outcomes by 23%',
-          source: 'NIH Clinical Guidelines 2024',
-          priority: 'medium',
-          action: 'Add 500 steps to daily target'
-        },
-        {
-          category: 'Nutrition',
-          title: 'Protein Timing',
-          description: 'Consuming protein within 30 minutes post-exercise enhances muscle recovery',
-          source: 'ASMBS Guidelines',
-          priority: 'high',
-          action: 'Schedule protein shake after morning walk'
-        },
-        {
-          category: 'Sleep',
-          title: 'Sleep Optimization',
-          description: '7-9 hours of sleep accelerates surgical recovery by up to 40%',
-          source: 'Sleep Medicine Reviews',
-          priority: 'medium',
-          action: 'Maintain consistent 10:30 PM bedtime'
-        }
-      ],
-      next_assessment: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
-    }
-  })
-})
-
 // Appointments/Bookings API
 app.get('/api/appointments', (c) => {
   const status = c.req.query('status') // upcoming, past, all
@@ -2787,7 +2684,7 @@ const appShell = (content: string, title: string, activeNav: string = 'home') =>
         
         /* ════════════════════════════════════════════════════════════════════════════
            UNIFIED BOTTOM NAVIGATION v3.0 - SelectCareOS Premium Design
-           Navy/Gold Theme - Mobile-First, World-Class UX
+           Navy/Gold Theme - Mobile-First
            ════════════════════════════════════════════════════════════════════════════ */
         
         /* Quick Access Bar (Treatments & Retreats) */
@@ -3298,284 +3195,59 @@ const appShell = (content: string, title: string, activeNav: string = 'home') =>
 // Home/Dashboard Page (Patient View)
 app.get('/', (c) => {
   const content = `
-    <!-- Header -->
-    <header class="gradient-navy px-5 pt-12 pb-6">
-        <div class="flex justify-between items-center mb-6">
-            <div>
-                <h1 class="text-white text-xl font-semibold tracking-wide">SelectCare<span class="text-gold">OS</span>™</h1>
-            </div>
-            <div class="flex items-center space-x-3">
-                <button class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center text-white">
-                    <i class="fas fa-bell"></i>
-                </button>
-                <div class="avatar avatar-gold">SP</div>
-            </div>
-        </div>
-        
-        <!-- Surgery Status Card -->
-        <div class="bg-white/10 backdrop-blur rounded-2xl p-4 mb-4">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-full bg-gold flex items-center justify-center">
-                    <i class="fas fa-running text-navy"></i>
-                </div>
-                <div>
-                    <h3 class="text-white font-semibold">SURGERY PREPARATION</h3>
-                    <p class="text-gold text-sm">Status: Completed - Oct 12</p>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Recovery Phase Card -->
-        <div class="card-gold p-5">
-            <div class="flex items-center space-x-3 mb-4">
-                <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center">
-                    <i class="fas fa-check text-gold"></i>
-                </div>
-                <div>
-                    <h3 class="text-navy font-bold text-lg">RECOVERY PHASE:</h3>
-                    <p class="text-navy font-bold">POST-OP REHAB</p>
-                </div>
-            </div>
-            
-            <!-- Progress Ring -->
-            <div class="flex items-center justify-between">
-                <div class="relative w-24 h-24">
-                    <svg class="progress-ring w-24 h-24" viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="8"/>
-                        <circle class="progress-ring-circle" cx="50" cy="50" r="45" fill="none" stroke="white" stroke-width="8" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="70"/>
-                    </svg>
-                    <div class="absolute inset-0 flex flex-col items-center justify-center">
-                        <span class="text-navy text-2xl font-bold">75%</span>
-                        <span class="text-navy text-xs">COMPLETE</span>
-                    </div>
-                </div>
-                
-                <!-- Progress Bar -->
-                <div class="flex-1 ml-6">
-                    <div class="h-2 bg-white/30 rounded-full overflow-hidden">
-                        <div class="h-full bg-white rounded-full" style="width: 75%"></div>
-                    </div>
-                    <div class="flex justify-between mt-2">
-                        <div class="w-3 h-3 bg-white rounded-full"></div>
-                        <div class="w-3 h-3 bg-white/50 rounded-full"></div>
-                    </div>
-                </div>
-            </div>
+    <header class="gradient-navy px-5 pt-8 pb-8 text-center">
+        <div class="inline-block bg-white rounded-2xl p-4 mb-6"><img src="/static/images/brand/german-select-logo.png" alt="German Select" width="260" height="107"></div>
+        <h1 class="text-white text-2xl font-bold">German doctors. Recovery at the Red Sea.</h1>
+        <p class="text-white/80 mt-2 max-w-xl mx-auto">Book a consultation, talk to a doctor by video and keep your documents in one place.</p>
+        <div class="flex flex-col sm:flex-row justify-center gap-3 mt-6">
+            <a href="/booking" class="btn-gold"><i class="fas fa-calendar-plus mr-2"></i>Book a consultation</a>
+            <a href="/video" class="btn-outline"><i class="fas fa-video mr-2"></i>Video consultation</a>
         </div>
     </header>
-    
-    <main class="px-5 py-6 space-y-6">
-        <!-- Current Week Milestone -->
-        <div class="relative">
-            <div class="flex items-start space-x-4">
-                <div class="timeline-dot-large">
-                    <i class="fas fa-clipboard-list text-gold"></i>
-                </div>
-                <div class="flex-1">
-                    <div class="card p-4">
-                        <div class="flex justify-between items-start mb-2">
-                            <div>
-                                <p class="text-xs font-bold text-navy">WEEK 1:</p>
-                                <h4 class="font-bold text-navy">INITIAL ASSESSMENT</h4>
-                                <p class="text-xs text-gray-500">Oct 15 - 21</p>
-                            </div>
-                            <span class="status-badge status-completed">Completed</span>
-                        </div>
-                        <p class="text-sm text-gray-600">Dr. L. Weber, Orthopedics.</p>
-                        <p class="text-sm text-gray-600">Follow-up: Oct 19</p>
-                    </div>
-                </div>
-            </div>
+
+    <main class="px-5 py-6 space-y-6 max-w-3xl mx-auto">
+        <div class="grid sm:grid-cols-2 gap-4">
+            <a href="/medisense" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
+                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-brain text-gold"></i></span>
+                <span><span class="block font-bold text-navy">Check your symptoms</span><span class="block text-sm text-gray-600">Answer a few questions and see how soon you should get help.</span></span>
+            </a>
+            <a href="/account" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
+                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-user text-gold"></i></span>
+                <span><span class="block font-bold text-navy">My account</span><span class="block text-sm text-gray-600">Your appointments and documents, after you sign in.</span></span>
+            </a>
+            <a href="/doctors" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
+                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-user-md text-gold"></i></span>
+                <span><span class="block font-bold text-navy">Our doctors</span><span class="block text-sm text-gray-600">Training, languages and fees.</span></span>
+            </a>
+            <a href="/services" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
+                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-procedures text-gold"></i></span>
+                <span><span class="block font-bold text-navy">Treatments and prices</span><span class="block text-sm text-gray-600">Operations, treatments and check-ups.</span></span>
+            </a>
+            <a href="/packages" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
+                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-box-open text-gold"></i></span>
+                <span><span class="block font-bold text-navy">Care packages</span><span class="block text-sm text-gray-600">Surgery, stay and follow-up together.</span></span>
+            </a>
+            <a href="/retreats" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
+                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-umbrella-beach text-gold"></i></span>
+                <span><span class="block font-bold text-navy">Retreats and hotels</span><span class="block text-sm text-gray-600">Recovery stays at the Red Sea.</span></span>
+            </a>
+            <a href="/calculators" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
+                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-calculator text-gold"></i></span>
+                <span><span class="block font-bold text-navy">Health calculators</span><span class="block text-sm text-gray-600">BMI, calories and more.</span></span>
+            </a>
+            <a href="/wellness/exercises" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
+                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-dumbbell text-gold"></i></span>
+                <span><span class="block font-bold text-navy">Exercise and nutrition</span><span class="block text-sm text-gray-600">Programmes you can read at home.</span></span>
+            </a>
         </div>
-        
-        <!-- Appointment Cards -->
-        <div class="space-y-4">
-            <div class="appointment-card ml-14">
-                <p class="text-xs font-semibold text-gold mb-1">APPOINTMENT:</p>
-                <h4 class="font-bold text-lg">CARDIOLOGY CONSULT</h4>
-                <p class="text-gold text-sm">Oct 22, 10:00 AM</p>
-                <div class="flex items-center mt-3 space-x-2">
-                    <div class="avatar" style="width:32px;height:32px;font-size:12px;">KM</div>
-                    <div>
-                        <p class="text-sm">Dr. K. Müller,</p>
-                        <p class="text-xs text-gray-300">Cardiologist</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Upcoming Milestones -->
-        <div class="card p-4">
-            <h4 class="font-bold text-navy mb-4 flex items-center">
-                <i class="fas fa-flag text-gold mr-2"></i>
-                UPCOMING MILESTONES
-            </h4>
-            <div class="space-y-4">
-                <div class="flex items-center justify-between p-3 bg-cream rounded-xl">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-10 h-10 bg-gold/10 rounded-full flex items-center justify-center">
-                            <i class="fas fa-dumbbell text-gold"></i>
-                        </div>
-                        <div>
-                            <p class="font-bold text-navy text-sm">WEEK 3: MOBILITY TRAINING</p>
-                            <p class="text-xs text-gray-500">Oct 29 - Nov 4</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="flex items-center justify-between p-3 bg-cream rounded-xl">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-10 h-10 bg-gold/10 rounded-full flex items-center justify-center">
-                            <i class="fas fa-heartbeat text-gold"></i>
-                        </div>
-                        <div>
-                            <p class="font-bold text-navy text-sm">WEEK 6: ADVANCED STRENGTHENING</p>
-                            <p class="text-xs text-gray-500">Nov 19 - 25</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Next Appointment -->
-        <div class="appointment-card">
-            <p class="text-xs font-semibold text-gold mb-1">APPOINTMENT:</p>
-            <h4 class="font-bold text-lg">NUTRITION PLAN</h4>
-            <p class="text-gold text-sm">Nov 5, 2:00 PM</p>
-            <div class="flex items-center mt-3 space-x-2">
-                <div class="avatar" style="width:32px;height:32px;font-size:12px;">AS</div>
-                <div>
-                    <p class="text-sm">Dr. A. Schmidt,</p>
-                    <p class="text-xs text-gray-300">Nutritionist</p>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Health Metrics -->
-        <div>
-            <h4 class="font-bold text-navy mb-4 flex items-center">
-                <i class="fas fa-chart-line text-gold mr-2"></i>
-                HEALTH METRICS
-            </h4>
-            <div class="grid grid-cols-3 gap-3">
-                <div class="health-metric">
-                    <i class="fas fa-heartbeat text-red-500 mb-2"></i>
-                    <div class="metric-value">72</div>
-                    <div class="metric-label">Heart Rate</div>
-                </div>
-                <div class="health-metric">
-                    <i class="fas fa-weight text-blue-500 mb-2"></i>
-                    <div class="metric-value">-8kg</div>
-                    <div class="metric-label">Weight Loss</div>
-                </div>
-                <div class="health-metric">
-                    <i class="fas fa-walking text-green-500 mb-2"></i>
-                    <div class="metric-value">5,240</div>
-                    <div class="metric-label">Steps Today</div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- AI Insights - Modern Design -->
-        <a href="/medisense" class="block ai-insight hover:shadow-lg transition-all duration-300 cursor-pointer group">
-            <div class="flex items-start space-x-4">
-                <div class="relative flex-shrink-0">
-                    <!-- Modern AI Icon with animated gradient -->
-                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-gold via-amber-400 to-orange-500 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
-                        <svg class="w-7 h-7 text-navy" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 2L12 4M12 20L12 22M4 12L2 12M22 12L20 12M6.34 6.34L4.93 4.93M19.07 4.93L17.66 6.34M17.66 17.66L19.07 19.07M4.93 19.07L6.34 17.66" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/>
-                            <path d="M12 8C9.79 8 8 9.79 8 12M16 12C16 9.79 14.21 8 12 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <!-- Pulse animation -->
-                    <div class="absolute -inset-1 bg-gradient-to-r from-gold to-amber-400 rounded-2xl opacity-30 blur group-hover:opacity-50 transition-opacity duration-300 animate-pulse"></div>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-2 mb-1">
-                        <h4 class="font-bold text-navy">AI Health Insight</h4>
-                        <span class="px-2 py-0.5 text-xs font-semibold bg-gradient-to-r from-gold/20 to-amber-100 text-amber-700 rounded-full">LIVE</span>
-                    </div>
-                    <p class="text-sm text-gray-600 line-clamp-2">Your recovery is progressing well! Based on your activity data, consider increasing your daily walk by 500 steps. Your vitals are within optimal range.</p>
-                    <div class="flex items-center gap-2 mt-3 text-gold text-sm font-semibold group-hover:text-amber-600 transition-colors">
-                        <span>View Full Analysis</span>
-                        <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
-                    </div>
-                </div>
-            </div>
+        <a href="tel:112" class="card p-4 flex items-center space-x-3 border-l-4 border-red-500">
+            <i class="fas fa-phone-alt text-red-600 text-xl"></i>
+            <span class="text-sm text-gray-700"><strong class="text-navy">In an emergency call 112</strong> or your local emergency number. This website is not an emergency service.</span>
         </a>
-        
-        <!-- Quick Actions -->
-        <div class="grid grid-cols-2 gap-4 mb-6">
-            <a href="/booking" class="btn-gold text-center flex items-center justify-center space-x-2">
-                <i class="fas fa-calendar-plus"></i>
-                <span>Book Consultation</span>
-            </a>
-            <a href="/instant-connect" class="btn-navy text-center flex items-center justify-center space-x-2">
-                <i class="fas fa-video"></i>
-                <span>Instant Connect</span>
-            </a>
-        </div>
-        
-        <!-- Premium Features Section -->
-        <div class="space-y-3">
-            <h4 class="font-bold text-navy flex items-center">
-                <i class="fas fa-star text-gold mr-2"></i>
-                PREMIUM FEATURES
-            </h4>
-            
-            <div class="grid grid-cols-3 gap-3">
-                <a href="/video" class="card p-3 text-center hover:shadow-lg transition-all">
-                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                        <i class="fas fa-video text-blue-600"></i>
-                    </div>
-                    <p class="text-xs font-semibold text-navy">HD Video</p>
-                    <p class="text-xs text-gray-500">Consult</p>
-                </a>
-                
-                <a href="/medisense" class="card p-3 text-center hover:shadow-lg transition-all">
-                    <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                        <i class="fas fa-brain text-purple-600"></i>
-                    </div>
-                    <p class="text-xs font-semibold text-navy">Symptom</p>
-                    <p class="text-xs text-gray-500">Check</p>
-                </a>
-                
-                <a href="/subscription" class="card p-3 text-center hover:shadow-lg transition-all">
-                    <div class="w-10 h-10 bg-gold/20 rounded-full flex items-center justify-center mx-auto mb-2">
-                        <i class="fas fa-crown text-gold"></i>
-                    </div>
-                    <p class="text-xs font-semibold text-navy">Premium</p>
-                    <p class="text-xs text-gray-500">Plans</p>
-                </a>
-            </div>
-        </div>
-        
-        <!-- Quick Links -->
-        <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-2">
-            <a href="/wellness-hub" class="flex-shrink-0 px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm font-medium">
-                <i class="fas fa-leaf mr-1"></i> Wellness
-            </a>
-            <a href="/family-hub" class="flex-shrink-0 px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">
-                <i class="fas fa-users mr-1"></i> Family
-            </a>
-            <a href="/rewards" class="flex-shrink-0 px-4 py-2 bg-amber-100 text-amber-700 rounded-full text-sm font-medium">
-                <i class="fas fa-gift mr-1"></i> Rewards
-            </a>
-            <a href="/health-analytics" class="flex-shrink-0 px-4 py-2 bg-purple-100 text-purple-700 rounded-full text-sm font-medium">
-                <i class="fas fa-chart-line mr-1"></i> Analytics
-            </a>
-        </div>
+        <p class="text-sm text-gray-600 text-center">Curious how the patient app could look? <a href="/dashboard" class="underline text-navy">See the example dashboard</a>.</p>
     </main>
-    
-    <!-- Floating Action Button -->
-    <a href="/emergency" class="floating-action">
-        <i class="fas fa-phone-alt"></i>
-    </a>
   `
-  
+
   return c.html(appShell(content, 'Home', 'home'))
 })
 
@@ -3729,7 +3401,7 @@ app.get('/care-team', (c) => {
   const content = `
     <header class="gradient-navy px-5 pt-12 pb-6">
         <h1 class="text-white text-xl font-bold mb-2">Your Care Team</h1>
-        <p class="text-gold">German Board-Certified Specialists</p>
+        <p class="text-gold">Doctors you can book</p>
     </header>
     
     <main class="px-5 py-6 space-y-4">
@@ -3746,22 +3418,19 @@ app.get('/care-team', (c) => {
                                 <p class="text-sm text-gold">${doc.specialization}</p>
                                 <p class="text-xs text-gray-500">${doc.title}</p>
                             </div>
-                            ${doc.available ? '<span class="w-3 h-3 bg-green-500 rounded-full pulse"></span>' : ''}
                         </div>
                         
                         <div class="flex items-center space-x-4 mt-3 text-xs text-gray-500">
-                            <span><i class="fas fa-star text-gold mr-1"></i>${doc.rating}</span>
-                            <span><i class="fas fa-comment mr-1"></i>${doc.total_reviews} reviews</span>
                             <span><i class="fas fa-clock mr-1"></i>${doc.experience_years}y exp</span>
                         </div>
                         
                         <div class="flex space-x-2 mt-4">
-                            <button class="btn-gold text-xs py-2 px-4 flex-1">
-                                <i class="fas fa-video mr-1"></i> Video Call
-                            </button>
-                            <button class="btn-outline text-xs py-2 px-4 flex-1">
-                                <i class="fas fa-comment mr-1"></i> Message
-                            </button>
+                            <a href="/booking?doctor=${doc.id}" class="btn-gold text-xs text-center py-2 px-4 flex-1">
+                                <i class="fas fa-calendar-check mr-1"></i> Book
+                            </a>
+                            <a href="/doctor/${doc.id}" class="btn-outline text-xs text-center py-2 px-4 flex-1">
+                                <i class="fas fa-user-md mr-1"></i> Profile
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -3852,7 +3521,7 @@ app.get('/messages', (c) => {
                 </div>
                 <div>
                     <h4 class="font-bold text-navy">SelectCare AI Assistant</h4>
-                    <p class="text-sm text-gray-600 mt-1">Hi! I'm here 24/7 to answer questions about your recovery, medications, or appointments. How can I help?</p>
+                    <p class="text-sm text-gray-600 mt-1">Hi! I can answer questions about your recovery, medications, or appointments. How can I help?</p>
                     <button class="btn-gold text-sm mt-3">Start Chat</button>
                 </div>
             </div>
@@ -3948,7 +3617,7 @@ app.get('/profile', (c) => {
             <a href="/support" class="flex items-center justify-between p-4">
                 <div class="flex items-center space-x-3">
                     <i class="fas fa-headset text-gold w-6"></i>
-                    <span class="font-medium text-navy">24/7 Support</span>
+                    <span class="font-medium text-navy">Support</span>
                 </div>
                 <i class="fas fa-chevron-right text-gray-400"></i>
             </a>
@@ -3981,114 +3650,35 @@ app.get('/telemedicine', (c) => {
     <header class="gradient-navy px-5 pt-12 pb-6">
         <a href="/" class="text-white mb-4 inline-block"><i class="fas fa-arrow-left mr-2"></i>Back</a>
         <h1 class="text-white text-xl font-bold">Telemedicine</h1>
-        <p class="text-gold">Connect with your care team</p>
+        <p class="text-gold">Talk to a doctor by video</p>
     </header>
-    
-    <main class="px-5 py-6 space-y-6">
-        <!-- Upcoming Video Calls -->
-        <div>
-            <h3 class="font-bold text-navy mb-3">Upcoming Sessions</h3>
-            <div class="card p-4 border-l-4 border-gold">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-3">
-                        <div class="avatar">KM</div>
-                        <div>
-                            <p class="font-bold text-navy">Dr. K. Müller</p>
-                            <p class="text-sm text-gray-500">Cardiology Follow-up</p>
-                            <p class="text-xs text-gold mt-1"><i class="fas fa-clock mr-1"></i>Oct 22, 10:00 AM</p>
-                        </div>
-                    </div>
-                    <button class="btn-gold py-2 px-4">
-                        <i class="fas fa-video mr-1"></i> Join
-                    </button>
-                </div>
-            </div>
+
+    <main class="px-5 py-6 space-y-6 max-w-3xl mx-auto">
+        <div class="grid sm:grid-cols-2 gap-4">
+            <a href="/video" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
+                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-video text-gold"></i></span>
+                <span><span class="block font-bold text-navy">Video consultation</span><span class="block text-sm text-gray-600">Enter your booking code or join the online waiting room.</span></span>
+            </a>
+            <a href="/booking" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
+                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-calendar-plus text-gold"></i></span>
+                <span><span class="block font-bold text-navy">Book an appointment</span><span class="block text-sm text-gray-600">Choose a doctor and a free time.</span></span>
+            </a>
+            <a href="/instant-doctor" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
+                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-user-clock text-gold"></i></span>
+                <span><span class="block font-bold text-navy">Who is online now</span><span class="block text-sm text-gray-600">See whether a doctor is taking calls.</span></span>
+            </a>
+            <a href="/account" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
+                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-folder-open text-gold"></i></span>
+                <span><span class="block font-bold text-navy">My appointments</span><span class="block text-sm text-gray-600">Sign in to see your visits and documents.</span></span>
+            </a>
         </div>
-        
-        <!-- Quick Connect -->
-        <div>
-            <h3 class="font-bold text-navy mb-3">Quick Connect</h3>
-            <div class="grid grid-cols-2 gap-4">
-                <button class="card p-6 text-center">
-                    <div class="w-16 h-16 mx-auto bg-red-100 rounded-full flex items-center justify-center mb-3">
-                        <i class="fas fa-phone-alt text-red-600 text-2xl"></i>
-                    </div>
-                    <p class="font-semibold text-navy">Emergency</p>
-                    <p class="text-xs text-gray-500">24/7 Hotline</p>
-                </button>
-                <button class="card p-6 text-center">
-                    <div class="w-16 h-16 mx-auto bg-gold/20 rounded-full flex items-center justify-center mb-3">
-                        <i class="fas fa-user-md text-gold text-2xl"></i>
-                    </div>
-                    <p class="font-semibold text-navy">On-Call Doctor</p>
-                    <p class="text-xs text-gray-500">Available Now</p>
-                </button>
-            </div>
-        </div>
-        
-        <!-- Remote Monitoring -->
-        <div class="card p-4">
-            <h3 class="font-bold text-navy mb-4 flex items-center">
-                <i class="fas fa-heartbeat text-gold mr-2"></i>
-                Remote Monitoring Status
-            </h3>
-            <div class="grid grid-cols-2 gap-4">
-                <div class="bg-green-50 p-3 rounded-lg">
-                    <p class="text-xs text-gray-500">Heart Rate</p>
-                    <p class="text-xl font-bold text-navy">72 <span class="text-sm font-normal">bpm</span></p>
-                    <p class="text-xs text-green-600"><i class="fas fa-check-circle mr-1"></i>Normal</p>
-                </div>
-                <div class="bg-green-50 p-3 rounded-lg">
-                    <p class="text-xs text-gray-500">Blood Pressure</p>
-                    <p class="text-xl font-bold text-navy">120/80</p>
-                    <p class="text-xs text-green-600"><i class="fas fa-check-circle mr-1"></i>Normal</p>
-                </div>
-                <div class="bg-green-50 p-3 rounded-lg">
-                    <p class="text-xs text-gray-500">SpO2</p>
-                    <p class="text-xl font-bold text-navy">98%</p>
-                    <p class="text-xs text-green-600"><i class="fas fa-check-circle mr-1"></i>Normal</p>
-                </div>
-                <div class="bg-yellow-50 p-3 rounded-lg">
-                    <p class="text-xs text-gray-500">Activity</p>
-                    <p class="text-xl font-bold text-navy">3,200</p>
-                    <p class="text-xs text-yellow-600"><i class="fas fa-info-circle mr-1"></i>Below target</p>
-                </div>
-            </div>
-            <p class="text-xs text-gray-500 mt-3 text-center">Last synced: 10 minutes ago</p>
-        </div>
-        
-        <!-- Health Devices -->
-        <div class="card p-4">
-            <h3 class="font-bold text-navy mb-3">Connected Devices</h3>
-            <div class="space-y-3">
-                <div class="flex items-center justify-between p-3 bg-cream rounded-lg">
-                    <div class="flex items-center space-x-3">
-                        <i class="fas fa-watch text-gold text-xl"></i>
-                        <div>
-                            <p class="font-medium text-navy">Apple Watch</p>
-                            <p class="text-xs text-green-600">Connected</p>
-                        </div>
-                    </div>
-                    <i class="fas fa-check-circle text-green-500"></i>
-                </div>
-                <div class="flex items-center justify-between p-3 bg-cream rounded-lg">
-                    <div class="flex items-center space-x-3">
-                        <i class="fas fa-weight text-gold text-xl"></i>
-                        <div>
-                            <p class="font-medium text-navy">Smart Scale</p>
-                            <p class="text-xs text-green-600">Connected</p>
-                        </div>
-                    </div>
-                    <i class="fas fa-check-circle text-green-500"></i>
-                </div>
-                <button class="w-full p-3 border-2 border-dashed border-gold rounded-lg text-gold font-medium">
-                    <i class="fas fa-plus mr-2"></i>Add Device
-                </button>
-            </div>
-        </div>
+        <a href="tel:112" class="card p-4 flex items-center space-x-3 border-l-4 border-red-500">
+            <i class="fas fa-phone-alt text-red-600 text-xl"></i>
+            <span class="text-sm text-gray-700"><strong class="text-navy">In an emergency call 112</strong> or your local emergency number. This website is not an emergency service.</span>
+        </a>
     </main>
   `
-  
+
   return c.html(appShell(content, 'Telemedicine', 'home'))
 })
 
@@ -4100,119 +3690,33 @@ app.get('/health-analytics', (c) => {
   const content = `
     <header class="gradient-navy px-5 pt-12 pb-6">
         <a href="/" class="text-white mb-4 inline-block"><i class="fas fa-arrow-left mr-2"></i>Back</a>
-        <h1 class="text-white text-xl font-bold">AI Health Analytics</h1>
-        <p class="text-gold">Evidence-based insights</p>
+        <h1 class="text-white text-xl font-bold">Your health at a glance</h1>
+        <p class="text-gold">What you can use here today</p>
     </header>
-    
-    <main class="px-5 py-6 space-y-6">
-        <!-- Risk Score -->
-        <div class="card p-6 text-center">
-            <h3 class="font-bold text-navy mb-4">Overall Health Score</h3>
-            <div class="relative w-32 h-32 mx-auto mb-4">
-                <svg class="progress-ring w-32 h-32" viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" r="45" fill="none" stroke="#E5E7EB" stroke-width="8"/>
-                    <circle class="progress-ring-circle" cx="50" cy="50" r="45" fill="none" stroke="#22C55E" stroke-width="8" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="42"/>
-                </svg>
-                <div class="absolute inset-0 flex flex-col items-center justify-center">
-                    <span class="text-4xl font-bold text-navy">85</span>
-                    <span class="text-sm text-gray-500">/ 100</span>
-                </div>
-            </div>
-            <p class="text-green-600 font-semibold"><i class="fas fa-arrow-up mr-1"></i>+5 points this week</p>
+
+    <main class="px-5 py-6 space-y-6 max-w-3xl mx-auto">
+        <div class="grid sm:grid-cols-2 gap-4">
+            <a href="/medisense" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
+                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-brain text-gold"></i></span>
+                <span><span class="block font-bold text-navy">Check your symptoms</span><span class="block text-sm text-gray-600">See how soon you should get help.</span></span>
+            </a>
+            <a href="/calculators" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
+                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-calculator text-gold"></i></span>
+                <span><span class="block font-bold text-navy">Health calculators</span><span class="block text-sm text-gray-600">Work out BMI, calories and other values.</span></span>
+            </a>
+            <a href="/account" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
+                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-folder-open text-gold"></i></span>
+                <span><span class="block font-bold text-navy">My documents</span><span class="block text-sm text-gray-600">Sign in to see your visits and documents.</span></span>
+            </a>
+            <a href="/booking" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
+                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-calendar-plus text-gold"></i></span>
+                <span><span class="block font-bold text-navy">Ask a doctor</span><span class="block text-sm text-gray-600">Have your results explained in a consultation.</span></span>
+            </a>
         </div>
-        
-        <!-- AI Insights -->
-        <div>
-            <h3 class="font-bold text-navy mb-3 flex items-center">
-                <i class="fas fa-brain text-gold mr-2"></i>
-                AI Risk Analysis
-            </h3>
-            <div class="space-y-3">
-                <div class="ai-insight">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="font-semibold text-navy">Cardiovascular Risk</span>
-                        <span class="text-green-600 font-bold">Low</span>
-                    </div>
-                    <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
-                        <div class="h-full bg-green-500 rounded-full" style="width: 15%"></div>
-                    </div>
-                    <p class="text-sm text-gray-600 mt-2">Your heart health indicators are excellent. Continue with current lifestyle.</p>
-                </div>
-                
-                <div class="ai-insight">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="font-semibold text-navy">Metabolic Health</span>
-                        <span class="text-yellow-600 font-bold">Moderate</span>
-                    </div>
-                    <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
-                        <div class="h-full bg-yellow-500 rounded-full" style="width: 45%"></div>
-                    </div>
-                    <p class="text-sm text-gray-600 mt-2">Blood sugar levels improving. Consider reducing carbohydrate intake further.</p>
-                </div>
-                
-                <div class="ai-insight">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="font-semibold text-navy">Recovery Progress</span>
-                        <span class="text-green-600 font-bold">Excellent</span>
-                    </div>
-                    <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
-                        <div class="h-full bg-green-500 rounded-full" style="width: 85%"></div>
-                    </div>
-                    <p class="text-sm text-gray-600 mt-2">Post-operative recovery is ahead of schedule. 25% faster than average.</p>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Evidence-Based Recommendations -->
-        <div>
-            <h3 class="font-bold text-navy mb-3 flex items-center">
-                <i class="fas fa-lightbulb text-gold mr-2"></i>
-                Evidence-Based Recommendations
-            </h3>
-            <div class="space-y-3">
-                <div class="card p-4">
-                    <div class="flex items-start space-x-3">
-                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-walking text-blue-600"></i>
-                        </div>
-                        <div>
-                            <p class="font-semibold text-navy">Increase Daily Steps</p>
-                            <p class="text-sm text-gray-600">Studies show 7,500+ daily steps improve post-bariatric outcomes by 23%</p>
-                            <p class="text-xs text-gold mt-1">Source: NIH Clinical Guidelines 2024</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="card p-4">
-                    <div class="flex items-start space-x-3">
-                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-apple-alt text-green-600"></i>
-                        </div>
-                        <div>
-                            <p class="font-semibold text-navy">Protein Timing</p>
-                            <p class="text-sm text-gray-600">Consuming protein within 30 min post-exercise enhances recovery</p>
-                            <p class="text-xs text-gold mt-1">Source: ASMBS Guidelines</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="card p-4">
-                    <div class="flex items-start space-x-3">
-                        <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-moon text-purple-600"></i>
-                        </div>
-                        <div>
-                            <p class="font-semibold text-navy">Sleep Optimization</p>
-                            <p class="text-sm text-gray-600">7-9 hours of sleep accelerates surgical recovery by up to 40%</p>
-                            <p class="text-xs text-gold mt-1">Source: Sleep Medicine Reviews</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <p class="text-sm text-gray-600">Calculators and the symptom check give general information. They do not replace a doctor.</p>
     </main>
   `
-  
+
   return c.html(appShell(content, 'Health Analytics', 'home'))
 })
 
@@ -4222,13 +3726,13 @@ app.get('/packages', (c) => {
     <header class="gradient-navy px-5 pt-12 pb-6">
         <a href="/" class="text-white mb-4 inline-block"><i class="fas fa-arrow-left mr-2"></i>Back</a>
         <h1 class="text-white text-xl font-bold">Care Packages</h1>
-        <p class="text-gold">German Excellence at Unbeatable Value</p>
+        <p class="text-gold">Surgery, stay and follow-up in one package</p>
     </header>
     
     <main class="px-5 py-6 space-y-6">
         ${CARE_PACKAGES.map(pkg => `
             <div class="card overflow-hidden ${pkg.popular ? 'ring-2 ring-gold' : ''}">
-                ${pkg.popular ? '<div class="bg-gold text-navy text-center py-1 text-sm font-bold">MOST POPULAR</div>' : ''}
+                ${pkg.popular ? '<div class="bg-gold text-navy text-center py-1 text-sm font-bold">RECOMMENDED</div>' : ''}
                 <div class="p-5">
                     <div class="flex justify-between items-start mb-4">
                         <div>
@@ -4258,9 +3762,7 @@ app.get('/packages', (c) => {
                         <span><i class="fas fa-bed mr-1"></i>${pkg.recovery_days} days recovery</span>
                     </div>
                     
-                    <button class="btn-gold w-full">
-                        Select Package
-                    </button>
+                    <a href="/booking" class="btn-gold w-full block text-center">Book a consultation</a>
                 </div>
             </div>
         `).join('')}
@@ -4271,7 +3773,7 @@ app.get('/packages', (c) => {
                 <i class="fas fa-cogs text-gold text-3xl mb-3"></i>
                 <h3 class="font-bold text-navy">Custom Package</h3>
                 <p class="text-sm text-gray-600 mt-2">Need something tailored? Our team will create a personalized care plan for you.</p>
-                <button class="btn-outline mt-4">Request Custom Quote</button>
+                <a href="/booking" class="btn-outline mt-4 inline-block">Book a consultation</a>
             </div>
         </div>
     </main>
@@ -4325,9 +3827,6 @@ app.get('/wellness', (c) => {
                         <div class="flex justify-between items-start mb-2">
                             <div>
                                 <h4 class="font-bold text-navy">${acc.name}</h4>
-                                <div class="flex items-center mt-1">
-                                    ${Array(5).fill(0).map((_, i) => `<i class="fas fa-star text-${i < Math.floor(acc.rating) ? 'gold' : 'gray-300'} text-xs"></i>`).join('')}
-                                </div>
                             </div>
                             <div class="text-right">
                                 <p class="font-bold text-navy">€${acc.price_per_night}</p>
@@ -4632,7 +4131,7 @@ app.get('/compose', (c) => {
                 <option value="dr-weber">Dr. L. Weber - Orthopedics</option>
                 <option value="dr-muller">Dr. K. Müller - Cardiology</option>
                 <option value="care-coordinator">Care Coordinator</option>
-                <option value="support">24/7 Support Team</option>
+                <option value="support">Support Team</option>
             </select>
         </div>
         
@@ -4777,348 +4276,8 @@ app.get('/compose', (c) => {
 })
 
 // Patient Onboarding Page
-app.get('/onboarding', (c) => {
-  const step = parseInt(c.req.query('step') || '1')
-  
-  const steps = [
-    { title: 'Welcome', icon: 'hand-sparkles' },
-    { title: 'Personal Info', icon: 'user' },
-    { title: 'Medical History', icon: 'file-medical' },
-    { title: 'Treatment Goals', icon: 'bullseye' },
-    { title: 'Connect Devices', icon: 'mobile-alt' },
-    { title: 'Complete', icon: 'check-circle' }
-  ]
-  
-  const content = `
-    <header class="gradient-navy px-5 pt-12 pb-6">
-        <div class="flex items-center justify-between mb-4">
-            ${step > 1 ? '<a href="/onboarding?step=' + (step-1) + '" class="text-white"><i class="fas fa-arrow-left"></i></a>' : '<div></div>'}
-            <span class="text-white/60 text-sm">Step ${step} of ${steps.length}</span>
-            <div></div>
-        </div>
-        <h1 class="text-white text-xl font-bold">${steps[step-1].title}</h1>
-        
-        <!-- Progress Bar -->
-        <div class="flex space-x-2 mt-4">
-            ${steps.map((s, i) => `
-                <div class="flex-1 h-1 rounded-full ${i < step ? 'bg-gold' : 'bg-white/20'}"></div>
-            `).join('')}
-        </div>
-    </header>
-    
-    <main class="px-5 py-6">
-        ${step === 1 ? `
-            <div class="text-center py-8">
-                <div class="w-24 h-24 mx-auto bg-gold rounded-full flex items-center justify-center mb-6">
-                    <i class="fas fa-hand-sparkles text-navy text-4xl"></i>
-                </div>
-                <h2 class="text-2xl font-bold text-navy mb-4">Welcome to SelectCareOS™</h2>
-                <p class="text-gray-600 mb-8">Your journey to better health starts here. We'll guide you through setting up your profile.</p>
-                
-                <div class="space-y-4 text-left mb-8">
-                    <div class="flex items-start space-x-3">
-                        <div class="w-8 h-8 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-lock text-gold text-sm"></i>
-                        </div>
-                        <div>
-                            <p class="font-semibold text-navy">End-to-End Encrypted</p>
-                            <p class="text-sm text-gray-500">All communications are secure</p>
-                        </div>
-                    </div>
-                    <div class="flex items-start space-x-3">
-                        <div class="w-8 h-8 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-user-md text-gold text-sm"></i>
-                        </div>
-                        <div>
-                            <p class="font-semibold text-navy">German Board-Certified Doctors</p>
-                            <p class="text-sm text-gray-500">Access to world-class medical expertise</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <a href="/onboarding?step=2" class="btn-gold w-full py-4 block text-center font-semibold" style="background:#C9A227;color:#001F3F;border-radius:12px;">
-                    Get Started <i class="fas fa-arrow-right ml-2"></i>
-                </a>
-            </div>
-        ` : step === 2 ? `
-            <form class="space-y-4">
-                <div class="card p-4">
-                    <label class="block text-sm text-gray-500 mb-2">Full Name *</label>
-                    <input type="text" placeholder="First and last name" class="w-full p-3 border rounded-xl">
-                </div>
-                <div class="card p-4">
-                    <label class="block text-sm text-gray-500 mb-2">Email *</label>
-                    <input type="email" placeholder="john@example.com" class="w-full p-3 border rounded-xl">
-                </div>
-                <div class="card p-4">
-                    <label class="block text-sm text-gray-500 mb-2">Phone Number *</label>
-                    <input type="tel" placeholder="+49 123 456 7890" class="w-full p-3 border rounded-xl">
-                </div>
-                <div class="card p-4">
-                    <label class="block text-sm text-gray-500 mb-2">Date of Birth *</label>
-                    <input type="date" class="w-full p-3 border rounded-xl">
-                </div>
-                <div class="card p-4">
-                    <label class="block text-sm text-gray-500 mb-2">Gender</label>
-                    <select class="w-full p-3 border rounded-xl">
-                        <option>Select...</option>
-                        <option>Male</option>
-                        <option>Female</option>
-                        <option>Other</option>
-                        <option>Prefer not to say</option>
-                    </select>
-                </div>
-                <div class="card p-4">
-                    <label class="block text-sm text-gray-500 mb-2">Country of Residence</label>
-                    <select class="w-full p-3 border rounded-xl">
-                        <option>Select...</option>
-                        <option>Germany</option>
-                        <option>United Kingdom</option>
-                        <option>Austria</option>
-                        <option>Switzerland</option>
-                        <option>Netherlands</option>
-                        <option>Other EU Country</option>
-                        <option>GCC Country</option>
-                        <option>Other</option>
-                    </select>
-                </div>
-                
-                <a href="/onboarding?step=3" class="btn-gold w-full py-4 block text-center font-semibold mt-6" style="background:#C9A227;color:#001F3F;border-radius:12px;">
-                    Continue <i class="fas fa-arrow-right ml-2"></i>
-                </a>
-            </form>
-        ` : step === 3 ? `
-            <form class="space-y-4">
-                <div class="card p-4">
-                    <label class="block text-sm text-gray-500 mb-2">Current Height (cm)</label>
-                    <input type="number" placeholder="175" class="w-full p-3 border rounded-xl">
-                </div>
-                <div class="card p-4">
-                    <label class="block text-sm text-gray-500 mb-2">Current Weight (kg)</label>
-                    <input type="number" placeholder="90" class="w-full p-3 border rounded-xl">
-                </div>
-                <div class="card p-4">
-                    <label class="block text-sm text-gray-500 mb-3">Existing Conditions</label>
-                    <div class="space-y-2">
-                        <label class="flex items-center space-x-3">
-                            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-gold">
-                            <span>Diabetes</span>
-                        </label>
-                        <label class="flex items-center space-x-3">
-                            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-gold">
-                            <span>Hypertension</span>
-                        </label>
-                        <label class="flex items-center space-x-3">
-                            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-gold">
-                            <span>Heart Disease</span>
-                        </label>
-                        <label class="flex items-center space-x-3">
-                            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-gold">
-                            <span>Sleep Apnea</span>
-                        </label>
-                        <label class="flex items-center space-x-3">
-                            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-gold">
-                            <span>Joint Problems</span>
-                        </label>
-                    </div>
-                </div>
-                <div class="card p-4">
-                    <label class="block text-sm text-gray-500 mb-2">Current Medications</label>
-                    <textarea placeholder="List any medications you are currently taking..." rows="3" class="w-full p-3 border rounded-xl"></textarea>
-                </div>
-                <div class="card p-4">
-                    <label class="block text-sm text-gray-500 mb-2">Allergies</label>
-                    <textarea placeholder="List any known allergies..." rows="2" class="w-full p-3 border rounded-xl"></textarea>
-                </div>
-                
-                <a href="/onboarding?step=4" class="btn-gold w-full py-4 block text-center font-semibold mt-6" style="background:#C9A227;color:#001F3F;border-radius:12px;">
-                    Continue <i class="fas fa-arrow-right ml-2"></i>
-                </a>
-            </form>
-        ` : step === 4 ? `
-            <form class="space-y-4">
-                <div class="card p-4">
-                    <label class="block text-sm text-gray-500 mb-3">Interested Treatments</label>
-                    <div class="space-y-2">
-                        <label class="flex items-center space-x-3">
-                            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-gold">
-                            <span>Bariatric Surgery (Weight Loss)</span>
-                        </label>
-                        <label class="flex items-center space-x-3">
-                            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-gold">
-                            <span>Orthopedic Surgery</span>
-                        </label>
-                        <label class="flex items-center space-x-3">
-                            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-gold">
-                            <span>Aesthetic Surgery</span>
-                        </label>
-                        <label class="flex items-center space-x-3">
-                            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-gold">
-                            <span>Anti-Aging & Longevity</span>
-                        </label>
-                        <label class="flex items-center space-x-3">
-                            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-gold">
-                            <span>Cardiology</span>
-                        </label>
-                        <label class="flex items-center space-x-3">
-                            <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-gold">
-                            <span>Wellness & Recovery Programs</span>
-                        </label>
-                    </div>
-                </div>
-                
-                <div class="card p-4">
-                    <label class="block text-sm text-gray-500 mb-3">Preferred Care Package</label>
-                    <div class="space-y-3">
-                        <label class="block p-4 border rounded-xl cursor-pointer hover:border-gold">
-                            <input type="radio" name="package" value="essential" class="sr-only peer">
-                            <div class="peer-checked:text-gold">
-                                <p class="font-bold">SELECTCARE™ Essential</p>
-                                <p class="text-sm text-gray-500">€6,500 - €12,000</p>
-                            </div>
-                        </label>
-                        <label class="block p-4 border rounded-xl cursor-pointer hover:border-gold border-gold bg-gold/5">
-                            <input type="radio" name="package" value="plus" class="sr-only peer" checked>
-                            <div class="peer-checked:text-gold">
-                                <p class="font-bold">SELECTCARE+™ Plus <span class="text-xs bg-gold text-navy px-2 py-0.5 rounded-full ml-2">Popular</span></p>
-                                <p class="text-sm text-gray-500">€12,000 - €22,000</p>
-                            </div>
-                        </label>
-                        <label class="block p-4 border rounded-xl cursor-pointer hover:border-gold">
-                            <input type="radio" name="package" value="crown" class="sr-only peer">
-                            <div class="peer-checked:text-gold">
-                                <p class="font-bold">SELECTCROWN™ Luxury</p>
-                                <p class="text-sm text-gray-500">€22,000 - €35,000</p>
-                            </div>
-                        </label>
-                    </div>
-                </div>
-                
-                <div class="card p-4">
-                    <label class="block text-sm text-gray-500 mb-2">Target Treatment Date</label>
-                    <select class="w-full p-3 border rounded-xl">
-                        <option>As soon as possible</option>
-                        <option>Within 1 month</option>
-                        <option>Within 3 months</option>
-                        <option>Within 6 months</option>
-                        <option>Just exploring options</option>
-                    </select>
-                </div>
-                
-                <a href="/onboarding?step=5" class="btn-gold w-full py-4 block text-center font-semibold mt-6" style="background:#C9A227;color:#001F3F;border-radius:12px;">
-                    Continue <i class="fas fa-arrow-right ml-2"></i>
-                </a>
-            </form>
-        ` : step === 5 ? `
-            <div class="space-y-6">
-                <div class="text-center mb-6">
-                    <div class="w-16 h-16 mx-auto bg-gold/20 rounded-full flex items-center justify-center mb-4">
-                        <i class="fas fa-mobile-alt text-gold text-2xl"></i>
-                    </div>
-                    <h2 class="text-lg font-bold text-navy">Connect Your Health Devices</h2>
-                    <p class="text-sm text-gray-500 mt-2">Sync your wearables for better monitoring</p>
-                </div>
-                
-                <div class="space-y-3">
-                    <button onclick="connectDevice('apple')" class="card p-4 w-full flex items-center justify-between hover:border-gold">
-                        <div class="flex items-center space-x-4">
-                            <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center">
-                                <i class="fab fa-apple text-2xl"></i>
-                            </div>
-                            <div class="text-left">
-                                <p class="font-semibold text-navy">Apple Health</p>
-                                <p class="text-xs text-gray-500">Heart rate, steps, sleep</p>
-                            </div>
-                        </div>
-                        <i class="fas fa-plus-circle text-gold text-xl"></i>
-                    </button>
-                    
-                    <button onclick="connectDevice('google')" class="card p-4 w-full flex items-center justify-between hover:border-gold">
-                        <div class="flex items-center space-x-4">
-                            <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center">
-                                <i class="fab fa-google text-2xl"></i>
-                            </div>
-                            <div class="text-left">
-                                <p class="font-semibold text-navy">Google Fit</p>
-                                <p class="text-xs text-gray-500">Activity, heart rate</p>
-                            </div>
-                        </div>
-                        <i class="fas fa-plus-circle text-gold text-xl"></i>
-                    </button>
-                    
-                    <button onclick="connectDevice('fitbit')" class="card p-4 w-full flex items-center justify-between hover:border-gold">
-                        <div class="flex items-center space-x-4">
-                            <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-heartbeat text-2xl text-pink-500"></i>
-                            </div>
-                            <div class="text-left">
-                                <p class="font-semibold text-navy">Fitbit</p>
-                                <p class="text-xs text-gray-500">All health metrics</p>
-                            </div>
-                        </div>
-                        <i class="fas fa-plus-circle text-gold text-xl"></i>
-                    </button>
-                </div>
-                
-                <div class="text-center mt-8">
-                    <a href="/onboarding?step=6" class="btn-gold w-full py-4 block text-center font-semibold" style="background:#C9A227;color:#001F3F;border-radius:12px;">
-                        Continue <i class="fas fa-arrow-right ml-2"></i>
-                    </a>
-                    <a href="/onboarding?step=6" class="text-gray-500 text-sm mt-4 block">Skip for now</a>
-                </div>
-            </div>
-            
-            <script>
-                function connectDevice(type) {
-                    alert('Connecting to ' + type + '...');
-                }
-            </script>
-        ` : `
-            <div class="text-center py-8">
-                <div class="w-24 h-24 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-6">
-                    <i class="fas fa-check text-green-600 text-4xl"></i>
-                </div>
-                <h2 class="text-2xl font-bold text-navy mb-4">You're All Set!</h2>
-                <p class="text-gray-600 mb-8">Your profile is complete. You're ready to start your journey with SelectCareOS™.</p>
-                
-                <div class="card p-4 mb-6 text-left">
-                    <h4 class="font-bold text-navy mb-3">What's Next?</h4>
-                    <div class="space-y-3">
-                        <div class="flex items-center space-x-3">
-                            <div class="w-8 h-8 bg-gold/20 rounded-full flex items-center justify-center">
-                                <span class="text-gold font-bold text-sm">1</span>
-                            </div>
-                            <p class="text-sm text-gray-600">Book a free consultation with our specialists</p>
-                        </div>
-                        <div class="flex items-center space-x-3">
-                            <div class="w-8 h-8 bg-gold/20 rounded-full flex items-center justify-center">
-                                <span class="text-gold font-bold text-sm">2</span>
-                            </div>
-                            <p class="text-sm text-gray-600">Get a personalized treatment plan</p>
-                        </div>
-                        <div class="flex items-center space-x-3">
-                            <div class="w-8 h-8 bg-gold/20 rounded-full flex items-center justify-center">
-                                <span class="text-gold font-bold text-sm">3</span>
-                            </div>
-                            <p class="text-sm text-gray-600">Begin your transformation journey</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <a href="/" class="btn-gold w-full py-4 block text-center font-semibold" style="background:#C9A227;color:#001F3F;border-radius:12px;">
-                    Go to Dashboard <i class="fas fa-arrow-right ml-2"></i>
-                </a>
-                
-                <a href="/booking" class="btn-outline w-full py-4 block text-center font-semibold mt-3" style="border:2px solid #C9A227;color:#C9A227;border-radius:12px;">
-                    Book Consultation
-                </a>
-            </div>
-        `}
-    </main>
-  `
-  
-  return c.html(appShell(content, 'Welcome', 'home'))
-})
+// The old sign-up wizard collected details and saved nothing. The patient account is the real one.
+app.get('/onboarding', (c) => c.redirect('/account'))
 
 // Admin Dashboard - serves page directly (no redirect)
 app.get('/admin', async (c) => {
@@ -5147,6 +4306,12 @@ app.get('/doctors', async (c) => {
   return c.html(doctorsPage(c))
 })
 
+// Alias for doctor dashboard
+app.get('/doctor/dashboard', async (c) => {
+  const { doctorDashboardPage } = await import('./pages/doctor-dashboard')
+  return c.html(doctorDashboardPage(c))
+})
+
 // Individual Doctor Profile Page
 app.get('/doctor/:id', async (c) => {
   const { doctorProfilePage } = await import('./pages/doctor-profile')
@@ -5154,7 +4319,7 @@ app.get('/doctor/:id', async (c) => {
   return c.html(doctorProfilePage(doctorId))
 })
 
-// Instant Doctor Access - 24/7 Emergency Consultation
+// Talk to a doctor by video
 app.get('/instant-doctor', async (c) => {
   const { instantDoctorPage } = await import('./pages/instant-doctor')
   return c.html(instantDoctorPage(c))
@@ -5183,11 +4348,6 @@ app.get('/doctor-dashboard', async (c) => {
   return c.html(doctorDashboardPage(c))
 })
 
-// Alias for doctor dashboard
-app.get('/doctor/dashboard', async (c) => {
-  const { doctorDashboardPage } = await import('./pages/doctor-dashboard')
-  return c.html(doctorDashboardPage(c))
-})
 
 app.get('/dr', async (c) => {
   const { doctorDashboardPage } = await import('./pages/doctor-dashboard')
@@ -5232,15 +4392,8 @@ app.get('/shop', async (c) => {
 })
 
 // AI Health Concierge
-app.get('/ai-concierge', async (c) => {
-  const { aiConciergePage } = await import('./pages/ai-concierge')
-  return c.html(aiConciergePage())
-})
-
-app.get('/ai', async (c) => {
-  const { aiConciergePage } = await import('./pages/ai-concierge')
-  return c.html(aiConciergePage())
-})
+// The AI Concierge was only a sample chat with a made-up patient. The symptom check is the one that works.
+for (const old of ['/ai-concierge', '/ai']) app.get(old, (c) => c.redirect('/medisense' + new URL(c.req.url).search))
 
 // Daily Wellness Hub
 app.get('/daily-wellness', async (c) => {
@@ -5767,11 +4920,6 @@ app.get('/api/services/packages', async (c) => {
   return c.json({ success: true, data: CARE_PACKAGES_DETAILED })
 })
 
-app.get('/api/services/testimonials', async (c) => {
-  const { TESTIMONIALS } = await import('./pages/services')
-  return c.json({ success: true, data: TESTIMONIALS })
-})
-
 app.get('/api/services/procedures', async (c) => {
   const { TREATMENT_PROCEDURES } = await import('./pages/services')
   return c.json({ success: true, data: TREATMENT_PROCEDURES })
@@ -6099,7 +5247,7 @@ import healthCalculatorsRouter from './pages/health-calculators'
 import docsRouter from './routes/documentation'
 import { ehrRoutes } from './ehr/routes'
 import { ehrPage } from './ehr/page'
-import { documentationPortalPage, documentViewPage } from './pages/documentation'
+import { documentationPortalPage } from './pages/documentation'
 
 // Mount route handlers
 app.route('/api/payments', payments)
@@ -6132,85 +5280,11 @@ app.get('/health-calculators', (c) => c.redirect('/calculators'))
 app.route('/api/docs', docsRouter)
 app.get('/documentation', (c) => c.html(documentationPortalPage()))
 app.get('/docs', (c) => c.redirect('/documentation'))
-app.get('/docs/:docType', (c) => c.html(documentViewPage(c.req.param('docType'))))
+app.get('/docs/:docType', (c) => c.redirect(`/api/docs/${encodeURIComponent(c.req.param('docType'))}/pdf`))
 
 // ============================================================================
 // CONVERSION OPTIMIZATION ENDPOINTS
 // ============================================================================
-
-// Get urgency/scarcity data for subscription page
-app.get('/api/subscription/urgency', (c) => {
-  const now = new Date()
-  const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59)
-  const hoursLeft = Math.floor((endOfMonth.getTime() - now.getTime()) / (1000 * 60 * 60))
-  
-  return c.json({
-    success: true,
-    urgency: {
-      eliteSpotsLeft: Math.floor(Math.random() * 8) + 3,
-      totalEliteSpots: 50,
-      currentViewers: Math.floor(Math.random() * 20) + 15,
-      hoursUntilPriceIncrease: hoursLeft,
-      promotion: {
-        code: 'NEWYEAR2026',
-        discount: 40,
-        expiresAt: endOfMonth.toISOString(),
-        message: 'New Year Special: 40% off Elite membership!'
-      },
-      socialProof: {
-        signupsToday: Math.floor(Math.random() * 15) + 20,
-        recentUpgrade: 'Anna from Munich upgraded to Elite 5 minutes ago'
-      }
-    }
-  })
-})
-
-// Get personalized recommendations
-app.get('/api/recommendations/:userId', (c) => {
-  const userId = c.req.param('userId')
-  
-  return c.json({
-    success: true,
-    recommendations: {
-      products: [
-        {
-          id: 'vitamin-d',
-          name: 'Vitamin D3+K2',
-          reason: 'Essential for post-bariatric recovery',
-          discount: 15,
-          pointsBonus: 50
-        },
-        {
-          id: 'omega-3',
-          name: 'Omega-3 Fish Oil',
-          reason: 'Recommended by Dr. Schmidt for your nutrition plan',
-          discount: 10,
-          pointsBonus: 35
-        }
-      ],
-      services: [
-        {
-          id: 'consultation-package',
-          name: '3-Consultation Package',
-          originalPrice: 450,
-          discountedPrice: 337,
-          savings: 113,
-          reason: 'Based on your recovery timeline'
-        }
-      ],
-      upgrade: {
-        currentTier: 'plus',
-        suggestedTier: 'elite',
-        benefits: ['Unlimited consultations', 'Dedicated care manager', '5x SelectPoints'],
-        specialOffer: {
-          discount: 30,
-          code: 'POWERUSER30',
-          expiresIn: 48
-        }
-      }
-    }
-  })
-})
 
 // Track conversion events
 app.post('/api/analytics/conversion-event', async (c) => {

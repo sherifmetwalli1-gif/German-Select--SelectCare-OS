@@ -385,26 +385,6 @@ export const dailyWellnessPage = (lang: SupportedLanguage = 'en') => {
                     <p class="text-xs text-gray-600">Gratitude</p>
                 </a>
             </div>
-            
-            <!-- Premium Mindfulness -->
-            <div class="card p-4 mt-4 bg-navy text-white">
-                <div class="flex items-center gap-4">
-                    <div class="w-14 h-14 bg-gold/20 rounded-xl flex items-center justify-center">
-                        <i class="fas fa-spa text-gold text-xl"></i>
-                    </div>
-                    <div class="flex-1">
-                        <h4 class="font-bold">SelectMind Premium</h4>
-                        <p class="text-xs text-white/70">100+ guided meditations, sleep stories</p>
-                        <div class="flex items-center gap-2 mt-1">
-                            <span class="text-gold font-bold">€9.99/mo</span>
-                            <span class="text-xs bg-gold/20 text-gold px-2 py-0.5 rounded-full">7-day free trial</span>
-                        </div>
-                    </div>
-                </div>
-                <a href="/mindfulness" class="block w-full mt-3 text-center bg-gold text-navy py-2 rounded-lg text-sm font-bold">
-                    Explore All Sessions
-                </a>
-            </div>
         </div>
         
         <!-- Weekly Challenge -->

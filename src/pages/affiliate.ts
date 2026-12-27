@@ -65,9 +65,9 @@ export const affiliatePage = (c: Context) => {
 </head>
 <body class="bg-gray-50 min-h-screen">
     <!-- Header -->
-    <header class="gradient-header text-white py-8 px-8">
+    <header class="gradient-header text-white py-8 px-4 lg:px-8">
         <div class="max-w-7xl mx-auto">
-            <div class="flex justify-between items-center">
+            <div class="flex flex-wrap gap-4 justify-between items-center">
                 <div>
                     <h1 class="text-3xl font-bold flex items-center">
                         <i class="fas fa-handshake mr-3"></i>
@@ -103,9 +103,9 @@ export const affiliatePage = (c: Context) => {
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-8 py-8">
+    <main class="max-w-7xl mx-auto px-4 lg:px-8 py-8">
         <!-- Stats Cards -->
-        <div class="grid grid-cols-4 gap-6 mb-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
             <div class="card stat-card p-6">
                 <div class="flex justify-between items-start">
                     <div>
@@ -137,7 +137,6 @@ export const affiliatePage = (c: Context) => {
                     <div>
                         <p class="text-sm text-gray-500 font-medium">Conversion Rate</p>
                         <h3 class="text-3xl font-bold text-gray-800 mt-2" id="conversion-rate">0%</h3>
-                        <p class="text-sm text-gray-500 mt-2">Industry avg: 3.2%</p>
                     </div>
                     <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center">
                         <i class="fas fa-chart-line text-blue-600 text-2xl"></i>
@@ -162,11 +161,11 @@ export const affiliatePage = (c: Context) => {
         <!-- Affiliate Link Section -->
         <div class="card p-6 mb-8">
             <h3 class="text-lg font-semibold text-gray-800 mb-4">Your Affiliate Links</h3>
-            <div class="grid grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div>
                     <label class="block text-sm font-medium text-gray-600 mb-2">Main Referral Link</label>
                     <div class="link-box rounded-lg p-4 flex items-center justify-between">
-                        <code class="text-sm text-purple-700" id="main-link">Loading...</code>
+                        <code class="text-sm text-purple-700 min-w-0 break-all mr-3" id="main-link">Loading...</code>
                         <button onclick="copyLink('main-link')" class="copy-btn px-3 py-1 border border-purple-400 rounded text-purple-600 text-sm transition-all">
                             <i class="fas fa-copy mr-1"></i> Copy
                         </button>
@@ -177,7 +176,7 @@ export const affiliatePage = (c: Context) => {
                 <div>
                     <label class="block text-sm font-medium text-gray-600 mb-2">Short Link</label>
                     <div class="link-box rounded-lg p-4 flex items-center justify-between">
-                        <code class="text-sm text-purple-700" id="short-link">Loading...</code>
+                        <code class="text-sm text-purple-700 min-w-0 break-all mr-3" id="short-link">Loading...</code>
                         <button onclick="copyLink('short-link')" class="copy-btn px-3 py-1 border border-purple-400 rounded text-purple-600 text-sm transition-all">
                             <i class="fas fa-copy mr-1"></i> Copy
                         </button>
@@ -189,7 +188,7 @@ export const affiliatePage = (c: Context) => {
             <!-- UTM Builder -->
             <div class="mt-6 pt-6 border-t">
                 <h4 class="font-medium text-gray-700 mb-4">UTM Campaign Builder</h4>
-                <div class="grid grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-sm text-gray-600 mb-1">Campaign Source</label>
                         <input type="text" id="utm-source" placeholder="e.g., facebook" class="w-full px-3 py-2 border rounded-lg">
@@ -216,7 +215,7 @@ export const affiliatePage = (c: Context) => {
         </div>
 
         <!-- Charts Row -->
-        <div class="grid grid-cols-2 gap-6 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <div class="card p-6">
                 <h3 class="text-lg font-semibold text-gray-800 mb-4">Earnings Over Time</h3>
                 <canvas id="earnings-chart" height="200"></canvas>
@@ -229,14 +228,14 @@ export const affiliatePage = (c: Context) => {
         </div>
 
         <!-- Recent Referrals & Payouts -->
-        <div class="grid grid-cols-3 gap-6 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
             <!-- Recent Referrals -->
-            <div class="card p-6 col-span-2">
+            <div class="card p-6 lg:col-span-2">
                 <div class="flex justify-between items-center mb-4">
                     <h3 class="text-lg font-semibold text-gray-800">Recent Referrals</h3>
                     <button class="text-purple-600 text-sm hover:underline">View All</button>
                 </div>
-                <table class="w-full">
+                <div class="overflow-x-auto"><table class="w-full">
                     <thead>
                         <tr class="border-b">
                             <th class="text-left py-3 text-sm font-medium text-gray-500">Patient</th>
@@ -249,7 +248,7 @@ export const affiliatePage = (c: Context) => {
                     <tbody id="referrals-table">
                         <tr><td colspan="5" class="py-8 text-center text-gray-500">Loading referrals...</td></tr>
                     </tbody>
-                </table>
+                </table></div>
             </div>
             
             <!-- Payout History -->
@@ -264,7 +263,7 @@ export const affiliatePage = (c: Context) => {
         <!-- Commission Tiers -->
         <div class="card p-6 mb-8">
             <h3 class="text-lg font-semibold text-gray-800 mb-6">Commission Tiers</h3>
-            <div class="grid grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="border rounded-xl p-6 text-center">
                     <div class="w-16 h-16 bg-gray-100 rounded-full mx-auto flex items-center justify-center mb-4">
                         <i class="fas fa-medal text-gray-400 text-2xl"></i>
@@ -318,7 +317,7 @@ export const affiliatePage = (c: Context) => {
         <!-- Marketing Materials -->
         <div class="card p-6">
             <h3 class="text-lg font-semibold text-gray-800 mb-6">Marketing Materials</h3>
-            <div class="grid grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <div class="border rounded-lg p-4 text-center hover:border-purple-500 transition-all cursor-pointer">
                     <div class="w-full h-24 bg-gray-100 rounded mb-3 flex items-center justify-center">
                         <i class="fas fa-image text-gray-400 text-2xl"></i>
@@ -352,60 +351,22 @@ export const affiliatePage = (c: Context) => {
     </main>
 
     <script>
-        const API_BASE = '/api';
-        const AFFILIATE_ID = 'demo-affiliate'; // Would come from auth
         
         document.addEventListener('DOMContentLoaded', async () => {
             await loadAffiliateData();
             initCharts();
         });
         
-        async function loadAffiliateData() {
-            try {
-                // Load affiliate stats
-                const statsRes = await fetch(\`\${API_BASE}/affiliates/\${AFFILIATE_ID}/stats\`);
-                if (statsRes.ok) {
-                    const stats = await statsRes.json();
-                    document.getElementById('total-earnings').textContent = '€' + (stats.total_commission || 0).toLocaleString();
-                    document.getElementById('total-referrals').textContent = stats.total_referrals || 0;
-                    document.getElementById('conversion-rate').textContent = (stats.conversion_rate || 0).toFixed(1) + '%';
-                    document.getElementById('pending-payout').textContent = '€' + (stats.pending_commission || 0).toLocaleString();
-                }
-                
-                // Load affiliate links
-                const linksRes = await fetch(\`\${API_BASE}/affiliates/\${AFFILIATE_ID}/links\`);
-                if (linksRes.ok) {
-                    const links = await linksRes.json();
-                    document.getElementById('main-link').textContent = links.main_link || 'https://germanselect.com?ref=' + AFFILIATE_ID;
-                    document.getElementById('short-link').textContent = links.short_link || 'https://gs.io/' + AFFILIATE_ID.substring(0, 8);
-                }
-                
-                // Load recent referrals
-                const referralsRes = await fetch(\`\${API_BASE}/affiliates/\${AFFILIATE_ID}/referrals\`);
-                if (referralsRes.ok) {
-                    const referrals = await referralsRes.json();
-                    renderReferrals(referrals.data || generateDemoReferrals());
-                }
-                
-                // Load payout history
-                const payoutsRes = await fetch(\`\${API_BASE}/affiliates/\${AFFILIATE_ID}/payouts\`);
-                if (payoutsRes.ok) {
-                    const payouts = await payoutsRes.json();
-                    renderPayouts(payouts.data || generateDemoPayouts());
-                }
-                
-            } catch (error) {
-                console.error('Error loading affiliate data:', error);
-                // Load demo data on error
-                document.getElementById('total-earnings').textContent = '€4,850';
-                document.getElementById('total-referrals').textContent = '47';
-                document.getElementById('conversion-rate').textContent = '8.5%';
-                document.getElementById('pending-payout').textContent = '€620';
-                document.getElementById('main-link').textContent = 'https://germanselect.com?ref=' + AFFILIATE_ID;
-                document.getElementById('short-link').textContent = 'https://gs.io/demo123';
-                renderReferrals(generateDemoReferrals());
-                renderPayouts(generateDemoPayouts());
-            }
+        // Example figures: partner accounts do not exist yet.
+        function loadAffiliateData() {
+            document.getElementById('total-earnings').textContent = '€4,850';
+            document.getElementById('total-referrals').textContent = '5';
+            document.getElementById('conversion-rate').textContent = '8.5%';
+            document.getElementById('pending-payout').textContent = '€620';
+            document.getElementById('main-link').textContent = 'https://www.germanselect.org/?ref=example';
+            document.getElementById('short-link').textContent = 'https://www.germanselect.org/?r=example';
+            renderReferrals(generateDemoReferrals());
+            renderPayouts(generateDemoPayouts());
         }
         
         function generateDemoReferrals() {

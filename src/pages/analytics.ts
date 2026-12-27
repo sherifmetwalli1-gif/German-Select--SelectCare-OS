@@ -65,8 +65,8 @@ export const analyticsPage = (c: Context) => {
 </head>
 <body class="bg-gray-50 min-h-screen">
     <!-- Header -->
-    <header class="gradient-header text-white py-6 px-8">
-        <div class="max-w-7xl mx-auto flex justify-between items-center">
+    <header class="gradient-header text-white py-6 px-4 lg:px-8">
+        <div class="max-w-7xl mx-auto flex flex-wrap gap-4 justify-between items-center">
             <div>
                 <h1 class="text-2xl font-bold flex items-center">
                     <i class="fas fa-chart-line mr-3"></i>
@@ -74,7 +74,7 @@ export const analyticsPage = (c: Context) => {
                 </h1>
                 <p class="text-blue-200 mt-1">Real-time business intelligence</p>
             </div>
-            <div class="flex items-center space-x-4">
+            <div class="flex flex-wrap items-center gap-3">
                 <select id="date-range" class="bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-white">
                     <option value="7d">Last 7 days</option>
                     <option value="30d" selected>Last 30 days</option>
@@ -91,9 +91,9 @@ export const analyticsPage = (c: Context) => {
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-8 py-8">
+    <main class="max-w-7xl mx-auto px-4 lg:px-8 py-8">
         <!-- KPI Cards -->
-        <div class="grid grid-cols-4 gap-6 mb-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
             <div class="card metric-card revenue p-6">
                 <div class="flex justify-between items-start">
                     <div>
@@ -160,8 +160,8 @@ export const analyticsPage = (c: Context) => {
         </div>
 
         <!-- Revenue Analytics -->
-        <div class="grid grid-cols-3 gap-6 mb-8">
-            <div class="card p-6 col-span-2">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <div class="card p-6 lg:col-span-2">
                 <div class="flex justify-between items-center mb-6">
                     <h3 class="text-lg font-semibold text-gray-800">Revenue Trend</h3>
                     <div class="flex space-x-2">
@@ -180,7 +180,7 @@ export const analyticsPage = (c: Context) => {
         </div>
 
         <!-- Booking Analytics -->
-        <div class="grid grid-cols-2 gap-6 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <div class="card p-6">
                 <h3 class="text-lg font-semibold text-gray-800 mb-6">Booking Status Distribution</h3>
                 <canvas id="booking-status-chart" height="180"></canvas>
@@ -193,8 +193,8 @@ export const analyticsPage = (c: Context) => {
         </div>
 
         <!-- Lead & Conversion Funnel -->
-        <div class="grid grid-cols-3 gap-6 mb-8">
-            <div class="card p-6 col-span-2">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <div class="card p-6 lg:col-span-2">
                 <h3 class="text-lg font-semibold text-gray-800 mb-6">Lead Conversion Funnel</h3>
                 <div class="space-y-4" id="conversion-funnel">
                     <div class="relative">
@@ -258,30 +258,28 @@ export const analyticsPage = (c: Context) => {
                 <select id="doctor-metric" class="border rounded-lg px-3 py-2 text-sm">
                     <option value="revenue">By Revenue</option>
                     <option value="bookings">By Bookings</option>
-                    <option value="rating">By Rating</option>
                 </select>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full">
+                <div class="overflow-x-auto"><table class="w-full">
                     <thead>
                         <tr class="border-b">
                             <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Doctor</th>
                             <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Specialization</th>
                             <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Bookings</th>
                             <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Revenue</th>
-                            <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Avg Rating</th>
                             <th class="text-left py-3 px-4 text-sm font-medium text-gray-500">Conversion</th>
                         </tr>
                     </thead>
                     <tbody id="doctor-performance-table">
-                        <tr><td colspan="6" class="py-8 text-center text-gray-500">Loading...</td></tr>
+                        <tr><td colspan="5" class="py-8 text-center text-gray-500">Loading...</td></tr>
                     </tbody>
-                </table>
+                </table></div>
             </div>
         </div>
 
         <!-- Affiliate Performance -->
-        <div class="grid grid-cols-2 gap-6 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <div class="card p-6">
                 <h3 class="text-lg font-semibold text-gray-800 mb-6">Top Affiliates</h3>
                 <div class="space-y-4" id="top-affiliates">
@@ -298,7 +296,7 @@ export const analyticsPage = (c: Context) => {
         <!-- Geographic Distribution -->
         <div class="card p-6 mb-8">
             <h3 class="text-lg font-semibold text-gray-800 mb-6">Patient Geographic Distribution</h3>
-            <div class="grid grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div>
                     <canvas id="geo-chart" height="250"></canvas>
                 </div>
@@ -315,6 +313,8 @@ export const analyticsPage = (c: Context) => {
         
         document.addEventListener('DOMContentLoaded', async () => {
             await loadAnalyticsData();
+            renderDoctorPerformance([]);
+            renderTopAffiliates([]);
             initAllCharts();
         });
         
@@ -329,34 +329,6 @@ export const analyticsPage = (c: Context) => {
                 if (overviewRes.ok) {
                     const data = await overviewRes.json();
                     updateKPIs(data);
-                }
-                
-                // Load revenue analytics
-                const revenueRes = await fetch(\`\${API_BASE}/analytics/revenue?period=\${period}\`);
-                if (revenueRes.ok) {
-                    const data = await revenueRes.json();
-                    updateRevenueCharts(data);
-                }
-                
-                // Load booking analytics  
-                const bookingsRes = await fetch(\`\${API_BASE}/analytics/bookings?period=\${period}\`);
-                if (bookingsRes.ok) {
-                    const data = await bookingsRes.json();
-                    updateBookingCharts(data);
-                }
-                
-                // Load doctors performance
-                const doctorsRes = await fetch(\`\${API_BASE}/analytics/doctors\`);
-                if (doctorsRes.ok) {
-                    const data = await doctorsRes.json();
-                    renderDoctorPerformance(data.data || []);
-                }
-                
-                // Load affiliates
-                const affiliatesRes = await fetch(\`\${API_BASE}/analytics/affiliates\`);
-                if (affiliatesRes.ok) {
-                    const data = await affiliatesRes.json();
-                    renderTopAffiliates(data.data || []);
                 }
                 
             } catch (error) {
@@ -411,7 +383,7 @@ export const analyticsPage = (c: Context) => {
         function renderDoctorPerformance(doctors) {
             const table = document.getElementById('doctor-performance-table');
             if (doctors.length === 0) {
-                table.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-gray-500">No doctor data available</td></tr>';
+                table.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-gray-500">No doctor data available</td></tr>';
                 return;
             }
             
@@ -429,12 +401,6 @@ export const analyticsPage = (c: Context) => {
                     <td class="py-3 px-4 text-sm">\${d.specialization}</td>
                     <td class="py-3 px-4 text-sm font-medium">\${d.bookings || 0}</td>
                     <td class="py-3 px-4 text-sm font-medium text-green-600">€\${(d.revenue || 0).toLocaleString()}</td>
-                    <td class="py-3 px-4">
-                        <div class="flex items-center">
-                            <span class="text-yellow-500 mr-1">★</span>
-                            <span class="text-sm font-medium">\${(d.rating || 4.5).toFixed(1)}</span>
-                        </div>
-                    </td>
                     <td class="py-3 px-4 text-sm font-medium">\${(d.conversion || 0).toFixed(1)}%</td>
                 </tr>
             \`).join('');

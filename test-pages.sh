@@ -86,7 +86,6 @@ echo ""
 echo "--- Admin & Other ---"
 test_page "/admin/dashboard" "Admin Dashboard"
 test_page "/affiliate" "Affiliate Dashboard"
-test_page "/ai-concierge" "AI Concierge"
 
 echo ""
 echo "=============================================="

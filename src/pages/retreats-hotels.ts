@@ -348,7 +348,7 @@ export function retreatsHotelsPage(c: Context): string {
         <section id="section-packages" class="${tab === 'packages' ? '' : 'hidden'}">
             <div class="mb-6">
                 <h2 class="text-2xl font-bold text-navy">Combined Packages</h2>
-                <p class="text-gray-600">Retreat + accommodation bundles with exclusive savings</p>
+                <p class="text-gray-600">Retreat + accommodation bundles in one booking</p>
             </div>
             
             <div id="packages-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -471,7 +471,7 @@ export function retreatsHotelsPage(c: Context): string {
                         <div class="absolute top-4 left-4">
                             <span class="category-pill category-\${retreat.category}">\${formatCategory(retreat.category)}</span>
                         </div>
-                        \${retreat.popular ? '<div class="absolute top-4 right-4 bg-gold text-navy px-3 py-1 rounded-full text-xs font-bold">POPULAR</div>' : ''}
+                        \${retreat.popular ? '<div class="absolute top-4 right-4 bg-gold text-navy px-3 py-1 rounded-full text-xs font-bold">RECOMMENDED</div>' : ''}
                     </div>
                     <div class="p-5">
                         <h3 class="font-bold text-lg text-navy mb-1">\${retreat.name}</h3>
@@ -491,11 +491,6 @@ export function retreatsHotelsPage(c: Context): string {
                             <div>
                                 <span class="text-xl font-bold text-navy">€\${retreat.priceRange.min.toLocaleString()}</span>
                                 <span class="text-sm text-gray-400"> - €\${retreat.priceRange.max.toLocaleString()}</span>
-                            </div>
-                            <div class="flex items-center">
-                                <i class="fas fa-star text-gold mr-1"></i>
-                                <span class="font-semibold">\${retreat.rating}</span>
-                                <span class="text-gray-400 text-sm ml-1">(\${retreat.reviewCount})</span>
                             </div>
                         </div>
                     </div>
@@ -565,11 +560,6 @@ export function retreatsHotelsPage(c: Context): string {
                                 <span class="text-sm text-gray-400">from</span>
                                 <span class="text-xl font-bold text-navy ml-1">€\${hotel.pricePerNight.min}</span>
                                 <span class="text-sm text-gray-400">/night</span>
-                            </div>
-                            <div class="flex items-center">
-                                <i class="fas fa-star text-gold mr-1"></i>
-                                <span class="font-semibold">\${hotel.rating}</span>
-                                <span class="text-gray-400 text-sm ml-1">(\${hotel.reviewCount})</span>
                             </div>
                         </div>
                     </div>
@@ -671,7 +661,7 @@ export function retreatsHotelsPage(c: Context): string {
                     </div>
                     
                     <div class="p-6">
-                        <div class="grid md:grid-cols-3 gap-4 mb-6">
+                        <div class="grid grid-cols-2 gap-4 mb-6">
                             <div class="bg-gray-50 p-4 rounded-xl text-center">
                                 <i class="fas fa-calendar-day text-gold text-2xl mb-2"></i>
                                 <p class="font-bold text-navy">\${retreat.duration.nights} Nights</p>
@@ -679,13 +669,8 @@ export function retreatsHotelsPage(c: Context): string {
                             </div>
                             <div class="bg-gray-50 p-4 rounded-xl text-center">
                                 <i class="fas fa-user-md text-gold text-2xl mb-2"></i>
-                                <p class="font-bold text-navy">24/7 Medical</p>
-                                <p class="text-sm text-gray-500">Supervision</p>
-                            </div>
-                            <div class="bg-gray-50 p-4 rounded-xl text-center">
-                                <i class="fas fa-star text-gold text-2xl mb-2"></i>
-                                <p class="font-bold text-navy">\${retreat.rating} Rating</p>
-                                <p class="text-sm text-gray-500">\${retreat.reviewCount} reviews</p>
+                                <p class="font-bold text-navy">Medical supervision</p>
+                                <p class="text-sm text-gray-500">\${retreat.medicalSupervision}</p>
                             </div>
                         </div>
                         
@@ -772,16 +757,11 @@ export function retreatsHotelsPage(c: Context): string {
                     </div>
                     
                     <div class="p-6">
-                        <div class="grid md:grid-cols-3 gap-4 mb-6">
+                        <div class="grid grid-cols-2 gap-4 mb-6">
                             <div class="bg-gray-50 p-4 rounded-xl text-center">
                                 <i class="fas fa-hospital text-gold text-2xl mb-2"></i>
                                 <p class="font-bold text-navy">\${hotel.distanceToClinic}</p>
                                 <p class="text-sm text-gray-500">to clinic</p>
-                            </div>
-                            <div class="bg-gray-50 p-4 rounded-xl text-center">
-                                <i class="fas fa-star text-gold text-2xl mb-2"></i>
-                                <p class="font-bold text-navy">\${hotel.rating} Rating</p>
-                                <p class="text-sm text-gray-500">\${hotel.reviewCount} reviews</p>
                             </div>
                             <div class="bg-gray-50 p-4 rounded-xl text-center">
                                 <i class="fas fa-bed text-gold text-2xl mb-2"></i>

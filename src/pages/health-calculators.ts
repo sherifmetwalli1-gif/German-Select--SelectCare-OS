@@ -762,6 +762,7 @@ const getCalculatorsPage = () => {
             display: none;
         }
         .category-tab {
+            flex-shrink: 0;
             padding: 12px 20px;
             border-radius: 14px;
             font-weight: 600;
@@ -1751,7 +1752,7 @@ const getCalculatorsPage = () => {
                     <a href="/" class="text-2xl font-bold text-white group">
                         SelectCare<span class="text-gold group-hover:text-yellow-300 transition-colors">OS</span>™
                     </a>
-                    <span class="px-4 py-1.5 glass-dark text-gold text-sm rounded-full font-medium flex items-center border border-gold/20">
+                    <span class="hidden sm:flex px-4 py-1.5 glass-dark text-gold text-sm rounded-full font-medium items-center border border-gold/20">
                         <i class="fas fa-calculator mr-2 icon-pulse"></i> Health Calculators
                     </span>
                 </div>
@@ -1770,15 +1771,13 @@ const getCalculatorsPage = () => {
                 <div class="lg:w-1/2 text-center lg:text-left">
                     <div class="inline-flex items-center px-4 py-2 bg-white/10 backdrop-blur-md rounded-full text-gold text-sm font-medium mb-6 border border-gold/30 stagger-in">
                         <span class="w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse"></span>
-                        23 Calculators Available
-                        <span class="ml-2 px-2 py-0.5 bg-green-500/20 text-green-400 text-xs rounded-full">NEW</span>
+                        8 calculators
                     </div>
                     <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white mb-6 leading-tight stagger-in stagger-delay-1">
                         Health <span class="bg-gradient-to-r from-gold via-yellow-400 to-gold bg-clip-text text-transparent">Calculators</span> Hub
                     </h1>
                     <p class="text-white/70 text-lg max-w-xl mb-8 stagger-in stagger-delay-2">
-                        Precision medical tools designed by German board-certified physicians. 
-                        Make informed decisions about your health journey.
+                        Work out a first estimate at home. The results are general information and do not replace a doctor.
                     </p>
                     
                     <!-- CTA Buttons -->
@@ -1795,10 +1794,6 @@ const getCalculatorsPage = () => {
                     
                     <!-- Trust Badges -->
                     <div class="flex flex-wrap gap-3 justify-center lg:justify-start stagger-in stagger-delay-4">
-                        <div class="modern-tag bg-green-500/20 text-green-400 border border-green-500/30">
-                            <i class="fas fa-shield-check"></i>
-                            <span>MD Reviewed</span>
-                        </div>
                         <div class="modern-tag bg-purple-500/20 text-purple-400 border border-purple-500/30">
                             <i class="fas fa-bolt"></i>
                             <span>Instant Results</span>
@@ -1812,30 +1807,6 @@ const getCalculatorsPage = () => {
                         <div class="h-72 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-calculator text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                         <div class="hero-image-overlay"></div>
                         
-                        <!-- Floating Stats on Image -->
-                        <div class="absolute top-4 right-4 glass px-4 py-2 rounded-xl float">
-                            <div class="flex items-center gap-2">
-                                <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-check text-white text-sm"></i>
-                                </div>
-                                <div>
-                                    <div class="text-xs text-gray-500">Accuracy Rate</div>
-                                    <div class="text-sm font-bold text-navy">99.2%</div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="absolute bottom-4 left-4 glass px-4 py-2 rounded-xl float float-delay-1">
-                            <div class="flex items-center gap-2">
-                                <div class="w-8 h-8 bg-gold rounded-full flex items-center justify-center">
-                                    <i class="fas fa-users text-navy text-sm"></i>
-                                </div>
-                                <div>
-                                    <div class="text-xs text-gray-500">Users Today</div>
-                                    <div class="text-sm font-bold text-navy">2,847</div>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                     
                     <!-- Floating Category Icons -->
@@ -1951,7 +1922,7 @@ const getCalculatorsPage = () => {
                             </div>
                             <div class="p-3 bg-gold/10 rounded-lg text-center">
                                 <a href="/instant-connect" class="text-gold font-semibold hover:underline">
-                                    <i class="fas fa-video mr-2"></i>Book Free Consultation
+                                    <i class="fas fa-video mr-2"></i>Book a consultation
                                 </a>
                             </div>
                         </div>
@@ -2012,76 +1983,11 @@ const getCalculatorsPage = () => {
                                 <div class="text-sm text-purple-700">Gastric Sleeve from <span class="font-bold">€5,500</span></div>
                             </div>
                             <a href="/instant-connect" class="px-4 py-2 bg-purple-600 text-white rounded-full text-sm font-medium hover:bg-purple-700 transition-colors">
-                                Free Consultation
+                                Consultation
                             </a>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-        
-        <!-- Quick Stats with Interactive Counters -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-14">
-            <div class="stat-card spotlight-card group hover:scale-105 transition-transform stagger-in stagger-delay-1" onmousemove="updateSpotlight(event, this)">
-                <div class="relative">
-                    <svg class="w-16 h-16 mx-auto mb-3" viewBox="0 0 60 60">
-                        <circle cx="30" cy="30" r="26" fill="none" stroke="#E5E7EB" stroke-width="4"/>
-                        <circle cx="30" cy="30" r="26" fill="none" stroke="url(#blueGrad)" stroke-width="4" 
-                                stroke-dasharray="163" stroke-dashoffset="0" class="progress-ring-circle"
-                                style="transform: rotate(-90deg); transform-origin: 50% 50%;"/>
-                        <defs><linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#60A5FA"/></linearGradient></defs>
-                    </svg>
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <i class="fas fa-calculator text-blue-600 text-xl group-hover:scale-125 transition-transform"></i>
-                    </div>
-                </div>
-                <div class="stat-number stat-counter" data-target="23">23</div>
-                <div class="text-sm text-gray-500 font-medium">Calculators</div>
-            </div>
-            <div class="stat-card spotlight-card group hover:scale-105 transition-transform stagger-in stagger-delay-2" onmousemove="updateSpotlight(event, this)">
-                <div class="relative">
-                    <svg class="w-16 h-16 mx-auto mb-3" viewBox="0 0 60 60">
-                        <circle cx="30" cy="30" r="26" fill="none" stroke="#E5E7EB" stroke-width="4"/>
-                        <circle cx="30" cy="30" r="26" fill="none" stroke="url(#purpleGrad)" stroke-width="4" 
-                                stroke-dasharray="163" stroke-dashoffset="40" class="progress-ring-circle"/>
-                        <defs><linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#A78BFA"/></linearGradient></defs>
-                    </svg>
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <i class="fas fa-layer-group text-purple-600 text-xl group-hover:scale-125 transition-transform"></i>
-                    </div>
-                </div>
-                <div class="stat-number" style="background: linear-gradient(135deg, #7C3AED, #A855F7); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">6</div>
-                <div class="text-sm text-gray-500 font-medium">Categories</div>
-            </div>
-            <div class="stat-card spotlight-card group hover:scale-105 transition-transform stagger-in stagger-delay-3" onmousemove="updateSpotlight(event, this)">
-                <div class="relative">
-                    <svg class="w-16 h-16 mx-auto mb-3" viewBox="0 0 60 60">
-                        <circle cx="30" cy="30" r="26" fill="none" stroke="#E5E7EB" stroke-width="4"/>
-                        <circle cx="30" cy="30" r="26" fill="none" stroke="url(#greenGrad)" stroke-width="4" 
-                                stroke-dasharray="163" stroke-dashoffset="0" class="progress-ring-circle"/>
-                        <defs><linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#22C55E"/><stop offset="100%" stop-color="#4ADE80"/></linearGradient></defs>
-                    </svg>
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <i class="fas fa-hand-holding-heart text-green-600 text-xl group-hover:scale-125 transition-transform"></i>
-                    </div>
-                </div>
-                <div class="stat-number" style="background: linear-gradient(135deg, #16A34A, #22C55E); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">100%</div>
-                <div class="text-sm text-gray-500 font-medium">Free to Use</div>
-            </div>
-            <div class="stat-card spotlight-card group hover:scale-105 transition-transform stagger-in stagger-delay-4" onmousemove="updateSpotlight(event, this)">
-                <div class="relative">
-                    <svg class="w-16 h-16 mx-auto mb-3" viewBox="0 0 60 60">
-                        <circle cx="30" cy="30" r="26" fill="none" stroke="#E5E7EB" stroke-width="4"/>
-                        <circle cx="30" cy="30" r="26" fill="none" stroke="url(#goldGrad)" stroke-width="4" 
-                                stroke-dasharray="163" stroke-dashoffset="0" class="progress-ring-circle"/>
-                        <defs><linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#D4A843"/><stop offset="100%" stop-color="#E5C04B"/></linearGradient></defs>
-                    </svg>
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <i class="fas fa-user-md text-gold text-xl group-hover:scale-125 transition-transform"></i>
-                    </div>
-                </div>
-                <div class="stat-number" style="background: linear-gradient(135deg, #D4A843, #E5C04B); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">MD</div>
-                <div class="text-sm text-gray-500 font-medium">Reviewed</div>
             </div>
         </div>
         
@@ -2093,49 +1999,42 @@ const getCalculatorsPage = () => {
                         <i class="fas fa-th-large text-gray-600 text-sm"></i>
                     </div>
                     <span>All</span>
-                    <span class="tab-count bg-gray-100 text-gray-600">23</span>
+                    <span class="tab-count bg-gray-100 text-gray-600">8</span>
                 </button>
                 <button class="category-tab" onclick="filterCategory('essential')" data-category="essential">
                     <div class="tab-icon bg-gradient-to-br from-red-100 to-red-200">
                         <i class="fas fa-heart-pulse text-red-500 text-sm"></i>
                     </div>
                     <span>Essential</span>
-                    <span class="tab-count bg-red-50 text-red-600">4</span>
+                    <span class="tab-count bg-red-50 text-red-600">2</span>
                 </button>
                 <button class="category-tab" onclick="filterCategory('bariatric')" data-category="bariatric">
                     <div class="tab-icon bg-gradient-to-br from-purple-100 to-purple-200">
                         <i class="fas fa-weight-scale text-purple-500 text-sm"></i>
                     </div>
                     <span>Bariatric</span>
-                    <span class="tab-count bg-purple-50 text-purple-600">4</span>
+                    <span class="tab-count bg-purple-50 text-purple-600">2</span>
                 </button>
                 <button class="category-tab" onclick="filterCategory('surgical')" data-category="surgical">
                     <div class="tab-icon bg-gradient-to-br from-blue-100 to-blue-200">
                         <i class="fas fa-user-doctor text-blue-500 text-sm"></i>
                     </div>
                     <span>Surgical</span>
-                    <span class="tab-count bg-blue-50 text-blue-600">4</span>
+                    <span class="tab-count bg-blue-50 text-blue-600">1</span>
                 </button>
                 <button class="category-tab" onclick="filterCategory('nutrition')" data-category="nutrition">
                     <div class="tab-icon bg-gradient-to-br from-green-100 to-green-200">
                         <i class="fas fa-apple-whole text-green-500 text-sm"></i>
                     </div>
                     <span>Nutrition</span>
-                    <span class="tab-count bg-green-50 text-green-600">4</span>
-                </button>
-                <button class="category-tab" onclick="filterCategory('wellness')" data-category="wellness">
-                    <div class="tab-icon bg-gradient-to-br from-pink-100 to-pink-200">
-                        <i class="fas fa-spa text-pink-500 text-sm"></i>
-                    </div>
-                    <span>Wellness</span>
-                    <span class="tab-count bg-pink-50 text-pink-600">4</span>
+                    <span class="tab-count bg-green-50 text-green-600">2</span>
                 </button>
                 <button class="category-tab" onclick="filterCategory('financial')" data-category="financial">
                     <div class="tab-icon bg-gradient-to-br from-yellow-100 to-yellow-200">
                         <i class="fas fa-piggy-bank text-yellow-600 text-sm"></i>
                     </div>
                     <span>Financial</span>
-                    <span class="tab-count bg-yellow-50 text-yellow-700">3</span>
+                    <span class="tab-count bg-yellow-50 text-yellow-700">1</span>
                 </button>
             </div>
             <!-- Enhanced scroll fade indicators -->
@@ -2147,23 +2046,12 @@ const getCalculatorsPage = () => {
             <div class="section-header">
                 <div class="section-title">
                     <div class="section-icon bg-gradient-to-br from-orange-400 to-red-500 shadow-lg shadow-orange-200/50">
-                        <i class="fas fa-fire text-white text-xl"></i>
+                        <i class="fas fa-calculator text-white text-xl"></i>
                     </div>
                     <div class="section-text">
-                        <h2>Most Popular</h2>
-                        <p>Top calculators used by our patients</p>
+                        <h2>Start here</h2>
+                        <p>Four calculators for a first overview</p>
                     </div>
-                </div>
-                <div class="section-meta">
-                    <span class="inline-flex items-center gap-2 text-sm bg-white px-4 py-2.5 rounded-xl shadow-sm border border-gray-100">
-                        <i class="fas fa-users text-gold"></i>
-                        <span class="font-semibold text-navy">10,000+</span>
-                        <span class="text-gray-500">patients</span>
-                    </span>
-                    <span class="inline-flex items-center gap-2 text-sm bg-green-50 text-green-700 px-4 py-2.5 rounded-xl border border-green-100">
-                        <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                        <span class="font-medium">Updated today</span>
-                    </span>
                 </div>
             </div>
             
@@ -2171,7 +2059,6 @@ const getCalculatorsPage = () => {
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <!-- BMI Calculator - Featured Card with Visual -->
                 <div class="category-card-visual spotlight-card cursor-pointer stagger-in stagger-delay-1" onclick="openCalculator('bmi')" data-category="essential" onmousemove="updateSpotlight(event, this)">
-                    <div class="popular-badge z-20"><i class="fas fa-crown mr-1"></i> #1</div>
                     <div class="visual-bg">
                         <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-weight text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                         <div class="visual-overlay"></div>
@@ -2202,7 +2089,6 @@ const getCalculatorsPage = () => {
                 
                 <!-- Surgery Eligibility - Featured Card with Visual -->
                 <div class="category-card-visual spotlight-card cursor-pointer stagger-in stagger-delay-2" onclick="openCalculator('bariatric-eligibility')" data-category="bariatric" onmousemove="updateSpotlight(event, this)">
-                    <div class="popular-badge z-20"><i class="fas fa-medal mr-1"></i> #2</div>
                     <div class="visual-bg">
                         <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-stethoscope text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                         <div class="visual-overlay"></div>
@@ -2231,7 +2117,6 @@ const getCalculatorsPage = () => {
                 
                 <!-- Weight Loss Projection - Featured Card with Visual -->
                 <div class="category-card-visual spotlight-card cursor-pointer stagger-in stagger-delay-3" onclick="openCalculator('weight-loss-projection')" data-category="bariatric" onmousemove="updateSpotlight(event, this)">
-                    <div class="popular-badge z-20"><i class="fas fa-award mr-1"></i> #3</div>
                     <div class="visual-bg">
                         <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-chart-line text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                         <div class="visual-overlay"></div>
@@ -2260,7 +2145,6 @@ const getCalculatorsPage = () => {
                 
                 <!-- Cost Comparison - Featured Card with Visual -->
                 <div class="category-card-visual spotlight-card cursor-pointer stagger-in stagger-delay-4" onclick="openCalculator('cost-comparison')" data-category="financial" onmousemove="updateSpotlight(event, this)">
-                    <div class="popular-badge z-20"><i class="fas fa-star mr-1"></i> #4</div>
                     <div class="visual-bg">
                         <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-euro-sign text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                         <div class="visual-overlay"></div>
@@ -2300,7 +2184,7 @@ const getCalculatorsPage = () => {
         <div class="text-center mb-12">
             <span class="inline-flex items-center gap-2 px-4 py-2 bg-gold/10 text-gold-warm rounded-full text-sm font-medium mb-4">
                 <i class="fas fa-layer-group"></i>
-                6 Categories
+                5 categories
             </span>
             <h2 class="text-3xl font-bold text-navy mb-3">All Calculators by Category</h2>
             <p class="text-gray-500 max-w-2xl mx-auto">Browse our comprehensive collection of medical calculators, organized by category for easy navigation</p>
@@ -2340,8 +2224,7 @@ const getCalculatorsPage = () => {
                                     <h3 class="font-semibold text-navy mb-2">Why These Matter</h3>
                                     <p class="text-gray-600 text-sm leading-relaxed">
                                         Essential health calculators help you understand your body's baseline metrics. 
-                                        BMI, body fat percentage, and blood pressure are fundamental indicators that 
-                                        our German board-certified physicians use to assess your overall health status.
+                                        BMI and body fat percentage are two of the first values doctors look at.
                                     </p>
                                 </div>
                             </div>
@@ -2387,43 +2270,7 @@ const getCalculatorsPage = () => {
                         </div>
                     </div>
                     
-                    <div class="card calculator-card" onclick="openCalculator('blood-pressure')">
-                        <div class="card-shine"></div>
-                        <div class="flex items-start justify-between mb-4">
-                            <div class="icon-container bg-gradient-to-br from-pink-100 to-pink-200">
-                                <i class="fas fa-heart text-pink-600 text-xl"></i>
-                            </div>
-                            <span class="category-badge bg-pink-50 text-pink-600 border border-pink-100">Vital</span>
-                        </div>
-                        <h3 class="font-bold text-navy text-lg mb-2">Blood Pressure</h3>
-                        <p class="text-sm text-gray-500 mb-4 flex-grow">Interpret BP readings with health insights</p>
-                        <div class="time-badge">
-                            <i class="fas fa-clock"></i>
-                            <span>~15 sec</span>
-                        </div>
-                        <div class="cta-arrow">
-                            <i class="fas fa-arrow-right"></i>
-                        </div>
-                    </div>
                     
-                    <div class="card calculator-card" onclick="openCalculator('heart-rate-zones')">
-                        <div class="card-shine"></div>
-                        <div class="flex items-start justify-between mb-4">
-                            <div class="icon-container bg-gradient-to-br from-rose-100 to-rose-200">
-                                <i class="fas fa-heartbeat text-rose-600 text-xl"></i>
-                            </div>
-                            <span class="category-badge bg-rose-50 text-rose-600 border border-rose-100">Fitness</span>
-                        </div>
-                        <h3 class="font-bold text-navy text-lg mb-2">Heart Rate Zones</h3>
-                        <p class="text-sm text-gray-500 mb-4 flex-grow">Optimize training with personalized targets</p>
-                        <div class="time-badge">
-                            <i class="fas fa-clock"></i>
-                            <span>~20 sec</span>
-                        </div>
-                        <div class="cta-arrow">
-                            <i class="fas fa-arrow-right"></i>
-                        </div>
-                    </div>
                 </div>
             </div>
             
@@ -2489,26 +2336,7 @@ const getCalculatorsPage = () => {
                         <p class="text-sm text-gray-500">Expected results after surgery</p>
                     </div>
                     
-                    <div class="card calculator-card p-5" onclick="openCalculator('excess-weight')">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-scale-unbalanced text-indigo-600 text-xl"></i>
-                            </div>
-                        </div>
-                        <h3 class="font-bold text-navy mb-1">Excess Weight</h3>
-                        <p class="text-sm text-gray-500">Calculate excess body weight</p>
-                    </div>
                     
-                    <div class="card calculator-card p-5" onclick="openCalculator('protein-needs')">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-drumstick-bite text-orange-600 text-xl"></i>
-                            </div>
-                            <span class="text-xs bg-orange-100 text-orange-600 px-2 py-1 rounded-full">Post-Op</span>
-                        </div>
-                        <h3 class="font-bold text-navy mb-1">Protein Needs</h3>
-                        <p class="text-sm text-gray-500">Daily protein after surgery</p>
-                    </div>
                 </div>
             </div>
             
@@ -2544,8 +2372,7 @@ const getCalculatorsPage = () => {
                                     <h3 class="font-semibold text-navy mb-2">Prepare for Success</h3>
                                     <p class="text-gray-600 text-sm leading-relaxed">
                                         Surgical planning calculators help assess your readiness and potential risks. 
-                                        Our ASA classification, recovery timeline, and pre-op checklist ensure you're 
-                                        fully prepared for your procedure with our German board-certified surgeons.
+                                        The recovery timeline gives you a first idea of how long you may need to rest.
                                     </p>
                                 </div>
                             </div>
@@ -2553,16 +2380,6 @@ const getCalculatorsPage = () => {
                     </div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div class="card calculator-card p-5" onclick="openCalculator('asa-score')">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-hospital text-blue-600 text-xl"></i>
-                            </div>
-                            <span class="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded-full">Pre-Op</span>
-                        </div>
-                        <h3 class="font-bold text-navy mb-1">ASA Physical Status</h3>
-                        <p class="text-sm text-gray-500">Anesthesia risk classification</p>
-                    </div>
                     
                     <div class="card calculator-card p-5" onclick="openCalculator('recovery-time')">
                         <div class="flex items-start justify-between mb-3">
@@ -2574,25 +2391,7 @@ const getCalculatorsPage = () => {
                         <p class="text-sm text-gray-500">Estimate recovery duration</p>
                     </div>
                     
-                    <div class="card calculator-card p-5" onclick="openCalculator('surgical-risk')">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-triangle-exclamation text-amber-600 text-xl"></i>
-                            </div>
-                        </div>
-                        <h3 class="font-bold text-navy mb-1">Surgical Risk Score</h3>
-                        <p class="text-sm text-gray-500">Comprehensive risk assessment</p>
-                    </div>
                     
-                    <div class="card calculator-card p-5" onclick="openCalculator('pre-op-checklist')">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="w-12 h-12 bg-cyan-100 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-list-check text-cyan-600 text-xl"></i>
-                            </div>
-                        </div>
-                        <h3 class="font-bold text-navy mb-1">Pre-Op Checklist</h3>
-                        <p class="text-sm text-gray-500">Surgery preparation guide</p>
-                    </div>
                 </div>
             </div>
             
@@ -2627,9 +2426,7 @@ const getCalculatorsPage = () => {
                                 <div>
                                     <h3 class="font-semibold text-navy mb-2">Fuel Your Recovery</h3>
                                     <p class="text-gray-600 text-sm leading-relaxed">
-                                        Proper nutrition is essential before and after surgery. Calculate your TDEE, 
-                                        macros, protein needs, and hydration requirements to optimize your body for 
-                                        the best surgical outcomes and fastest recovery.
+                                        Proper nutrition is essential before and after surgery. Work out your daily calorie need and your ideal weight range.
                                     </p>
                                 </div>
                             </div>
@@ -2647,25 +2444,7 @@ const getCalculatorsPage = () => {
                         <p class="text-sm text-gray-500">Daily calorie needs</p>
                     </div>
                     
-                    <div class="card calculator-card p-5" onclick="openCalculator('macros')">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="w-12 h-12 bg-lime-100 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-chart-pie text-lime-600 text-xl"></i>
-                            </div>
-                        </div>
-                        <h3 class="font-bold text-navy mb-1">Macro Calculator</h3>
-                        <p class="text-sm text-gray-500">Protein, carbs & fat split</p>
-                    </div>
                     
-                    <div class="card calculator-card p-5" onclick="openCalculator('water-intake')">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="w-12 h-12 bg-sky-100 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-droplet text-sky-600 text-xl"></i>
-                            </div>
-                        </div>
-                        <h3 class="font-bold text-navy mb-1">Water Intake</h3>
-                        <p class="text-sm text-gray-500">Daily hydration needs</p>
-                    </div>
                     
                     <div class="card calculator-card p-5" onclick="openCalculator('ideal-weight')">
                         <div class="flex items-start justify-between mb-3">
@@ -2680,87 +2459,6 @@ const getCalculatorsPage = () => {
             </div>
             
             <!-- Wellness & Lifestyle with Visual Header -->
-            <div class="category-section mb-12" data-category="wellness">
-                <div class="flex flex-col md:flex-row gap-6 mb-6">
-                    <!-- Category Visual Card -->
-                    <div class="md:w-1/3">
-                        <div class="relative h-48 rounded-2xl overflow-hidden shadow-lg">
-                            <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-spa text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
-                            <div class="absolute inset-0 bg-gradient-to-t from-pink-900/90 via-pink-900/50 to-transparent"></div>
-                            <div class="absolute bottom-4 left-4 right-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-12 h-12 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center">
-                                        <i class="fas fa-spa text-white text-xl"></i>
-                                    </div>
-                                    <div>
-                                        <h2 class="text-xl font-bold text-white">Wellness & Lifestyle</h2>
-                                        <p class="text-white/70 text-sm">Holistic health assessment</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Category Description -->
-                    <div class="md:w-2/3 flex items-center">
-                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 w-full">
-                            <div class="flex items-start gap-4">
-                                <div class="w-10 h-10 bg-pink-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                                    <i class="fas fa-heart text-pink-500"></i>
-                                </div>
-                                <div>
-                                    <h3 class="font-semibold text-navy mb-2">Beyond Physical Health</h3>
-                                    <p class="text-gray-600 text-sm leading-relaxed">
-                                        True wellness encompasses sleep quality, stress levels, and your body's biological age. 
-                                        These calculators help you understand the full picture of your health, supporting 
-                                        not just surgical outcomes but your overall quality of life.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div class="card calculator-card p-5" onclick="openCalculator('metabolic-age')">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="w-12 h-12 bg-violet-100 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-hourglass-half text-violet-600 text-xl"></i>
-                            </div>
-                        </div>
-                        <h3 class="font-bold text-navy mb-1">Metabolic Age</h3>
-                        <p class="text-sm text-gray-500">Your metabolism's age</p>
-                    </div>
-                    
-                    <div class="card calculator-card p-5" onclick="openCalculator('sleep-quality')">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-moon text-indigo-600 text-xl"></i>
-                            </div>
-                        </div>
-                        <h3 class="font-bold text-navy mb-1">Sleep Quality</h3>
-                        <p class="text-sm text-gray-500">Assess your sleep</p>
-                    </div>
-                    
-                    <div class="card calculator-card p-5" onclick="openCalculator('stress-assessment')">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="w-12 h-12 bg-fuchsia-100 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-brain text-fuchsia-600 text-xl"></i>
-                            </div>
-                        </div>
-                        <h3 class="font-bold text-navy mb-1">Stress Assessment</h3>
-                        <p class="text-sm text-gray-500">Evaluate stress levels</p>
-                    </div>
-                    
-                    <div class="card calculator-card p-5" onclick="openCalculator('biological-age')">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="w-12 h-12 bg-rose-100 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-dna text-rose-600 text-xl"></i>
-                            </div>
-                        </div>
-                        <h3 class="font-bold text-navy mb-1">Biological Age</h3>
-                        <p class="text-sm text-gray-500">Your body's true age</p>
-                    </div>
-                </div>
-            </div>
             
             <!-- Financial with Visual Header -->
             <div class="category-section mb-12" data-category="financial">
@@ -2813,25 +2511,7 @@ const getCalculatorsPage = () => {
                         <p class="text-sm text-gray-500">Germany vs Turkey vs German Select</p>
                     </div>
                     
-                    <div class="card calculator-card p-5" onclick="openCalculator('total-trip-cost')">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-calculator text-amber-600 text-xl"></i>
-                            </div>
-                        </div>
-                        <h3 class="font-bold text-navy mb-1">Total Trip Cost</h3>
-                        <p class="text-sm text-gray-500">All-inclusive estimate</p>
-                    </div>
                     
-                    <div class="card calculator-card p-5" onclick="openCalculator('roi-calculator')">
-                        <div class="flex items-start justify-between mb-3">
-                            <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-chart-line text-green-600 text-xl"></i>
-                            </div>
-                        </div>
-                        <h3 class="font-bold text-navy mb-1">Health ROI</h3>
-                        <p class="text-sm text-gray-500">Long-term savings projection</p>
-                    </div>
                 </div>
             </div>
         </div>
@@ -2847,13 +2527,12 @@ const getCalculatorsPage = () => {
             
             <div class="relative z-10 p-10 md:p-16 text-center">
                 <div class="inline-flex items-center px-4 py-2 bg-white/10 backdrop-blur-md rounded-full text-gold text-sm font-medium mb-6 border border-gold/30">
-                    <i class="fas fa-gift mr-2"></i>
-                    Limited Time Offer
+                    <i class="fas fa-calendar-check mr-2"></i>
+                    Next step
                 </div>
                 <h3 class="text-3xl md:text-4xl font-bold text-white mb-4">Ready to Start Your Journey?</h3>
                 <p class="text-white/70 mb-8 max-w-2xl mx-auto text-lg">
-                    Get a personalized health assessment from our German board-certified surgeons.
-                    <span class="text-gold font-semibold">Free video consultation included.</span>
+                    Ask one of our surgeons in a consultation.
                 </p>
                 
                 <!-- Stats Row -->
@@ -2876,17 +2555,12 @@ const getCalculatorsPage = () => {
                 
                 <div class="flex flex-col sm:flex-row gap-4 justify-center">
                     <a href="/instant-connect" class="inline-flex items-center justify-center px-8 py-4 bg-white text-navy rounded-full font-bold hover:bg-gray-100 transition-all transform hover:scale-105 shadow-xl">
-                        <i class="fas fa-video mr-3"></i> Free Video Consultation
+                        <i class="fas fa-video mr-3"></i> Video Consultation
                     </a>
                     <a href="/services" class="inline-flex items-center justify-center px-8 py-4 bg-gold text-navy rounded-full font-bold hover:bg-yellow-400 transition-all transform hover:scale-105 shadow-xl">
-                        <i class="fas fa-calendar-check mr-3"></i> Book Your Surgery
+                        <i class="fas fa-calendar-check mr-3"></i> See treatments
                     </a>
                 </div>
-                
-                <p class="text-white/50 text-sm mt-6">
-                    <i class="fas fa-shield-check mr-1"></i>
-                    No commitment required • Results in 24 hours
-                </p>
             </div>
         </div>
     </main>
@@ -3070,7 +2744,7 @@ const getCalculatorsPage = () => {
             </div>
             <div class="p-6 border-t bg-gray-50 rounded-b-3xl">
                 <a href="/instant-connect" class="btn-primary w-full block text-center">
-                    <i class="fas fa-video mr-2"></i> Free Consultation to Confirm
+                    <i class="fas fa-video mr-2"></i> Ask a doctor to confirm
                 </a>
             </div>
         </div>
@@ -3237,7 +2911,7 @@ const getCalculatorsPage = () => {
                         </div>
                         <div class="flex items-center p-3 bg-green-50 rounded-lg">
                             <i class="fas fa-check text-green-500 mr-3"></i>
-                            <span class="text-sm text-green-700">5-Star Resort Recovery Included</span>
+                            <span class="text-sm text-green-700">Resort recovery included</span>
                         </div>
                         <div class="flex items-center p-3 bg-green-50 rounded-lg">
                             <i class="fas fa-check text-green-500 mr-3"></i>
@@ -3256,7 +2930,7 @@ const getCalculatorsPage = () => {
                 <div class="flex items-center justify-between">
                     <div class="flex items-center">
                         <div class="w-12 h-12 bg-gradient-to-br from-orange-400 to-orange-600 rounded-xl flex items-center justify-center mr-4 shadow-lg">
-                            <i class="fas fa-fire text-white text-xl"></i>
+                            <i class="fas fa-calculator text-white text-xl"></i>
                         </div>
                         <div>
                             <h2 class="text-xl font-bold text-navy">TDEE Calculator</h2>
@@ -3332,7 +3006,7 @@ const getCalculatorsPage = () => {
                     </div>
                     <div class="p-4 bg-blue-50 rounded-xl text-sm text-blue-800">
                         <i class="fas fa-info-circle mr-2"></i>
-                        Uses Mifflin-St Jeor formula, the most accurate for general population.
+                        Uses Mifflin-St Jeor formula, a common formula for adults.
                     </div>
                 </div>
             </div>
@@ -3838,6 +3512,9 @@ const getCalculatorsPage = () => {
             'total-trip-cost': { title: 'Total Trip Cost', icon: 'fa-calculator', color: 'amber' },
             'roi-calculator': { title: 'Health ROI', icon: 'fa-chart-line', color: 'green' }
         };
+        
+        // Other pages link here with ?open=bmi and so on.
+        addEventListener('load', () => { const id = new URLSearchParams(location.search).get('open'); if (id && document.getElementById('modal-' + id)) openCalculator(id); });
         
         // Open Calculator Modal
         function openCalculator(id) {
@@ -4468,7 +4145,7 @@ calculatorsRouter.post('/api/eligibility', async (c) => {
     bmi: parseFloat(bmi.toFixed(1)),
     reason,
     procedures,
-    recommendation: eligible ? 'Schedule a free consultation' : 'Consider non-surgical options'
+    recommendation: eligible ? 'Schedule a consultation' : 'Consider non-surgical options'
   })
 })
 

@@ -48,10 +48,8 @@ export function doctorDashboardPage(c: Context): string {
       todayConsultations: "Today's Consultations",
       pendingRequests: 'Pending Requests',
       totalEarnings: 'Total Earnings',
-      avgRating: 'Average Rating',
       thisWeek: 'This Week',
       thisMonth: 'This Month',
-      completionRate: 'Completion Rate',
       avgDuration: 'Avg Duration',
       
       // Schedule
@@ -138,10 +136,8 @@ export function doctorDashboardPage(c: Context): string {
       todayConsultations: 'Konsultationen heute',
       pendingRequests: 'Ausstehende Anfragen',
       totalEarnings: 'Gesamteinnahmen',
-      avgRating: 'Durchschnittliche Bewertung',
       thisWeek: 'Diese Woche',
       thisMonth: 'Diesen Monat',
-      completionRate: 'Abschlussrate',
       avgDuration: 'Durchschn. Dauer',
       
       weeklySchedule: 'Wochenplan',
@@ -221,10 +217,8 @@ export function doctorDashboardPage(c: Context): string {
       todayConsultations: 'استشارات اليوم',
       pendingRequests: 'طلبات معلقة',
       totalEarnings: 'إجمالي الأرباح',
-      avgRating: 'متوسط التقييم',
       thisWeek: 'هذا الأسبوع',
       thisMonth: 'هذا الشهر',
-      completionRate: 'معدل الإنجاز',
       avgDuration: 'المدة المتوسطة',
       
       weeklySchedule: 'الجدول الأسبوعي',
@@ -304,10 +298,8 @@ export function doctorDashboardPage(c: Context): string {
       todayConsultations: "Consultations d'aujourd'hui",
       pendingRequests: 'Demandes en attente',
       totalEarnings: 'Revenus totaux',
-      avgRating: 'Note moyenne',
       thisWeek: 'Cette semaine',
       thisMonth: 'Ce mois',
-      completionRate: 'Taux de complétion',
       avgDuration: 'Durée moyenne',
       
       weeklySchedule: 'Planning hebdomadaire',
@@ -697,7 +689,7 @@ export function doctorDashboardPage(c: Context): string {
         /* Stats Grid */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 20px;
             margin-bottom: 24px;
         }
@@ -1860,17 +1852,6 @@ export function doctorDashboardPage(c: Context): string {
                         <span>+8% vs last month</span>
                     </div>
                 </div>
-                <div class="stat-card">
-                    <div class="icon purple">
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <div class="value" id="stat-rating">5.0</div>
-                    <div class="label">${t.avgRating}</div>
-                    <div class="trend up">
-                        <i class="fas fa-arrow-up"></i>
-                        <span>+0.2 this month</span>
-                    </div>
-                </div>
             </div>
             
             <div class="content-grid">
@@ -1936,20 +1917,12 @@ export function doctorDashboardPage(c: Context): string {
                         
                         <div class="quick-stats">
                             <div class="quick-stat-item">
-                                <span class="label">${t.completionRate}</span>
-                                <span class="value" style="color: var(--success);">98%</span>
-                            </div>
-                            <div class="quick-stat-item">
                                 <span class="label">${t.avgDuration}</span>
                                 <span class="value">24 min</span>
                             </div>
                             <div class="quick-stat-item">
                                 <span class="label">Patients ${t.thisWeek}</span>
                                 <span class="value">23</span>
-                            </div>
-                            <div class="quick-stat-item">
-                                <span class="label">Response Time</span>
-                                <span class="value">45s</span>
                             </div>
                         </div>
                     </div>
@@ -2428,9 +2401,7 @@ export function doctorDashboardPage(c: Context): string {
         // ============================================
         const config = {
             doctorId: '${doctorId}',
-            lang: '${lang}',
-            pollInterval: 5000,
-            apiBase: '/api/instant-connect'
+            lang: '${lang}'
         };
         
         // ============================================
@@ -2441,7 +2412,6 @@ export function doctorDashboardPage(c: Context): string {
         let activeConsultations = [];
         let schedule = {};
         let blockedTimes = [];
-        let pollTimer = null;
         let currentCalendarDate = new Date();
         let onlineBookingEnabled = true;
         
@@ -2452,7 +2422,6 @@ export function doctorDashboardPage(c: Context): string {
             initializeSchedule();
             loadDoctorStatus();
             loadPendingRequests();
-            startPolling();
             renderCalendar();
             initEarningsChart();
         });
@@ -2468,19 +2437,7 @@ export function doctorDashboardPage(c: Context): string {
                     ] : []
                 };
             }
-            
-            // Load from API
-            fetch(\`\${config.apiBase}/doctor/\${config.doctorId}/schedule\`)
-                .then(res => res.json())
-                .then(data => {
-                    if (data.success && data.data.weeklySchedule) {
-                        schedule = data.data.weeklySchedule;
-                        blockedTimes = data.data.blockedTimes || [];
-                        renderBlockedTimes();
-                        updateScheduleUI();
-                    }
-                })
-                .catch(err => console.log('Using default schedule'));
+            updateScheduleUI();
         }
         
         function updateScheduleUI() {
@@ -2524,39 +2481,16 @@ export function doctorDashboardPage(c: Context): string {
         // ============================================
         // STATUS MANAGEMENT
         // ============================================
-        async function loadDoctorStatus() {
-            try {
-                const response = await fetch(\`\${config.apiBase}/stats\`);
-                const data = await response.json();
-                
-                if (data.success) {
-                    updateStatusUI('available');
-                    updateStats(data.data);
-                }
-            } catch (error) {
-                console.error('Failed to load doctor status:', error);
-            }
+        function loadDoctorStatus() {
+            updateStatusUI('available');
+            document.getElementById('stat-today').textContent = '3';
+            document.getElementById('stat-pending').textContent = '0';
+            document.getElementById('stat-earnings').textContent = '€2,450';
         }
         
-        async function toggleStatus() {
-            const newStatus = currentStatus === 'available' ? 'offline' : 'available';
-            
-            try {
-                const response = await fetch(\`\${config.apiBase}/doctor/status\`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ doctorId: config.doctorId, status: newStatus })
-                });
-                
-                const data = await response.json();
-                
-                if (data.success) {
-                    updateStatusUI(newStatus);
-                    showToast(newStatus === 'available' ? 'You are now online' : 'You are now offline', 'success');
-                }
-            } catch (error) {
-                showToast('Failed to update status', 'error');
-            }
+        function toggleStatus() {
+            updateStatusUI(currentStatus === 'available' ? 'offline' : 'available');
+            showToast('Example only: nothing was saved. Use the staff workspace.', 'info');
         }
         
         function updateStatusUI(status) {
@@ -2586,32 +2520,13 @@ export function doctorDashboardPage(c: Context): string {
             }
         }
         
-        function updateStats(stats) {
-            document.getElementById('stat-today').textContent = stats.totalDoctors || 0;
-            document.getElementById('stat-pending').textContent = stats.queue?.totalInQueue || 0;
-            document.getElementById('stat-rating').textContent = (stats.avgRating || 5.0).toFixed(1);
-            document.getElementById('stat-earnings').textContent = '€2,450';
-            
-            const navBadge = document.getElementById('nav-pending-badge');
-            if (stats.queue?.totalInQueue > 0) {
-                navBadge.textContent = stats.queue.totalInQueue;
-                navBadge.style.display = 'inline';
-            } else {
-                navBadge.style.display = 'none';
-            }
-        }
+
         
         // ============================================
         // QUEUE MANAGEMENT
         // ============================================
-        async function loadPendingRequests() {
-            try {
-                const response = await fetch(\`\${config.apiBase}/doctors?limit=10\`);
-                const data = await response.json();
-                renderPendingRequests([]);
-            } catch (error) {
-                console.error('Failed to load pending requests:', error);
-            }
+        function loadPendingRequests() {
+            renderPendingRequests([]);
         }
         
         function renderPendingRequests(requests) {
@@ -2661,42 +2576,12 @@ export function doctorDashboardPage(c: Context): string {
             \`).join('');
         }
         
-        async function acceptRequest(requestId) {
-            try {
-                const response = await fetch(\`\${config.apiBase}/doctor/accept\`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ requestId, doctorId: config.doctorId })
-                });
-                
-                const data = await response.json();
-                
-                if (data.success) {
-                    showToast('${t.requestAccepted}', 'success');
-                    if (data.data?.videoRoomUrl) {
-                        window.open(\`/consultation/\${requestId}?role=doctor&name=Doctor\`, '_blank');
-                    }
-                    loadPendingRequests();
-                } else {
-                    showToast(data.error || 'Failed to accept', 'error');
-                }
-            } catch (error) {
-                showToast('Failed to accept request', 'error');
-            }
+        function acceptRequest() {
+            showToast('Example only: nothing was saved. Use the staff workspace.', 'info');
         }
         
-        async function declineRequest(requestId) {
-            try {
-                await fetch(\`\${config.apiBase}/doctor/decline\`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ requestId, doctorId: config.doctorId })
-                });
-                showToast('${t.requestDeclined}', 'warning');
-                loadPendingRequests();
-            } catch (error) {
-                console.error('Failed to decline request:', error);
-            }
+        function declineRequest() {
+            showToast('Example only: nothing was saved. Use the staff workspace.', 'info');
         }
         
         function refreshQueue() {
@@ -2776,14 +2661,8 @@ export function doctorDashboardPage(c: Context): string {
                 scheduleData[dayIndex] = { enabled: isActive, slots };
             });
             
-            fetch(\`\${config.apiBase}/doctor/schedule\`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ doctorId: config.doctorId, schedule: scheduleData })
-            }).then(() => {
-                schedule = scheduleData;
-                showToast('${t.scheduleUpdated}', 'success');
-            }).catch(err => showToast('Failed to save schedule', 'error'));
+            schedule = scheduleData;
+            showToast('Example only: nothing was saved. Use the staff workspace.', 'info');
         }
         
         // ============================================
@@ -2816,16 +2695,10 @@ export function doctorDashboardPage(c: Context): string {
             const blockedTime = { id: Date.now().toString(), reason, startTime, endTime, notes };
             blockedTimes.push(blockedTime);
             
-            // Save to API
-            fetch(\`\${config.apiBase}/doctor/\${config.doctorId}/blocked-time\`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(blockedTime)
-            });
             
             renderBlockedTimes();
             closeModal('block-time-modal');
-            showToast('Time blocked successfully', 'success');
+            showToast('Example only: nothing was saved. Use the staff workspace.', 'info');
         }
         
         function renderBlockedTimes() {
@@ -2976,8 +2849,8 @@ export function doctorDashboardPage(c: Context): string {
             showToast('Opening chat...', 'info');
         }
         
-        function startConsultation(patientId) {
-            window.open('/consultation/' + patientId + '?role=doctor&name=Doctor', '_blank');
+        function startConsultation() {
+            location.href = '/ehr';
         }
         
         function searchPatients(query) {
@@ -2988,7 +2861,7 @@ export function doctorDashboardPage(c: Context): string {
         // VIDEO CALL
         // ============================================
         function openVideoCall() {
-            window.open('/consultation/demo?role=doctor&name=Doctor', '_blank');
+            location.href = '/ehr';
         }
         
         // ============================================
@@ -3032,17 +2905,7 @@ export function doctorDashboardPage(c: Context): string {
         // ============================================
         // POLLING
         // ============================================
-        function startPolling() {
-            pollTimer = setInterval(async () => {
-                if (currentStatus === 'available') {
-                    try {
-                        const response = await fetch(\`\${config.apiBase}/stats\`);
-                        const data = await response.json();
-                        if (data.success) updateStats(data.data);
-                    } catch (error) {}
-                }
-            }, config.pollInterval);
-        }
+
         
         // ============================================
         // UTILITIES
@@ -3098,10 +2961,6 @@ export function doctorDashboardPage(c: Context): string {
             });
         });
         
-        // Cleanup
-        window.addEventListener('beforeunload', () => {
-            if (pollTimer) clearInterval(pollTimer);
-        });
     </script>
     
     <!-- Emergency Call Button (Left) -->
