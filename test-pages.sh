@@ -63,7 +63,7 @@ test_page "/telemedicine" "Telemedicine"
 
 echo ""
 echo "--- Health Features ---"
-test_page "/medisense" "MediSense AI"
+test_page "/medisense" "MediSense"
 test_page "/daily-wellness" "Daily Wellness"
 test_page "/health-analytics" "Health Analytics"
 test_page "/mindfulness" "Mindfulness"

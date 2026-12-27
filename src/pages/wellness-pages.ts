@@ -34,7 +34,7 @@ const getHeaderHTML = (activePage: 'exercises' | 'nutrition' | 'wellness') => `
             <i class="fas fa-utensils mr-1"></i>Meal Plans
           </a>
           <a href="/medisense" class="text-sm font-medium text-gray-600 hover:text-navy">
-            <i class="fas fa-brain mr-1"></i>AI Analysis
+            <i class="fas fa-brain mr-1"></i>Symptom check
           </a>
         </nav>
         <a href="/medisense" class="btn-primary-sm">
@@ -77,7 +77,7 @@ const getBottomNavHTML = (activePage: 'exercises' | 'nutrition' | 'wellness') =>
         <i class="fas fa-home"></i>
         <span>Home</span>
       </a>
-      <a href="/medisense" class="nav-item" aria-label="MediSense AI">
+      <a href="/medisense" class="nav-item" aria-label="MediSense">
         <i class="fas fa-brain"></i>
         <span>MediSense</span>
       </a>
@@ -680,7 +680,7 @@ export function exerciseProgramsPage(lang: string = 'en'): string {
       <h3 class="text-xl font-bold mb-2">Get a Personalized Exercise Plan</h3>
       <p class="text-white/80 mb-4">Use our AI symptom analyzer to get exercise recommendations tailored to your health conditions</p>
       <a href="/medisense" class="inline-flex items-center px-6 py-3 bg-gold text-navy rounded-lg font-semibold hover:bg-gold-soft transition-colors">
-        <i class="fas fa-brain mr-2"></i>Start AI Analysis
+        <i class="fas fa-brain mr-2"></i>Check your symptoms
       </a>
     </div>
   </main>
@@ -994,7 +994,7 @@ export function nutritionPlansPage(lang: string = 'en'): string {
       <h3 class="text-xl font-bold mb-2">Get a Personalized Nutrition Plan</h3>
       <p class="text-white/80 mb-4">Use our AI symptom analyzer to get nutrition recommendations tailored to your health conditions</p>
       <a href="/medisense" class="inline-flex items-center px-6 py-3 bg-white text-emerald-700 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
-        <i class="fas fa-brain mr-2"></i>Start AI Analysis
+        <i class="fas fa-brain mr-2"></i>Check your symptoms
       </a>
     </div>
   </main>

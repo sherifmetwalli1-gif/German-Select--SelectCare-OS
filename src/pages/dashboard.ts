@@ -637,7 +637,7 @@ export function dashboardPage(c: Context): string {
                 </a>
                 <a href="/medisense" class="nav-item">
                     <i class="fas fa-brain"></i>
-                    <span>MediSense AI</span>
+                    <span>MediSense</span>
                 </a>
             </div>
         </nav>
@@ -1077,7 +1077,7 @@ export function dashboardPage(c: Context): string {
                             <div class="w-12 h-12 mx-auto mb-3 bg-gradient-to-br from-purple-400 to-purple-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
                                 <i class="fas fa-brain text-white text-lg"></i>
                             </div>
-                            <span class="text-sm font-semibold text-navy">MediSense AI</span>
+                            <span class="text-sm font-semibold text-navy">MediSense</span>
                         </a>
                         <a href="/calculators" class="p-4 bg-gradient-to-br from-amber-50 to-amber-100 rounded-xl text-center hover:shadow-lg hover:scale-105 transition-all group">
                             <div class="w-12 h-12 mx-auto mb-3 bg-gradient-to-br from-gold to-amber-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -1173,7 +1173,7 @@ export function dashboardPage(c: Context): string {
                 <i class="fas fa-home"></i>
                 <span>Home</span>
             </a>
-            <a href="/medisense" class="bottom-nav-item" aria-label="MediSense AI">
+            <a href="/medisense" class="bottom-nav-item" aria-label="MediSense">
                 <i class="fas fa-brain"></i>
                 <span>MediSense</span>
             </a>

@@ -1,5 +1,5 @@
 /**
- * MediSense AI Pro™ - Drug Interaction Database
+ * MediSense - Drug Interaction Database
  * Comprehensive medication awareness system
  * 
  * Features:
@@ -545,4 +545,4 @@ export function searchMedications(query: string): Medication[] {
   )
 }
 
-console.log(`MediSense AI Pro™ Drug Database loaded with ${Object.keys(MEDICATIONS_DATABASE).length} medications`)
+console.log(`MediSense Drug Database loaded with ${Object.keys(MEDICATIONS_DATABASE).length} medications`)

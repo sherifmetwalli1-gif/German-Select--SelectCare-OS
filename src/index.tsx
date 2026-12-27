@@ -22,7 +22,7 @@ import { apiGate, pageGate } from './platform/access'
 import { DOCTORS } from './platform/doctors'
 import { patientRoutes } from './platform/patients'
 import { freeSlots } from './platform/schedule'
-import { accountPage, bookingPage, videoPage } from './pages/account'
+import { accountPage, bookingPage, medisensePage, videoPage } from './pages/account'
 import { impressumPage } from './pages/impressum'
 
 // Types
@@ -795,11 +795,11 @@ const WELLNESS_SERVICES = [
 
 // Telemedicine Technical Requirements
 const TELEMEDICINE_SPECS = {
-  videoPlatform: { name: 'Zoom Healthcare or Doxy.me', compliance: 'GDPR-compliant' },
+  videoPlatform: { name: 'Zoom Healthcare or Doxy.me' },
   examinationCamera: { name: 'High-resolution USB camera + ring light' },
   digitalStethoscope: { name: 'Eko Core or ThinkLabs One', connectivity: 'Bluetooth' },
   ehrIntegration: { name: 'Custom API connector', method: 'Zapier or n8n workflow' },
-  cloudVps: { specs: '4 vCPU, 8GB RAM, 100GB SSD', cost: '€80-€120/month', compliance: 'GDPR Article 32' }
+  cloudVps: { specs: '4 vCPU, 8GB RAM, 100GB SSD', cost: '€80-€120/month' }
 }
 
 const ACCOMMODATIONS = [
@@ -1465,7 +1465,7 @@ app.get('/api/telemedicine/config', (c) => {
         type: 'Open Source WebRTC',
         cost: 'Free (Zero Cost)',
         website: 'https://jitsi.org',
-        compliance: ['GDPR', 'WebRTC Standard']
+        compliance: ['WebRTC Standard']
       },
       
       videoQuality: {
@@ -3600,7 +3600,7 @@ const appShell = (content: string, title: string, activeNav: string = 'home') =>
                 <i class="fas fa-th-large"></i>
                 <span>Dashboard</span>
             </a>
-            <a href="/medisense" class="nav-item ${activeNav === 'medisense' ? 'active' : ''}" aria-label="MediSense AI">
+            <a href="/medisense" class="nav-item ${activeNav === 'medisense' ? 'active' : ''}" aria-label="MediSense">
                 <i class="fas fa-brain"></i>
                 <span>MediSense</span>
             </a>
@@ -3862,8 +3862,8 @@ app.get('/', (c) => {
                     <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2">
                         <i class="fas fa-brain text-purple-600"></i>
                     </div>
-                    <p class="text-xs font-semibold text-navy">AI Symptom</p>
-                    <p class="text-xs text-gray-500">Analysis</p>
+                    <p class="text-xs font-semibold text-navy">Symptom</p>
+                    <p class="text-xs text-gray-500">Check</p>
                 </a>
                 
                 <a href="/subscription" class="card p-3 text-center hover:shadow-lg transition-all">
@@ -5165,15 +5165,6 @@ app.get('/onboarding', (c) => {
                 <div class="space-y-4 text-left mb-8">
                     <div class="flex items-start space-x-3">
                         <div class="w-8 h-8 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-shield-alt text-gold text-sm"></i>
-                        </div>
-                        <div>
-                            <p class="font-semibold text-navy">GDPR Compliant</p>
-                            <p class="text-sm text-gray-500">Your data is protected by German privacy standards</p>
-                        </div>
-                    </div>
-                    <div class="flex items-start space-x-3">
-                        <div class="w-8 h-8 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0">
                             <i class="fas fa-lock text-gold text-sm"></i>
                         </div>
                         <div>
@@ -5708,127 +5699,11 @@ app.get('/family-hub', async (c) => {
   return c.html(familyHubPage())
 })
 
-// ============================================================================
-// MEDISENSE AI™ - INTELLIGENT SYMPTOM ANALYZER (Legacy routes redirect to v4)
-// ============================================================================
-
-// Symptom Analyzer standalone page
-app.get('/symptom-analyzer', async (c) => {
-  const { mediSenseAIPage } = await import('./pages/symptom-analyzer')
-  return c.html(mediSenseAIPage())
-})
-
 // Patient Dashboard with language support
 app.get('/patient-dashboard', async (c) => {
   const { patientDashboardPage } = await import('./pages/patient-dashboard')
   const lang = (c.req.query('lang') || 'en') as 'en' | 'ar' | 'de' | 'fr'
   return c.html(patientDashboardPage(lang))
-})
-
-// Alias routes for symptom checker (redirect to v4 MediSense)
-app.get('/symptom-checker', async (c) => {
-  const { mediSenseV4Page } = await import('./pages/medisense-ui')
-  return c.html(mediSenseV4Page())
-})
-
-app.get('/ai-diagnosis', async (c) => {
-  const { mediSenseV4Page } = await import('./pages/medisense-ui')
-  return c.html(mediSenseV4Page())
-})
-
-// Legacy MediSense page route removed - using v4 at /medisense below
-
-// MediSense AI API - Get symptom categories
-app.get('/api/medisense/symptoms', async (c) => {
-  const { SYMPTOM_CATEGORIES } = await import('./pages/symptom-analyzer')
-  return c.json({ success: true, data: SYMPTOM_CATEGORIES })
-})
-
-// MediSense AI API - Get conditions database
-app.get('/api/medisense/conditions', async (c) => {
-  const { CONDITIONS_DATABASE } = await import('./pages/symptom-analyzer')
-  return c.json({ success: true, data: CONDITIONS_DATABASE })
-})
-
-// MediSense AI API - Get urgency levels
-app.get('/api/medisense/urgency-levels', async (c) => {
-  const { URGENCY_LEVELS } = await import('./pages/symptom-analyzer')
-  return c.json({ success: true, data: URGENCY_LEVELS })
-})
-
-// MediSense AI API - Get specialists
-app.get('/api/medisense/specialists', async (c) => {
-  const { SPECIALISTS } = await import('./pages/symptom-analyzer')
-  return c.json({ success: true, data: SPECIALISTS })
-})
-
-// MediSense AI API - Get body regions
-app.get('/api/medisense/body-regions', async (c) => {
-  const { BODY_REGIONS } = await import('./pages/symptom-analyzer')
-  return c.json({ success: true, data: BODY_REGIONS })
-})
-
-// MediSense AI API - Main symptom analysis endpoint
-// NOTE: This legacy endpoint is now handled by v4 backend below (line ~4169)
-// The v4 backend provides backward compatibility with the legacy response format
-
-// MediSense AI API - Quick symptom lookup
-app.get('/api/medisense/symptom/:id', async (c) => {
-  const { SYMPTOM_CATEGORIES } = await import('./pages/symptom-analyzer')
-  const symptomId = c.req.param('id')
-  
-  for (const category of Object.values(SYMPTOM_CATEGORIES)) {
-    const symptom = category.symptoms.find((s: any) => s.id === symptomId)
-    if (symptom) {
-      return c.json({ 
-        success: true, 
-        data: {
-          ...symptom,
-          category: { id: category.id, name: category.name }
-        }
-      })
-    }
-  }
-  
-  return c.json({ success: false, error: 'Symptom not found' }, 404)
-})
-
-// MediSense AI API - Condition details
-app.get('/api/medisense/condition/:id', async (c) => {
-  const { CONDITIONS_DATABASE } = await import('./pages/symptom-analyzer')
-  const conditionId = c.req.param('id')
-  
-  const condition = CONDITIONS_DATABASE[conditionId as keyof typeof CONDITIONS_DATABASE]
-  if (condition) {
-    return c.json({ success: true, data: condition })
-  }
-  
-  return c.json({ success: false, error: 'Condition not found' }, 404)
-})
-
-// MediSense AI API - Statistics
-app.get('/api/medisense/stats', async (c) => {
-  const { SYMPTOM_CATEGORIES, CONDITIONS_DATABASE, SPECIALISTS } = await import('./pages/symptom-analyzer')
-  
-  const totalSymptoms = Object.values(SYMPTOM_CATEGORIES).reduce(
-    (sum, cat) => sum + cat.symptoms.length, 0
-  )
-  
-  return c.json({
-    success: true,
-    data: {
-      totalSymptoms,
-      totalConditions: Object.keys(CONDITIONS_DATABASE).length,
-      totalSpecialists: Object.keys(SPECIALISTS).length,
-      symptomCategories: Object.keys(SYMPTOM_CATEGORIES).length,
-      version: '2.0.0',
-      lastUpdated: '2024-01-01',
-      accuracy: {
-        triage: '98%',
-        conditionMatching: '94%'
-      }
-    }
-  })
 })
 
 // Patient Dashboard (comprehensive health monitoring & calculators)
@@ -6063,330 +5938,6 @@ app.post('/api/calculators/ideal-weight', async (c) => {
   })
 })
 
-// ============================================================================
-// MEDISENSE AI™ v4.0 - World-Class Symptom Analyzer
-// ============================================================================
-
-// MediSense v4 Page with language support
-app.get('/medisense', async (c) => {
-  const lang = c.req.query('lang') || 'en'
-  const { mediSenseV4Page } = await import('./pages/medisense-ui')
-  return c.html(mediSenseV4Page(lang))
-})
-
-// MediSense v4 Analysis API
-app.post('/api/medisense/v4/analyze', async (c) => {
-  try {
-    const { symptoms, patient, freeText } = await c.req.json()
-    
-    if (!symptoms || !Array.isArray(symptoms) || symptoms.length === 0) {
-      return c.json({ success: false, error: 'No symptoms provided' }, 400)
-    }
-    
-    if (!patient || !patient.age || !patient.gender) {
-      return c.json({ success: false, error: 'Patient age and gender are required' }, 400)
-    }
-    
-    const { analyzeSymptomsV4 } = await import('./pages/medisense-v4')
-    
-    // Ensure patient profile has all required fields
-    const patientProfile = {
-      age: patient.age,
-      gender: patient.gender,
-      height: patient.height,
-      weight: patient.weight,
-      bmi: patient.bmi,
-      preConditions: patient.preConditions || [],
-      medications: patient.medications || [],
-      allergies: patient.allergies || [],
-      familyHistory: patient.familyHistory || [],
-      lifestyle: patient.lifestyle || {
-        smoking: 'never',
-        alcohol: 'none',
-        exercise: 'moderate',
-        diet: 'standard'
-      },
-      vitals: patient.vitals
-    }
-    
-    const result = analyzeSymptomsV4(symptoms, patientProfile, freeText)
-    
-    return c.json({ success: true, data: result })
-  } catch (error) {
-    console.error('MediSense v4 Analysis Error:', error)
-    return c.json({ 
-      success: false, 
-      error: 'Analysis failed. Please try again.',
-      details: error instanceof Error ? error.message : 'Unknown error'
-    }, 500)
-  }
-})
-
-// MediSense v4 Symptom Categories API
-app.get('/api/medisense/v4/symptoms', async (c) => {
-  const { SYMPTOM_CATEGORIES_V4 } = await import('./pages/medisense-ui')
-  return c.json({ success: true, data: SYMPTOM_CATEGORIES_V4 })
-})
-
-// MediSense v4 Conditions Database API
-app.get('/api/medisense/v4/conditions', async (c) => {
-  const { CONDITIONS_DATABASE_V4 } = await import('./pages/medisense-v4')
-  return c.json({ success: true, data: Object.values(CONDITIONS_DATABASE_V4) })
-})
-
-// MediSense v4 Triage Levels API
-app.get('/api/medisense/v4/triage-levels', async (c) => {
-  const { TRIAGE_LEVELS_V4 } = await import('./pages/medisense-v4')
-  return c.json({ success: true, data: TRIAGE_LEVELS_V4 })
-})
-
-// MediSense v4 Red Flags API
-app.get('/api/medisense/v4/red-flags', async (c) => {
-  const { RED_FLAGS_DATABASE } = await import('./pages/medisense-v4')
-  return c.json({ success: true, data: RED_FLAGS_DATABASE })
-})
-
-// ════════════════════════════════════════════════════════════════════════════════
-// 🧠 MEDISENSE AI PRO v2.0 - Enhanced Diagnostic Engine APIs
-// ════════════════════════════════════════════════════════════════════════════════
-
-// Enhanced AI Analysis Endpoint - Uses Bayesian inference engine
-app.post('/api/medisense/v2/analyze', async (c) => {
-  try {
-    const { symptoms, patient } = await c.req.json()
-    
-    if (!symptoms || !Array.isArray(symptoms) || symptoms.length === 0) {
-      return c.json({ success: false, error: 'No symptoms provided' }, 400)
-    }
-    
-    if (!patient || !patient.age || !patient.gender) {
-      return c.json({ success: false, error: 'Patient age and gender are required' }, 400)
-    }
-    
-    const { analyzeWithEnhancedAI } = await import('./services/ai-diagnostic-engine')
-    
-    const patientContext = {
-      age: patient.age,
-      gender: patient.gender,
-      preConditions: patient.preConditions || [],
-      medications: patient.medications || [],
-      allergies: patient.allergies || [],
-      familyHistory: patient.familyHistory || [],
-      lifestyle: patient.lifestyle || {
-        smoking: 'never',
-        alcohol: 'none',
-        exercise: 'moderate',
-        diet: 'average'
-      },
-      vitals: patient.vitals
-    }
-    
-    const result = analyzeWithEnhancedAI(symptoms, patientContext)
-    
-    return c.json({ success: true, data: result })
-  } catch (error) {
-    console.error('MediSense AI Pro v2 Analysis Error:', error)
-    return c.json({ 
-      success: false, 
-      error: 'Analysis failed. Please try again.',
-      details: error instanceof Error ? error.message : 'Unknown error'
-    }, 500)
-  }
-})
-
-// Get Enhanced Diagnostic Engine Stats
-app.get('/api/medisense/v2/stats', async (c) => {
-  try {
-    const { getEngineStats } = await import('./services/ai-diagnostic-engine')
-    const { getConditionsByCategory, getConditionsByUrgency, getRedFlagCount } = await import('./services/medical-database-enhanced')
-    
-    const engineStats = getEngineStats()
-    const byCategory = getConditionsByCategory()
-    const byUrgency = getConditionsByUrgency()
-    
-    return c.json({
-      success: true,
-      data: {
-        engine: engineStats,
-        conditions: {
-          total: engineStats.conditionCount,
-          byCategory: Object.fromEntries(
-            Object.entries(byCategory).map(([cat, ids]) => [cat, ids.length])
-          ),
-          byUrgency: Object.fromEntries(
-            Object.entries(byUrgency).map(([urg, ids]) => [urg, ids.length])
-          )
-        },
-        redFlags: {
-          total: getRedFlagCount()
-        }
-      }
-    })
-  } catch (error) {
-    return c.json({ success: false, error: 'Failed to get stats' }, 500)
-  }
-})
-
-// Get All Enhanced Conditions
-app.get('/api/medisense/v2/conditions', async (c) => {
-  try {
-    const { COMPLETE_CONDITIONS_DATABASE, getConditionsByCategory } = await import('./services/medical-database-enhanced')
-    const category = c.req.query('category')
-    const urgency = c.req.query('urgency')
-    
-    let conditions = Object.values(COMPLETE_CONDITIONS_DATABASE)
-    
-    if (category) {
-      conditions = conditions.filter(c => c.category === category)
-    }
-    if (urgency) {
-      conditions = conditions.filter(c => c.urgency === urgency)
-    }
-    
-    return c.json({
-      success: true,
-      data: conditions,
-      meta: {
-        total: conditions.length,
-        categories: Object.keys(getConditionsByCategory())
-      }
-    })
-  } catch (error) {
-    return c.json({ success: false, error: 'Failed to get conditions' }, 500)
-  }
-})
-
-// Search Conditions
-app.get('/api/medisense/v2/conditions/search', async (c) => {
-  try {
-    const { searchConditions } = await import('./services/medical-database-enhanced')
-    const query = c.req.query('q') || ''
-    
-    if (!query) {
-      return c.json({ success: false, error: 'Search query required' }, 400)
-    }
-    
-    const results = searchConditions(query)
-    
-    return c.json({
-      success: true,
-      data: results,
-      meta: { query, count: results.length }
-    })
-  } catch (error) {
-    return c.json({ success: false, error: 'Search failed' }, 500)
-  }
-})
-
-// Get Enhanced Red Flags
-app.get('/api/medisense/v2/red-flags', async (c) => {
-  try {
-    const { ENHANCED_RED_FLAGS } = await import('./services/medical-database-enhanced')
-    const severity = c.req.query('severity')
-    
-    let flags = Object.values(ENHANCED_RED_FLAGS)
-    
-    if (severity) {
-      flags = flags.filter(f => f.severity === severity)
-    }
-    
-    return c.json({
-      success: true,
-      data: flags,
-      meta: {
-        total: flags.length,
-        bySeverity: {
-          critical: Object.values(ENHANCED_RED_FLAGS).filter(f => f.severity === 'critical').length,
-          serious: Object.values(ENHANCED_RED_FLAGS).filter(f => f.severity === 'serious').length,
-          warning: Object.values(ENHANCED_RED_FLAGS).filter(f => f.severity === 'warning').length
-        }
-      }
-    })
-  } catch (error) {
-    return c.json({ success: false, error: 'Failed to get red flags' }, 500)
-  }
-})
-
-// Get Enhanced Symptoms Database
-app.get('/api/medisense/v2/symptoms', async (c) => {
-  try {
-    const { SYMPTOMS_DATABASE, getSymptomCount, getSymptomsByCategory } = await import('./services/symptoms-database')
-    const category = c.req.query('category')
-    
-    let symptoms = Object.values(SYMPTOMS_DATABASE)
-    
-    if (category) {
-      symptoms = getSymptomsByCategory(category)
-    }
-    
-    return c.json({
-      success: true,
-      data: symptoms,
-      meta: {
-        total: getSymptomCount(),
-        categories: [...new Set(Object.values(SYMPTOMS_DATABASE).map(s => s.category))]
-      }
-    })
-  } catch (error) {
-    return c.json({ success: false, error: 'Failed to get symptoms' }, 500)
-  }
-})
-
-// Symptom Lookup by Alias
-app.get('/api/medisense/v2/symptoms/lookup', async (c) => {
-  try {
-    const { findSymptomByAlias, getRelatedSymptoms } = await import('./services/symptoms-database')
-    const query = c.req.query('q') || ''
-    
-    if (!query) {
-      return c.json({ success: false, error: 'Query required' }, 400)
-    }
-    
-    const symptom = findSymptomByAlias(query)
-    
-    if (!symptom) {
-      return c.json({ success: false, error: 'Symptom not found' }, 404)
-    }
-    
-    const related = getRelatedSymptoms(symptom.id)
-    
-    return c.json({
-      success: true,
-      data: {
-        symptom,
-        relatedSymptoms: related
-      }
-    })
-  } catch (error) {
-    return c.json({ success: false, error: 'Lookup failed' }, 500)
-  }
-})
-
-// Check Red Flag Combinations
-app.post('/api/medisense/v2/check-red-flags', async (c) => {
-  try {
-    const { symptoms } = await c.req.json()
-    
-    if (!symptoms || !Array.isArray(symptoms)) {
-      return c.json({ success: false, error: 'Symptoms array required' }, 400)
-    }
-    
-    const { checkRedFlagCombinations } = await import('./services/symptoms-database')
-    const redFlags = checkRedFlagCombinations(symptoms.map(s => s.id || s))
-    
-    return c.json({
-      success: true,
-      data: {
-        redFlagsDetected: redFlags,
-        count: redFlags.length,
-        hasRedFlags: redFlags.length > 0
-      }
-    })
-  } catch (error) {
-    return c.json({ success: false, error: 'Red flag check failed' }, 500)
-  }
-})
-
 // ════════════════════════════════════════════════════════════════════════════════
 // 🏋️ WELLNESS API ENDPOINTS - Exercise & Nutrition Programs
 // ════════════════════════════════════════════════════════════════════════════════
@@ -6545,98 +6096,6 @@ app.get('/api/wellness/condition-mappings', async (c) => {
       nutrition: CONDITION_NUTRITION_MAP
     }
   })
-})
-
-// Legacy MediSense analyze endpoint (backward compatible)
-app.post('/api/medisense/analyze', async (c) => {
-  try {
-    const body = await c.req.json()
-    const { symptoms, age, gender, duration, severity } = body
-    
-    if (!symptoms || !Array.isArray(symptoms) || symptoms.length === 0) {
-      return c.json({ success: false, error: 'No symptoms provided' }, 400)
-    }
-    
-    // Convert to v4 format
-    const { analyzeSymptomsV4 } = await import('./pages/medisense-v4')
-    
-    const symptomInputs = symptoms.map((s: string) => ({
-      id: s,
-      name: s,
-      severity: severity || 'moderate',
-      duration: duration || '1day',
-      frequency: 'intermittent' as const,
-      onset: 'gradual' as const
-    }))
-    
-    const patientProfile = {
-      age: age || 35,
-      gender: (gender || 'other') as 'male' | 'female' | 'other',
-      preConditions: body.preConditions ? body.preConditions.split(',').map((s: string) => s.trim()).filter(Boolean) : [],
-      medications: body.medications ? body.medications.split(',').map((s: string) => s.trim()).filter(Boolean) : [],
-      allergies: [],
-      familyHistory: [],
-      lifestyle: {
-        smoking: 'never' as const,
-        alcohol: 'none' as const,
-        exercise: 'moderate' as const,
-        diet: 'standard' as const
-      }
-    }
-    
-    const result = analyzeSymptomsV4(symptomInputs, patientProfile, body.additionalDetails)
-    
-    // Convert back to legacy format for backward compatibility
-    return c.json({
-      success: true,
-      data: {
-        urgency: result.triage,
-        possibleConditions: result.differentialDiagnosis.slice(0, 5).map(d => ({
-          condition: {
-            id: d.condition.id,
-            name: d.condition.name,
-            icd11: d.condition.icd11,
-            category: d.condition.category,
-            urgency: d.condition.urgency,
-            description: d.condition.name
-          },
-          matchScore: d.probability,
-          matchingSymptoms: [...d.matchingSymptoms.primary, ...d.matchingSymptoms.secondary],
-          missingSymptoms: d.missingKeySymptoms
-        })),
-        recommendedSpecialists: result.specialists.slice(0, 3).map(s => ({
-          name: s.name,
-          icon: s.icon,
-          description: s.reason
-        })),
-        recommendations: [
-          ...result.recommendations.immediate.map(r => ({
-            priority: 'critical' as const,
-            action: r.action,
-            description: r.reason
-          })),
-          ...result.recommendations.shortTerm.map(r => ({
-            priority: 'medium' as const,
-            action: r.action,
-            description: r.reason
-          })),
-          ...result.recommendations.followUp.map(r => ({
-            priority: 'low' as const,
-            action: r.action,
-            description: r.reason
-          }))
-        ],
-        disclaimer: result.disclaimer,
-        analysisTimestamp: result.timestamp
-      }
-    })
-  } catch (error) {
-    console.error('MediSense Analysis Error:', error)
-    return c.json({ 
-      success: false, 
-      error: 'Analysis failed. Please try again.'
-    }, 500)
-  }
 })
 
 // Services Page (comprehensive journey & packages overview)
@@ -6992,8 +6451,6 @@ app.post('/api/tasks/complete', async (c) => {
 import { payments } from './routes/payments'
 import { engagement } from './routes/engagement'
 import { wellness } from './routes/wellness'
-import medisenseApiRouter from './routes/medisense-api'
-import medisenseProRouter from './pages/medisense-pro'
 import { notificationsRouter } from './routes/notifications'
 import { retreatsHotelsPage } from './pages/retreats-hotels'
 import healthCalculatorsRouter from './pages/health-calculators'
@@ -7006,14 +6463,15 @@ import { documentationPortalPage, documentViewPage } from './pages/documentation
 app.route('/api/payments', payments)
 app.route('/api/engagement', engagement)
 app.route('/api/wellness', wellness)
-app.route('/api/medisense-pro', medisenseApiRouter)
-app.route('/medisense-pro', medisenseProRouter)
 app.route('/api/notifications', notificationsRouter)
 
 // Clinical record (staff only). Stays closed until DB, JWT_SECRET and DATA_KEY are configured.
 app.route('/api/ehr', ehrRoutes)
 app.get('/ehr', ehrPage)
 app.get('/account', accountPage)
+app.get('/medisense', medisensePage)
+// Earlier versions of MediSense
+for (const old of ['/medisense-pro', '/symptom-analyzer', '/symptom-checker', '/ai-diagnosis']) app.get(old, (c) => c.redirect('/medisense' + (c.req.query('lang') ? '?lang=' + encodeURIComponent(c.req.query('lang')!) : '')))
 app.get('/impressum', impressumPage)
 app.get('/imprint', (c) => c.redirect('/impressum?lang=en'))
 
@@ -7246,7 +6704,7 @@ app.all('*', (c) => {
                 <i class="fas fa-tachometer-alt mr-2"></i>View Dashboard
             </a>
             <a href="/medisense" class="block w-full bg-white text-navy py-3 rounded-xl font-semibold border-2 border-gray-200 hover:border-gold transition">
-                <i class="fas fa-brain mr-2"></i>MediSense AI
+                <i class="fas fa-brain mr-2"></i>MediSense
             </a>
         </div>
         

@@ -71,11 +71,11 @@ export const WELLNESS_SERVICES: WellnessService[] = [
 ];
 
 export const TELEMEDICINE_SPECS = {
-  videoPlatform: { name: 'Zoom Healthcare or Doxy.me', compliance: 'GDPR-compliant' },
+  videoPlatform: { name: 'Zoom Healthcare or Doxy.me' },
   examinationCamera: { name: 'High-resolution USB camera + ring light' },
   digitalStethoscope: { name: 'Eko Core or ThinkLabs One', connectivity: 'Bluetooth' },
   ehrIntegration: { name: 'Custom API connector', method: 'Zapier or n8n workflow' },
-  cloudVps: { specs: '4 vCPU, 8GB RAM, 100GB SSD', cost: '€80-€120/month', compliance: 'GDPR Article 32' }
+  cloudVps: { specs: '4 vCPU, 8GB RAM, 100GB SSD', cost: '€80-€120/month' }
 };
 
 // Helper functions

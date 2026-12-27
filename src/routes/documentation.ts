@@ -566,13 +566,11 @@ function getMVPSpecContent(): string {
       <li>Package builder with add-ons</li>
     </ul>
     
-    <h4>AI Health Features (MediSense AI Pro v3.0)</h4>
+    <h4>MediSense</h4>
     <ul>
-      <li>227+ symptoms across 14 body systems (ICD-11 aligned)</li>
-      <li>37 conditions with SNOMED-CT coding</li>
-      <li>21 medications with drug interaction checking</li>
-      <li>4-level urgency triage</li>
-      <li>Fuzzy symptom matching</li>
+      <li>Asks about symptoms and says how soon to see a doctor, and why</li>
+      <li>Fixed rules, no diagnosis, runs on the patient's device</li>
+      <li>German, English and Arabic</li>
     </ul>
     
     <div class="page-break"></div>
@@ -899,17 +897,10 @@ CREATE TABLE consultations (
       <li>TLS 1.3 encryption in transit</li>
       <li>AES-256 encryption at rest</li>
       <li>End-to-end encryption for medical files</li>
-      <li>GDPR-compliant data handling</li>
+      <li>Data protection</li>
       <li>Health data storage</li>
     </ul>
     
-    <h3>4.3 Compliance Standards</h3>
-    <table>
-      <tr><th>Standard</th><th>Status</th><th>Notes</th></tr>
-      <tr><td>GDPR</td><td>Compliant</td><td>EU data protection</td></tr>
-      <tr><td>ISO 27001</td><td>In Progress</td><td>Information security</td></tr>
-      <tr><td>SOC 2</td><td>Planned</td><td>Service organization controls</td></tr>
-    </table>
   `;
 }
 
@@ -977,7 +968,7 @@ function getRoadmapContent(): string {
     <h3>Key Deliverables</h3>
     <ul>
       <li>Retreat Catalog & Booking</li>
-      <li>AI Symptom Analyzer (MediSense)</li>
+      <li>MediSense symptom check</li>
       <li>AI Concierge & Health Insights</li>
       <li>Remote Health Monitoring Groundwork</li>
       <li>CRM & Admin Tools</li>

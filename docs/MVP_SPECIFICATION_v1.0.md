@@ -818,6 +818,8 @@ Acceptance Criteria:
 
 ### 8.2 GDPR Compliance Matrix
 
+> Planning document. The status marks below are not verified and are not a statement of compliance.
+
 | Requirement | Article | Implementation | Status |
 |-------------|---------|----------------|--------|
 | Lawful processing | Art. 6 | Consent + contract basis | ✅ |

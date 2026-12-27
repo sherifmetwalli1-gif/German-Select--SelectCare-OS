@@ -449,7 +449,7 @@ export function doctorsPage(c: Context): string {
                         <i class="fas fa-calendar-check mr-2"></i>Book Free Consultation
                     </a>
                     <a href="/medisense" class="bg-white/10 backdrop-blur-md border-2 border-white text-white px-8 py-4 rounded-xl text-lg hover:bg-white hover:text-primary transition inline-flex items-center justify-center">
-                        <i class="fas fa-brain mr-2"></i>AI Symptom Checker
+                        <i class="fas fa-brain mr-2"></i>Check your symptoms
                     </a>
                 </div>
             </div>
@@ -677,7 +677,7 @@ export function doctorsPage(c: Context): string {
                 <i class="fas fa-home"></i>
                 <span>Home</span>
             </a>
-            <a href="/medisense" class="nav-item" aria-label="MediSense AI">
+            <a href="/medisense" class="nav-item" aria-label="MediSense">
                 <i class="fas fa-brain"></i>
                 <span>MediSense</span>
             </a>

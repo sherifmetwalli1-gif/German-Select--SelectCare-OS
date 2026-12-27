@@ -409,8 +409,7 @@ export const TREATMENT_PROCEDURES = [
 ];
 
 export const TRUST_BADGES = [
-  { name: 'German Board Certified', icon: 'certificate', description: 'Facharzt Qualifications' },
-  { name: 'GDPR Compliant', icon: 'lock', description: 'Data Protection' }
+  { name: 'German Board Certified', icon: 'certificate', description: 'Facharzt Qualifications' }
 ];
 
 export const RECOVERY_ITINERARY = {
@@ -1300,7 +1299,7 @@ export const servicesPage = () => `<!DOCTYPE html>
                         <i class="fas fa-calendar-check mr-2"></i>Book This Procedure
                     </a>
                     <a href="/medisense" class="flex-1 btn-outline text-center py-4 rounded-xl font-semibold">
-                        <i class="fas fa-brain mr-2"></i>Check Eligibility
+                        <i class="fas fa-brain mr-2"></i>Check your symptoms
                     </a>
                 </div>
             </div>
@@ -1499,10 +1498,10 @@ export const servicesPage = () => `<!DOCTYPE html>
         <div class="max-w-7xl mx-auto">
             <div class="text-center mb-10">
                 <h2 class="text-2xl font-bold text-white mb-2">Trusted by Patients Worldwide</h2>
-                <p class="text-white/70">Qualifications and data protection</p>
+                <p class="text-white/70">The qualification of our doctors</p>
             </div>
             
-            <div class="grid grid-cols-2 gap-4 max-w-xl mx-auto">
+            <div class="grid gap-4 max-w-xs mx-auto">
                 ${TRUST_BADGES.map(badge => `
                     <div class="trust-badge">
                         <div class="w-12 h-12 bg-gold/10 rounded-full flex items-center justify-center mb-3">

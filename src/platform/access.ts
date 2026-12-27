@@ -15,14 +15,14 @@ const RULES: [Kind, string, RegExp][] = [
 
   // Catalogue and reference content
   ['public', 'GET', /^\/api(\/health)?$/],
-  ['public', 'GET', /^\/api\/(doctors|packages|treatments|surgery-timelines|aesthetic-packages|retreats|hotels|retreat-packages|accommodations|excursions|pricing|services|docs|i18n|medisense|medisense-pro)(\/|$)/],
+  ['public', 'GET', /^\/api\/(doctors|packages|treatments|surgery-timelines|aesthetic-packages|retreats|hotels|retreat-packages|accommodations|excursions|pricing|services|docs|i18n)(\/|$)/],
   ['public', 'GET', /^\/api\/telemedicine\/(config|specs|quick-room)$/],
   ['public', 'GET', /^\/api\/(dashboard\/calculators|dashboard\/metrics|subscriptions\/tiers|subscription\/urgency|rewards\/config|marketplace\/products)$/],
   ['public', 'GET', /^\/api\/wellness$/],
   ['public', 'GET', /^\/api\/wellness\/(plans|exercise-programs|nutrition-plans|exercises|nutrition|stats|mappings|condition-mappings)(\/|$)/],
   // Calculators
   ['public', 'POST', /^\/api\/(calculators\/[a-z-]+|booking\/suggest|i18n\/translate|export\/(meal-plan|health-report))$/],
-  ['public', 'POST', /^\/api\/(medisense(\/v[24])?\/(analyze|check-red-flags)|medisense-pro\/(analyze|drug-check)|wellness\/(recommend|recommendations|plans\/recommend))$/],
+  ['public', 'POST', /^\/api\/wellness\/(recommend|recommendations|plans\/recommend)$/],
   ['public', 'POST', /^\/api\/telemedicine\/(room\/create|pre-call-check)$/],
 
   // Example data

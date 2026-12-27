@@ -16,7 +16,7 @@ const call = (method: string, path: string, body = '{}') => app.request(path, { 
 
 describe('page scripts', () => {
   // The files are joined into one script: a missing separator or a syntax error stops the whole page.
-  it.each(['/ehr', '/booking', '/video', '/account'])('%s parses, and the files stay separate', async (path) => {
+  it.each(['/ehr', '/booking', '/video', '/account', '/medisense'])('%s parses, and the files stay separate', async (path) => {
     const html = await (await app.request(path, {}, t.env)).text(), script = /<script nonce="[^"]+">([\s\S]*)<\/script>/.exec(html)![1]
     expect(() => new Function(script)).not.toThrow()
     expect(script.match(/[\])}]\s*\n(?:\s*\/\/.*\n|\s*\/\*[\s\S]*?\*\/\s*)*\(\(\) => \{/)).toBeNull()

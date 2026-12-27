@@ -656,7 +656,7 @@ export function getUnifiedBottomNav(activePage: ActivePage = 'none'): string {
                 <i class="fas fa-hospital"></i>
                 <span>Services</span>
             </a>
-            <a href="/medisense" class="unified-nav-item ${isActive('medisense')}" aria-label="MediSense AI">
+            <a href="/medisense" class="unified-nav-item ${isActive('medisense')}" aria-label="MediSense">
                 <i class="fas fa-brain"></i>
                 <span>MediSense</span>
             </a>
@@ -708,7 +708,7 @@ export function getBottomNavOnly(activePage: ActivePage = 'none'): string {
                 <i class="fas fa-hospital"></i>
                 <span>Services</span>
             </a>
-            <a href="/medisense" class="unified-nav-item ${isActive('medisense')}" aria-label="MediSense AI">
+            <a href="/medisense" class="unified-nav-item ${isActive('medisense')}" aria-label="MediSense">
                 <i class="fas fa-brain"></i>
                 <span>MediSense</span>
             </a>

@@ -91,6 +91,9 @@
 
   // --- Booking page ---
   const chosen = { doctor: query.get('doctor'), type: null, mode: query.get('type') === 'video' ? 'telemedicine' : null }
+  /** What the patient chose to bring along from MediSense. It stays visible in the form and can be changed there. */
+  let summary
+  try { summary = sessionStorage.getItem('medisense')?.slice(0, 2000); sessionStorage.removeItem('medisense') } catch { /* private mode */ }
   async function book() {
     let o
     try { o = await api('/bookings/options') } catch (e) { return note(L('Book an appointment'), E(e.message)) }
@@ -108,7 +111,7 @@
     }
     const pick = (k, v) => () => { chosen[k] = v; step3().catch((e) => toast(E(e.message))) }
     const person = (me, phone) => [['patientName', L('Full name'), 'text', 'name', { value: me?.name, required: true, max: 120 }], ['patientEmail', L('Email'), 'email', 'email', { value: me?.email, required: true }], ['patientPhone', phone ? L('Phone') : L('Phone (optional)'), 'tel', 'tel', { value: me?.phone, required: phone }],
-      ['notes', L('Message to the clinic (optional)'), 'area', 'off', { max: phone ? 500 : 2000 }]]
+      ['notes', L('Message to the clinic (optional)'), 'area', 'off', { max: phone ? 500 : 2000, value: phone ? undefined : summary }]]
     function confirmStep(t) {
       const d = o.doctors.find((x) => x.id === chosen.doctor), v = o.types.find((x) => x.id === chosen.type)
       page(h('h1', {}, L('Confirm your booking')), h('br'), card(null, h('p', {}, h('strong', {}, d.name)), h('p', {}, `${day(t.date)}, ${t.time}–${t.end}`), h('p', { class: 'mute' }, [typeName(v), v.mode === 'onsite' && d.location, v.price !== null && v.price + ' €'].filter(Boolean).join(', ')), h('button', { class: 'small', onclick: () => book() }, L('Choose another time'))),

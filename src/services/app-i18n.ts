@@ -85,7 +85,7 @@ export const APP_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>>
     'nav.myJourney': 'My Journey',
     'nav.appointments': 'Appointments',
     'nav.family': 'Family',
-    'nav.medisense': 'MediSense AI',
+    'nav.medisense': 'MediSense',
     
     // Header
     'header.patientPortal': 'Patient Portal',
@@ -366,7 +366,7 @@ export const APP_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>>
     'ai.disclaimer': 'This AI provides general health information only. For medical advice, please consult a doctor.',
     
     // ========== MEDISENSE ==========
-    'medisense.title': 'MediSense AI',
+    'medisense.title': 'MediSense',
     'medisense.subtitle': 'Intelligent Symptom Analyzer',
     'medisense.selectSymptoms': 'Select Symptoms',
     'medisense.searchSymptoms': 'Search symptoms...',
@@ -877,7 +877,7 @@ export const APP_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>>
     'nav.myJourney': 'Meine Reise',
     'nav.appointments': 'Termine',
     'nav.family': 'Familie',
-    'nav.medisense': 'MediSense AI',
+    'nav.medisense': 'MediSense',
     
     // Header
     'header.patientPortal': 'Patientenportal',
@@ -1158,7 +1158,7 @@ export const APP_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>>
     'ai.disclaimer': 'Diese KI bietet nur allgemeine Gesundheitsinformationen. Für medizinische Beratung konsultieren Sie bitte einen Arzt.',
     
     // MediSense
-    'medisense.title': 'MediSense AI',
+    'medisense.title': 'MediSense',
     'medisense.subtitle': 'Intelligenter Symptom-Analysator',
     'medisense.selectSymptoms': 'Symptome auswählen',
     'medisense.searchSymptoms': 'Symptome suchen...',
@@ -1273,7 +1273,7 @@ export const APP_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>>
     'nav.myJourney': 'Mon Parcours',
     'nav.appointments': 'Rendez-vous',
     'nav.family': 'Famille',
-    'nav.medisense': 'MediSense AI',
+    'nav.medisense': 'MediSense',
     
     // Header
     'header.patientPortal': 'Portail Patient',
@@ -1554,7 +1554,7 @@ export const APP_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>>
     'ai.disclaimer': 'Cette IA fournit uniquement des informations de santé générales. Pour un avis médical, veuillez consulter un médecin.',
     
     // MediSense
-    'medisense.title': 'MediSense AI',
+    'medisense.title': 'MediSense',
     'medisense.subtitle': 'Analyseur de Symptômes Intelligent',
     'medisense.selectSymptoms': 'Sélectionner les Symptômes',
     'medisense.searchSymptoms': 'Rechercher des symptômes...',

@@ -139,7 +139,6 @@ export const SUBSCRIPTION_TIERS = {
       'Dedicated Account Team',
       'Custom Reporting & Analytics',
       'White-Label Options',
-      'GDPR Compliance Tools',
       'Employee Wellness Programs',
       'Bulk Licensing Discounts',
       'On-site Health Events',
@@ -372,13 +371,6 @@ export const subscriptionPage = () => `
             </div>
         </div>
         
-        <!-- Trust Badges -->
-        <div class="mt-16 text-center">
-            <p class="text-gray-500 mb-6">Data protection</p>
-            <div class="flex justify-center items-center gap-12 flex-wrap opacity-50">
-                <span class="text-2xl font-bold text-navy">GDPR Compliant</span>
-            </div>
-        </div>
         
         <!-- FAQ Section -->
         <div class="mt-16">
@@ -398,7 +390,7 @@ export const subscriptionPage = () => `
                 </div>
                 <div class="card p-6">
                     <h4 class="font-bold text-navy mb-2">Is my data secure?</h4>
-                    <p class="text-gray-600 text-sm">Absolutely. We use bank-level encryption, are GDPR compliant, and never sell your health data. Your privacy is our priority.</p>
+                    <p class="text-gray-600 text-sm">The connection to this website is encrypted. We never sell your health data.</p>
                 </div>
             </div>
         </div>

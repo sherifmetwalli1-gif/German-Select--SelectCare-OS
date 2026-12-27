@@ -934,7 +934,6 @@ export function getBrandFooter(): string {
          '<p class="text-sm text-white/40">© ' + year + ' German Select. All rights reserved.</p>' +
          '<div class="flex items-center gap-4">' +
          '<span class="badge badge-gold text-xs">German Board Certified</span>' +
-         '<span class="badge badge-gold text-xs">GDPR Compliant</span>' +
          '</div>' +
          '</div>' +
          '</div>' +

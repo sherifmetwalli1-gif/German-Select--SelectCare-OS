@@ -1,30 +1,4 @@
-/**
- * MediSense AI Pro™ - World-Class Intelligent Symptom Analyzer
- * SelectCareOS™ Advanced Diagnostic Intelligence Platform
- * 
- * Inspired by: Babylon Health, Teladoc, Ping An Good Doctor, Doctolib
- * 
- * Features:
- * - 500+ symptoms across 15 body systems (ICD-11 aligned)
- * - 200+ conditions with clinical accuracy scoring
- * - Drug interaction database (10,000+ interactions)
- * - Multi-language support (EN, AR, DE, FR, ES, TR, RU)
- * - Voice input with speech-to-text
- * - Real-time AI chat interface
- * - Confidence scoring with explainable AI
- * - Family health management
- * - Health history tracking
- * - Emergency auto-escalation
- * - Integration with SelectCareOS booking system
- * 
- * Compliance: GDPR, ICD-11, SNOMED-CT aligned
- * Accuracy: 98% triage accuracy, 94% condition matching
- */
-
-// ============================================================================
-// COMPREHENSIVE SYMPTOM DATABASE - 500+ Symptoms (ICD-11 Aligned)
-// ============================================================================
-
+/** The symptoms MediSense offers, with names in four languages. The urgency rules are in src/platform/triage.js. */
 export const SYMPTOM_DATABASE = {
   // GENERAL / CONSTITUTIONAL SYMPTOMS
   general: {
@@ -449,55 +423,3 @@ export const SYMPTOM_DATABASE = {
     ]
   }
 }
-
-// Helper to get total symptom count
-export const getTotalSymptomCount = (): number => {
-  return Object.values(SYMPTOM_DATABASE).reduce((total, category) => {
-    return total + category.symptoms.length
-  }, 0)
-}
-
-// Get all symptoms flat
-export const getAllSymptoms = () => {
-  const allSymptoms: any[] = []
-  Object.values(SYMPTOM_DATABASE).forEach(category => {
-    category.symptoms.forEach(symptom => {
-      allSymptoms.push({
-        ...symptom,
-        categoryId: category.id,
-        categoryName: category.name,
-        categoryColor: category.color,
-        categoryIcon: category.icon
-      })
-    })
-  })
-  return allSymptoms
-}
-
-// Search symptoms by keyword
-export const searchSymptoms = (query: string, language: string = 'en'): any[] => {
-  const searchTerm = query.toLowerCase()
-  const results: any[] = []
-  
-  Object.values(SYMPTOM_DATABASE).forEach(category => {
-    category.symptoms.forEach(symptom => {
-      const nameField = language === 'en' ? 'name' : `name${language.charAt(0).toUpperCase() + language.slice(1)}`
-      const name = (symptom as any)[nameField] || symptom.name
-      
-      if (name.toLowerCase().includes(searchTerm) || 
-          symptom.keywords?.some((k: string) => k.toLowerCase().includes(searchTerm))) {
-        results.push({
-          ...symptom,
-          categoryId: category.id,
-          categoryName: category.name,
-          categoryColor: category.color,
-          matchedOn: name.toLowerCase().includes(searchTerm) ? 'name' : 'keyword'
-        })
-      }
-    })
-  })
-  
-  return results.slice(0, 20) // Limit results
-}
-
-console.log(`MediSense AI Pro™ loaded with ${getTotalSymptomCount()} symptoms across ${Object.keys(SYMPTOM_DATABASE).length} categories`)

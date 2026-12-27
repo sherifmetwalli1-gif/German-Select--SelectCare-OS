@@ -1,5 +1,5 @@
 /**
- * MediSense AI Pro™ - Wellness Plans API
+ * MediSense - Wellness Plans API
  * Meal & Exercise Plans Based on Symptoms, Conditions & Targets
  */
 

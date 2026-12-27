@@ -389,7 +389,7 @@ export function retreatsHotelsPage(c: Context): string {
                 <i class="fas fa-home"></i>
                 <span>Home</span>
             </a>
-            <a href="/medisense" class="nav-item" aria-label="MediSense AI">
+            <a href="/medisense" class="nav-item" aria-label="MediSense">
                 <i class="fas fa-brain"></i>
                 <span>MediSense</span>
             </a>

@@ -1118,7 +1118,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                                 <i class="fas fa-video"></i>Quick Consult
                             </a>
                             <a href="/medisense" class="inline-flex items-center gap-2 px-5 py-2.5 bg-white/40 text-navy rounded-xl font-semibold text-sm hover:bg-white/60 transition-all backdrop-blur-sm border border-navy/10">
-                                <i class="fas fa-brain"></i>Ask MediSense AI
+                                <i class="fas fa-brain"></i>Ask MediSense
                             </a>
                         </div>
                     </div>
@@ -5877,7 +5877,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                 <i class="fas fa-home"></i>
                 <span>${t('nav.home', lang)}</span>
             </a>
-            <a href="/medisense?lang=${lang}" class="nav-item" aria-label="MediSense AI">
+            <a href="/medisense?lang=${lang}" class="nav-item" aria-label="MediSense">
                 <i class="fas fa-brain"></i>
                 <span>MediSense</span>
             </a>

@@ -1,5 +1,5 @@
 /**
- * MediSense AI Pro™ - Wellness Plans Service
+ * MediSense - Wellness Plans Service
  * Comprehensive Meal & Exercise Plans Based on Symptoms, Conditions & Targets
  * 
  * Sources: American Heart Association, CDC, Mayo Clinic, WHO, NIH
