@@ -1,0 +1,9 @@
+// Set-up: docs/CLINICAL_SETUP.md, section 5.
+{
+  "name": "selectcareos-cron",
+  "main": "index.js",
+  "compatibility_date": "2024-01-01",
+  "workers_dev": false,
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "vars": { "SITE_URL": "https://selectcareos-app.pages.dev" }
+}

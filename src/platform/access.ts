@@ -13,6 +13,8 @@ type Kind = 'guarded' | 'public' | 'sample'
 const RULES: [Kind, string, RegExp][] = [
   ['guarded', '*', /^\/api\/(ehr|account|bookings|video)(\/|$)/],
 
+  ['guarded', 'POST', /^\/api\/jobs\/mail$/], // own secret
+
   // Catalogue and reference content
   ['public', 'GET', /^\/api(\/health)?$/],
   ['public', 'GET', /^\/api\/(doctors|packages|treatments|surgery-timelines|aesthetic-packages|retreats|hotels|retreat-packages|accommodations|excursions|pricing|services|docs|i18n)(\/|$)/],

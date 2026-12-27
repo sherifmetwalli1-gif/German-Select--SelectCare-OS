@@ -8,6 +8,7 @@ import {
 } from './http'
 import { entry, need, openPatient, save, type Ctx, type Env, type Staff } from './context'
 import { complianceRoutes } from './compliance'
+import { messageRoutes } from './messages'
 import { practiceRoutes, starterVisitTypes } from './practice'
 import { toFhir, toHl7, type Hl7Event } from './interop'
 import {
@@ -886,3 +887,4 @@ ehrRoutes.get('/audit/verify', async (c) => {
 
 ehrRoutes.route('/', practiceRoutes)
 ehrRoutes.route('/', complianceRoutes)
+ehrRoutes.route('/', messageRoutes)

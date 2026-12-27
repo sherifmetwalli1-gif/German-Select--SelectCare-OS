@@ -160,7 +160,7 @@
   const STATE = { requested: ['New', 'warn'], confirmed: ['Confirmed', ''], arrived: ['In the waiting room', 'good'], done: ['Done', ''], no_show: ['Did not come', 'bad'], cancelled: ['Cancelled', ''] }
   const QUESTION = { reason: 'Reason for visit', conditions: 'Known illnesses', medication: 'Medication', allergies: 'Allergies', operations: 'Operations', anticoagulants: 'Blood thinners', smoking: 'Smoking', pregnancy: 'Possible pregnancy', other: 'Other' }
   const answers = (q) => h('dl', {}, Object.keys(QUESTION).filter((k) => q[k]).map((k) => [h('dt', {}, L(QUESTION[k])), h('dd', { class: 'pre' }, q[k])]))
-  /** Nothing is sent by the system: staff copy this text into their own email or messenger. */
+  /** For staff to copy into their own email or messenger, when the system sent nothing. */
   const invitation = (b, code) => [L`Your appointment with ${b.doctor}: ${day(b.date)}, ${b.time}`, L('Use this private link to see, move or cancel it, to answer the questionnaire and to join a video consultation:'), `${location.origin}/account#booking=${b.id}.${code}`].join('\n')
   /** Doctor, visit type and one of the free times, or any other time typed by hand. */
   function when2(getDoctor, getType, f) {
@@ -174,13 +174,13 @@
   }
   function newBooking(patientId, name, done) {
     const f = form([['doctorId', L('Doctor'), { choices: cal.doctors.map((d) => [d.id, d.name]), value: cal.doctors.find((d) => d.staffId === me.id)?.id || cal.doctors.find((d) => d.hours.length)?.id }], ['visitTypeId', L('Visit type'), { choices: typeChoices() }],
-      ...(patientId ? [] : [['patientName', L('Patient name'), { required: true }], ['patientPhone', L('Phone')], ['patientEmail', L('Email'), { type: 'email' }]]),
-      ['date', L('Date'), { type: 'date', required: true }], ['time', L('Time'), { type: 'time', required: true }], ['repeat', L('Number of appointments'), { mode: 'numeric', value: '1' }], ['everyDays', L('Days between them'), { mode: 'numeric', value: '7' }]],
+      ...(patientId ? [] : [['patientName', L('Patient name'), { required: true }], ['patientPhone', L('Phone')], ['patientEmail', L('Email'), { type: 'email' }], ...(cal.mail ? [['language', L('Language of the emails'), { choices: [['de', 'Deutsch'], ['en', 'English'], ['ar', 'العربية']] }]] : [])]),
+      ['date', L('Date'), { type: 'date', required: true }], ['time', L('Time'), { type: 'time', required: true }], ['repeat', L('Number of appointments'), { mode: 'numeric', value: '1' }], ['everyDays', L('Days between them'), { mode: 'numeric', value: '7' }], ...(cal.mail ? [['inform', L('Email the patient about this appointment'), { type: 'checkbox', checked: true, wide: true }], ['reminder', L('The patient agrees to reminders by email'), { type: 'checkbox', wide: true }]] : [])],
     name ? L`Book for ${name}` : L('Book'), async (x) => {
       const r = await api('/bookings', 'POST', { ...x, patientId, repeat: Number(x.repeat), everyDays: Number(x.everyDays) }), doctor = cal.doctors.find((d) => d.id === x.doctorId).name
       if (r.taken.length) alert(L`Not booked because the time is taken: ${r.taken.map((t) => day(t)).join('; ')}`)
       toast(L`${r.booked.length} booked`); await done()
-      document.querySelector('main').prepend(card(L('Booked. Tell the patient, no message is sent.'), h('p', { class: 'pre' }, invitation({ ...r.booked[0], doctor }, r.booked[0].code)), h('button', { onclick: () => copy(r.booked.map((b) => invitation({ ...b, doctor }, b.code)).join('\n\n')) }, L('Copy text for the patient'))))
+      document.querySelector('main').prepend(card(r.mailed ? L('Booked. The patient gets an email.') : L('Booked. Tell the patient, no message is sent.'), h('p', { class: 'pre' }, invitation({ ...r.booked[0], doctor }, r.booked[0].code)), h('button', { onclick: () => copy(r.booked.map((b) => invitation({ ...b, doctor }, b.code)).join('\n\n')) }, L('Copy text for the patient'))))
     })
     const w = when2(() => f.inputs.doctorId.value, () => f.inputs.visitTypeId.value, f)
     f.inputs.doctorId.onchange = f.inputs.visitTypeId.onchange = () => w.load(); f.inputs.date.closest('label').before(w.box)
@@ -191,33 +191,42 @@
     from = from || cal.today
     const d = await api(view === 'new' ? '/bookings?view=new' : `/bookings?from=${from}&days=${view === 'week' ? 7 : 1}`), again = () => bookings(from, view)
     const set = (b, status) => guard(async () => {
-      const r = await api(`/bookings/${b.id}/status`, 'POST', { status }); toast(L(STATE[status][0])); await again()
+      const r = await api(`/bookings/${b.id}/status`, 'POST', { status }); toast(L(STATE[status][0]) + (r.mailed ? '. ' + L('The patient gets an email.') : '')); await again()
       if (r.waiting) document.querySelector('main').prepend(h('div', { class: 'box good row' }, L`This time is free now. ${r.waiting} on the waiting list could take it.`, h('button', { class: 'small', onclick: guard(waitlist) }, L('Waiting list'))))
     })
     const btn = (label, fn, main) => h('button', { class: 'small' + (main ? ' main' : ''), onclick: fn }, label)
+    /** Was the patient told about the appointment as it is now? */
+    const informed = (b) => {
+      if (!cal.mail || !['requested', 'confirmed', 'cancelled'].includes(b.status) || b.date < cal.today) return ''
+      const m = b.message, why = { address: L('The address cannot be used.'), rejected: L('The mail service refused it.'), settings: L('The mail service is not set up correctly.'), busy: L('The mail service did not answer in time.'), network: L('The mail service could not be reached.'), expired: L('It took too long.') }
+      const [text, cls] = !b.email ? [L('No email address'), ''] : !m ? [L('Not informed by email'), 'warn'] : m.status === 'sent' ? [L('Email sent'), 'good'] : m.status === 'waiting' ? [L('Email waiting'), 'warn'] : [L('Email failed'), 'bad']
+      return h('div', { class: 'mail' }, tag(text, cls), m && h('div', { class: 'mute' }, m.status === 'sent' ? when(m.at) : why[m.reason]),
+        b.email && can('patient:write') && btn(L('Send again'), guard(async () => { await api(`/bookings/${b.id}/message`, 'POST'); toast(L('The email is on its way.')); await again() })))
+    }
     const line = (b) => {
       const more = h('div', {}), show = (make) => () => more.replaceChildren(...(more.firstChild ? [] : [make()])), open = ['requested', 'confirmed'].includes(b.status)
-      const move = () => { const f = form([['date', L('Date'), { type: 'date', required: true, value: b.date }], ['time', L('Time'), { type: 'time', required: true, value: b.time }]], L('Move'), async (x) => { await api(`/bookings/${b.id}/move`, 'POST', x); toast(L('Moved. Tell the patient, no message is sent.')); await again() }); return f }
+      const move = () => { const f = form([['date', L('Date'), { type: 'date', required: true, value: b.date }], ['time', L('Time'), { type: 'time', required: true, value: b.time }]], L('Move'), async (x) => { const r = await api(`/bookings/${b.id}/move`, 'POST', x); toast(r.mailed ? L('Moved. The patient gets an email.') : L('Moved. Tell the patient, no message is sent.')); await again() }); return f }
       const link = () => h('div', {}, h('div', { class: 'row' }, h('button', { class: 'small main', onclick: () => { const [g, ...rest] = b.name.split(' '); register({ given_name: rest.length ? g : '', family_name: rest.join(' ') || g, phone: b.phone, email: b.email }, b.id) } }, L('Create a new record'))),
         form([['mrn', L('Or link an existing record (MRN)'), { required: true }]], L('Link'), async (x) => { await api(`/bookings/${b.id}/patient`, 'POST', { mrn: x.mrn.trim() }); toast(L('Linked')); await again() }))
       return cells([view !== 'day' && [day(b.date, { weekday: 'short', day: 'numeric', month: 'short' }), h('br')], `${b.time}–${b.end}`], [h('strong', {}, b.name), ' ', b.mrn ? h('button', { class: 'small', onclick: guard(() => { tab = 'overview'; return patient(b.patientId) }) }, L('Open record')) : '',
         h('div', { class: 'mute' }, [b.phone, b.email].filter(Boolean).join(', ')), b.symptoms?.length ? h('div', {}, b.symptoms.join(', ')) : '', b.notes ? h('div', { class: 'pre' }, b.notes) : '', b.questionnaire ? h('details', {}, h('summary', {}, L('Questionnaire')), answers(b.questionnaire)) : '', b.hasHealthDetails ? h('div', { class: 'mute' }, L('Health details: visible to clinical staff')) : '', more],
-      [b.visit, h('div', { class: 'mute' }, `${b.doctor}, ${b.type === 'onsite' ? L('In person') : L('Video')}`)], tag(L(STATE[b.status][0]), STATE[b.status][1]),
+      [b.visit, h('div', { class: 'mute' }, `${b.doctor}, ${b.type === 'onsite' ? L('In person') : L('Video')}`)], [tag(L(STATE[b.status][0]), STATE[b.status][1]), informed(b)],
       can('patient:write') && h('div', { class: 'row' },
         b.status === 'requested' && btn(L('Confirm'), set(b, 'confirmed'), true), b.status === 'confirmed' && b.date === cal.today && btn(L('Arrived'), set(b, 'arrived'), true), b.status === 'arrived' && btn(L('Done'), set(b, 'done'), true),
         b.status === 'confirmed' && b.date <= cal.today && btn(L('Did not come'), set(b, 'no_show')), ['done', 'no_show'].includes(b.status) && btn(L('Undo'), set(b, b.status === 'done' ? 'arrived' : 'confirmed')),
         open && btn(L('Move'), show(move)), !b.patientId && b.status !== 'cancelled' && btn(L('Record'), show(link)),
         open && btn(L('Patient link'), guard(async () => { if (!confirm(L('Make a new link for this patient? Earlier links stop working.'))) return; const { code } = await api(`/bookings/${b.id}/link`, 'POST'); await copy(invitation(b, code)) })),
-        open && btn(L('Cancel'), (e) => confirm(L('Cancel this appointment? Tell the patient yourself, no message is sent.')) && set(b, 'cancelled')(e))))
+        open && btn(L('Cancel'), (e) => confirm(cal.mail && b.email ? L('Cancel this appointment? The patient gets an email.') : L('Cancel this appointment? Tell the patient yourself, no message is sent.')) && set(b, 'cancelled')(e))))
     }
     const step = view === 'week' ? 7 : 1, date = h('input', { type: 'date', value: from, 'aria-label': L('Date'), onchange: guard((e) => e.target.value && bookings(e.target.value, view)) })
     const pick = (v, t) => h('button', { 'aria-pressed': String(view === v), class: view === v ? 'main' : '', onclick: guard(() => bookings(from, v)) }, t)
     const active = d.bookings.filter((b) => b.status !== 'cancelled'), off = d.bookings.filter((b) => b.status === 'cancelled'), heads = [L('When'), L('Patient'), L('Visit'), L('Status'), '']
     shell('bookings', h('div', { class: 'row' }, h('h1', {}, L('Calendar')), pick('day', L('Day')), pick('week', L('Week')), pick('new', L`New requests (${d.open})`),
       view !== 'new' && h('span', { class: 'row push' }, h('button', { 'aria-label': L('Back'), onclick: guard(() => bookings(shift(from, -step), view)) }, '←'), date, h('button', { 'aria-label': L('Forward'), onclick: guard(() => bookings(shift(from, step), view)) }, '→'))),
-    h('p', { class: 'mute' }, view === 'new' ? L('Requests from the website. No email or text message is sent: call or write to the patient, then confirm here.') : view === 'day' ? day(from) : `${day(from)} – ${day(shift(from, 6))}`),
+    h('p', { class: 'mute' }, view === 'new' ? cal.mail ? L('Requests from the website. The patient gets an email when you confirm or cancel.') : L('Requests from the website. No email or text message is sent: call or write to the patient, then confirm here.') : view === 'day' ? day(from) : `${day(from)} – ${day(shift(from, 6))}`),
     !cal.doctors.some((x) => x.hours.length) && h('div', { class: 'box warn' }, L('Nobody has working hours yet, so patients cannot book online. Set them under "Hours and visit types".')),
-    can('patient:write') && card(null, fold(L('New appointment'), () => newBooking(null, null, again))),
+    can('patient:write') && card(null, fold(L('New appointment'), () => newBooking(null, null, again)), fold(L('Password code for a patient account'), () => h('div', {}, h('p', { class: 'mute' }, L('For patients who forgot their password and cannot use the email link. Check who the person is first: ask for an ID, or call them back on the number you know.')),
+      form([['email', L('Email of the account'), { type: 'email', required: true }], ['identityChecked', L('I have checked who the person is'), { type: 'checkbox', wide: true }]], L('Create code'), async (x, el) => { const r = await api('/account-codes', 'POST', x); el.replaceWith(h('div', { class: 'box good' }, h('div', { class: 'key' }, r.code), h('p', {}, L`Shown only now. Valid once, for ${r.minutes} minutes. The patient enters it at ${location.origin}/account under "Forgot your password?".`))) })))),
     card(null, h('div', { class: 'agenda' }, active.length ? table(heads, active.map(line)) : empty(view === 'new' ? L('No new requests.') : L('No appointments.')))), off.length ? card(null, fold(L`Cancelled (${off.length})`, () => table(heads, off.map(line)))) : null)
   }
 
@@ -226,7 +235,7 @@
     const rows = await api('/waitlist')
     shell('waitlist', h('h1', {}, L('Waiting list')), h('p', { class: 'mute' }, L('People who want an earlier time. Call them, agree on a time and book it here.')), card(null, rows.length ? rows.map((w) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, w.name), w.phone, h('span', { class: 'mute' }, `${w.doctor}, ${UI.lang() === 'de' ? w.visit : w.visitEn}, ${w.minutes} min, ${L`since ${when(w.since)}`}`)), w.note && h('p', { class: 'pre' }, w.note),
       can('patient:write') && [fold(L('Book a time'), () => {
-        const f = form([['date', L('Date'), { type: 'date', required: true }], ['time', L('Time'), { type: 'time', required: true }]], L('Book'), async (x) => { const r = await api(`/waitlist/${w.id}/book`, 'POST', x); await copy(invitation({ id: r.id, doctor: w.doctor, ...x }, r.code)); toast(L('Booked. The text for the patient is copied.')); await waitlist() })
+        const f = form([['date', L('Date'), { type: 'date', required: true }], ['time', L('Time'), { type: 'time', required: true }]], L('Book'), async (x) => { const r = await api(`/waitlist/${w.id}/book`, 'POST', x); if (r.mailed) toast(L('Booked. The patient gets an email.')); else { await copy(invitation({ id: r.id, doctor: w.doctor, ...x }, r.code)); toast(L('Booked. The text for the patient is copied.')) }; await waitlist() })
         f.prepend(when2(() => w.doctorId, () => w.visitTypeId, f).box); return f
       }), h('button', { class: 'small', onclick: guard(async () => { if (!confirm(L('Remove this person from the waiting list?'))) return; await api(`/waitlist/${w.id}/delete`, 'POST'); await waitlist() }) }, L('Remove'))])) : empty(L('Nobody is waiting for a time.'))))
   }

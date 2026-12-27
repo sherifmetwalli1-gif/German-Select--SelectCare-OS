@@ -46,9 +46,83 @@ For a clinic in Germany send `"country":"DE"` and leave out `hie`. The country s
 2. **Hours and visit types**: enter working hours. A doctor without working hours cannot be booked online. Check the starter visit types and their length.
 3. Physicians who want requests without an appointment turn on "Take requests" under **Video**.
 
-The system sends no email or text message. Staff copy the text with the private link and send it themselves.
+Without section 5 the system sends no email. Staff copy the text with the private link and send it themselves. It never sends text messages (SMS).
 
-## 5. Video consultations
+## 5. Emails to patients
+
+Run migration 0007 (`npx wrangler d1 migrations apply selectcareos-production --remote`) **before** deploying this version, also if you do not want emails.
+
+### What is sent
+
+| When | To whom |
+|---|---|
+| Request received, appointment confirmed, moved or cancelled, or booked from the waiting list | Everyone with an email address in the booking |
+| 24 hours before, and for video one hour before with the link | Only people who ticked the reminder in the booking form, or agreed when staff booked for them. They can turn it off with their private link. |
+| New password: link, code from the clinic, "password changed"; confirmation of the address | People with a patient account |
+
+The emails contain the clinic's name, the time and the private link. They do not name the reason, the doctor, the type of visit or the patient. They come in the language the patient used: German, English or Arabic. If your clinic's name itself says what is treated there, that name is still in the email text (never in the subject).
+
+### Set-up
+
+The mail service must accept this request. It is the format of [Resend](https://resend.com/docs/api-reference/emails/send-email); others may need a small adapter.
+
+```
+POST <MAIL_URL>
+Authorization: Bearer <MAIL_KEY>
+Idempotency-Key: <id of the message>
+{ "from": "...", "to": ["..."], "subject": "...", "text": "...", "html": "..." }
+```
+
+Any 2xx answer counts as accepted. The service has to recognise a repeated `Idempotency-Key` for 24 hours. If it does not, a lost connection can lead to a second copy of an email.
+
+| Name | Value |
+|---|---|
+| `MAIL_URL` | For example `https://api.resend.com/emails`. HTTPS only. |
+| `MAIL_KEY` | Key of the mail service, with permission to send only (secret) |
+| `MAIL_FROM` | For example `Praxis Muster <termine@praxis.example>`. Someone should read the replies. |
+| `SITE_URL` | Address of this site, for example `https://care.example`. Links in emails start with it. |
+| `JOB_SECRET` | At least 32 characters, from `openssl rand -hex 32` (secret). For the timer below. |
+
+Set them like the secrets in section 2. If one of the first four is missing or wrong, nothing is sent and the pages do not promise emails.
+
+Before you switch it on:
+
+1. Sign a data processing agreement with the mail service and check where it stores data. That somebody is a patient of a clinic is health information.
+2. Set up SPF, DKIM and DMARC for the sender's domain. The mail service shows the entries.
+3. **Turn off tracking of opens and clicks.** Click tracking replaces the private links, and the service would then store them.
+4. Keep the content of sent emails at the service as short as it allows.
+
+### Timer for reminders and repeats
+
+Emails are sent right after the action. Reminders and repeated attempts need a timer, which Cloudflare Pages does not have. The small Worker in `deploy/cron-worker/` calls the site every ten minutes. Put the address of the site into its `wrangler.jsonc`, then:
+
+```bash
+cd deploy/cron-worker
+npx wrangler deploy
+npx wrangler secret put JOB_SECRET
+```
+
+Any other timer works too:
+
+```bash
+curl -fsS -X POST https://<site>/api/jobs/mail -H "Authorization: Bearer $JOB_SECRET" -H 'Content-Type: application/json' -d '{}'
+```
+
+If the answer says `"more":true`, call again at once. Without a timer there are no reminders, and a failed email is only tried again when the next one is sent.
+
+### When something fails
+
+A failing mail service never blocks a booking. An attempt is repeated after 1, 5, 30, 120 and 360 minutes, then given up. A message that no longer fits the appointment is dropped. The calendar shows for each appointment whether the email was sent, is waiting or failed, with a button to send it again. "Sent" means that the mail service accepted it, not that it arrived.
+
+### Forgotten password
+
+With email: "Forgot your password?" at `/account` sends a link that works once and for 30 minutes. Without email, or if the patient has lost the mailbox: staff check who the person is, then create a code in the calendar under "Password code for a patient account". It works once and for 30 minutes, and the access log records who created it. A new password signs out all devices.
+
+### Storage
+
+Addresses and contents wait encrypted and are deleted as soon as an email is sent or given up. What remains (which appointment, when, sent or failed) is deleted after 90 days, or together with the appointment or account.
+
+## 6. Video consultations
 
 Picture, sound and chat run directly between the two browsers. The server only passes on the connection data, encrypted, and deletes it when the call ends.
 
@@ -61,7 +135,7 @@ The relay sees internet addresses but cannot decrypt the call. Without it, calls
 
 **Germany:** the service is not certified under Annex 31b BMV-Ä. Do not bill it to statutory health insurance.
 
-## 6. Optional
+## 7. Optional
 
 - `KV` (KV namespace binding): keeps a second copy of the access log fingerprint, so that a shortened log is noticed.
 
