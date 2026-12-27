@@ -111,7 +111,7 @@ export const mindfulnessPage = (type: 'meditation' | 'breathing' | 'all' = 'all'
     <!-- Header -->
     <header class="bg-navy px-5 pt-12 pb-6">
         <div class="flex justify-between items-center mb-4">
-            <a href="/daily-wellness" class="text-gold"><i class="fas fa-arrow-left mr-2"></i>Back</a>
+            <a href="/wellness" class="text-gold"><i class="fas fa-arrow-left mr-2"></i>Back</a>
             <button class="text-white" onclick="toggleFavorites()"><i class="fas fa-heart"></i></button>
         </div>
         <div class="text-center">
@@ -438,7 +438,7 @@ export const mindfulnessPage = (type: 'meditation' | 'breathing' | 'all' = 'all'
                 <i class="fas fa-home"></i>
                 <span>Home</span>
             </a>
-            <a href="/daily-wellness" class="nav-item active">
+            <a href="/wellness" class="nav-item active">
                 <i class="fas fa-heart"></i>
                 <span>Wellness</span>
             </a>
@@ -446,7 +446,7 @@ export const mindfulnessPage = (type: 'meditation' | 'breathing' | 'all' = 'all'
                 <i class="fas fa-stethoscope"></i>
                 <span>MediSense</span>
             </a>
-            <a href="/rewards" class="nav-item">
+            <a href="/" class="nav-item">
                 <i class="fas fa-coins"></i>
                 <span>Rewards</span>
             </a>

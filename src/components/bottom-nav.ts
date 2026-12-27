@@ -631,7 +631,7 @@ export function getUnifiedBottomNav(activePage: ActivePage = 'none'): string {
     
     <!-- Quick Access Bar - Key Features -->
     <div class="quick-access-bar" role="navigation" aria-label="Quick access">
-        <a href="/dashboard?tab=treatments" class="quick-access-pill highlight" aria-label="View Treatments">
+        <a href="/services" class="quick-access-pill highlight" aria-label="View Treatments">
             <i class="fas fa-procedures"></i>
             <span>Treatments</span>
         </a>
@@ -665,7 +665,7 @@ export function getUnifiedBottomNav(activePage: ActivePage = 'none'): string {
                 <i class="fas fa-video"></i>
                 <span>Connect</span>
             </a>
-            <a href="/profile" class="unified-nav-item ${isActive('profile')}" aria-label="Profile">
+            <a href="/account" class="unified-nav-item ${isActive('profile')}" aria-label="Profile">
                 <i class="fas fa-user-circle"></i>
                 <span>Profile</span>
             </a>
@@ -683,7 +683,7 @@ export function getBottomNavOnly(activePage: ActivePage = 'none'): string {
     return `
     <!-- Quick Access Bar - Key Features -->
     <div class="quick-access-bar" role="navigation" aria-label="Quick access">
-        <a href="/dashboard?tab=treatments" class="quick-access-pill highlight" aria-label="View Treatments">
+        <a href="/services" class="quick-access-pill highlight" aria-label="View Treatments">
             <i class="fas fa-procedures"></i>
             <span>Treatments</span>
         </a>
@@ -717,7 +717,7 @@ export function getBottomNavOnly(activePage: ActivePage = 'none'): string {
                 <i class="fas fa-video"></i>
                 <span>Connect</span>
             </a>
-            <a href="/profile" class="unified-nav-item ${isActive('profile')}" aria-label="Profile">
+            <a href="/account" class="unified-nav-item ${isActive('profile')}" aria-label="Profile">
                 <i class="fas fa-user-circle"></i>
                 <span>Profile</span>
             </a>
@@ -753,7 +753,7 @@ export function getQuickAccessBar(): string {
     return `
     <!-- Quick Access Bar - Key Features -->
     <div class="quick-access-bar" role="navigation" aria-label="Quick access">
-        <a href="/dashboard?tab=treatments" class="quick-access-pill highlight" aria-label="View Treatments">
+        <a href="/services" class="quick-access-pill highlight" aria-label="View Treatments">
             <i class="fas fa-procedures"></i>
             <span>Treatments</span>
         </a>

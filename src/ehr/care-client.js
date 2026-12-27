@@ -1,7 +1,7 @@
 // Files in the record and follow-ups. Loaded before client.js, which passes in its helpers.
 function createCare(helpers) {
   'use strict'
-  const { api, guard, form, card, fold, tag, empty, can, when, shell, patient, staff, newTab } = helpers, { L, E, h, toast, day } = UI
+  const { me, api, guard, form, card, fold, tag, empty, can, when, shell, patient, staff, newTab } = helpers, { L, E, h, toast, day } = UI
   const short = (d) => day(d, { dateStyle: 'medium' }), write = can('clinical:write')
   const name = (r) => `${r.family_name}, ${r.given_name}`
 
@@ -44,9 +44,9 @@ function createCare(helpers) {
       photoConsent = r.photoConsent
       if (!r.ready) list.replaceChildren(h('p', { class: 'box warn' }, L('File storage is not set up on this server.')))
       else list.replaceChildren(...(r.files.length ? r.files.map((f) => h('div', { class: 'item' },
-        h('div', { class: 'row' }, h('strong', {}, f.title), tag(CATEGORY[f.category]), h('span', { class: 'push row' },
-          f.mime !== 'application/dicom' && h('button', { class: 'small', onclick: () => viewer(f) }, L('View')), h('a', { href: `/api/ehr/files/${f.id}/content?download=1`, download: f.fileName }, L('Download')))),
-        h('div', { class: 'mute' }, [f.documentDate && L`Dated ${short(f.documentDate)}`, `${f.fileName}, ${size(f.size)}`, L`added by ${f.by}, ${when(f.uploadedAt)}`].filter(Boolean).join(' · ')),
+        h('div', { class: 'row' }, h('strong', {}, f.title), tag(CATEGORY[f.category]), f.fromPatient && tag(f.seenAt ? L('From the patient') : L('New from the patient'), f.seenAt ? '' : 'warn'), h('span', { class: 'push row' },
+          f.mime !== 'application/dicom' && h('button', { class: 'small', onclick: () => viewer(f) }, L('View')), h('a', { href: `/api/ehr/files/${f.id}/content?download=1`, download: f.fileName }, L('Download')), write && f.fromPatient && !f.seenAt && h('button', { class: 'small main', onclick: guard(async () => { await api(`/files/${f.id}/seen`, 'POST'); toast(L('Saved')); await load() }) }, L('Checked')), write && !f.fromPatient && shareButton('files', f, load))),
+        h('div', { class: 'mute' }, [f.documentDate && L`Dated ${short(f.documentDate)}`, `${f.fileName}, ${size(f.size)}`, f.fromPatient ? L`sent by the patient, ${when(f.uploadedAt)}` : L`added by ${f.by}, ${when(f.uploadedAt)}`, f.seenAt && L`checked by ${f.seenBy}`].filter(Boolean).join(' · ')),
         write && fold(L('Entered by mistake'), () => form([['reason', L('Reason'), { required: true }]], L('Withdraw entry'), async (x) => { await api(`/files/${f.id}/withdraw`, 'POST', x); toast(L('Entry withdrawn')); await load() })))) : [empty(L('No files yet.'))]))
     }
     const add = () => {
@@ -80,6 +80,58 @@ function createCare(helpers) {
     guard(load)()
     return h('div', {}, can('patient:write') && card(L('Add files'), h('p', { class: 'mute' }, L('On a phone or tablet you can take a photo of a document directly.')), add()),
       can('clinical:read') ? card(L('Files'), list) : h('p', { class: 'mute' }, L('You can add documents. Doctors and nurses can open them.')))
+  }
+
+  // --- Online access of the patient ---
+  /** Files and letters: visible to the patient or not, and whether they opened it. */
+  function shareButton(kind, x, reload) {
+    const go = (path, text) => guard(async () => { const r = await api(`/${kind}/${x.id}/${path}`, 'POST'); toast(r && !r.connected ? L('Shared. The patient sees it once their account is connected.') : text); await reload() })
+    return x.sharedAt ? h('span', { class: 'row' }, tag(x.openedAt ? L`Opened by the patient, ${when(x.openedAt)}` : L('Shared with the patient'), 'good'), h('button', { class: 'small', onclick: go('unshare', L('No longer shared')) }, L('Take back')))
+      : h('button', { class: 'small', onclick: (e) => confirm(L('Show this document to the patient in their online account?')) && go('share', L('Shared'))(e) }, L('Share with the patient'))
+  }
+  function online(id) {
+    const box = h('div', {})
+    const load = async (code) => {
+      const r = await api(`/patients/${id}/portal`)
+      const end = () => h('button', { class: 'small', onclick: guard(async () => { if (!confirm(L('End online access? The patient can no longer open shared documents.'))) return; await api(`/patients/${id}/portal/disconnect`, 'POST'); toast(L('Online access ended')); await load() }) }, r.account ? L('Disconnect') : L('Cancel the code'))
+      const text = code && [L('Your access to the documents of the clinic:'), `1. ${location.origin}/account`, L('2. Create an account or sign in.'), L`3. Under "My documents" enter this code and your birth date: ${code.code}`, L`The code works once and for ${code.days} days. Do not pass it on.`].join('\n')
+      box.replaceChildren(card(L('Online access'), h('p', { class: 'mute' }, L('With an account, the patient sees the files and letters you share, and can send you documents. Nothing else in the record is visible.')),
+        code && h('div', { class: 'box good' }, h('p', { class: 'pre' }, text), h('div', { class: 'row' }, h('button', { class: 'main', onclick: () => UI.copy(text) }, L('Copy')), h('button', { onclick: () => sheet(h('p', { class: 'pre' }, text)) }, L('Print'))), h('p', { class: 'mute' }, L('The code is shown only now.'))),
+        r.account ? h('div', { class: 'row' }, tag(L('Connected'), 'good'), `${r.account.name}, ${r.account.email}`, h('span', { class: 'mute' }, L`since ${when(r.account.since)}`), end())
+          : [r.codeUntil && !code && h('div', { class: 'row' }, tag(L('Code given out'), 'warn'), L`valid until ${when(r.codeUntil)}`, end()),
+            !code && form([['identityChecked', L('I have checked who the person is, for example with an ID card. For children: also that this is a parent or guardian.'), { type: 'checkbox', wide: true }]], L('Create access code'), async (x) => load(await api(`/patients/${id}/portal/code`, 'POST', x)))]))
+    }
+    guard(load)()
+    return box
+  }
+  const newFiles = (rows) => (rows.length ? card(L`New documents from patients (${rows.reduce((n, r) => n + r.n, 0)})`, rows.map((r) => h('div', { class: 'item row' }, h('strong', {}, name(r)), h('span', { class: 'mute' }, L`${r.n} since ${when(r.since)}`), h('button', { class: 'small push', onclick: guard(() => { newTab('files'); return patient(r.patient_id) }) }, L('Open'))))) : null)
+
+  // --- Printing ---
+  function sheet(...content) {
+    const page = h('div', { class: 'letter' }, h('img', { src: '/static/images/brand/german-select-logo.png', alt: 'German Select' }), h('p', {}, me.facility), content)
+    const print = () => { document.body.append(page); addEventListener('afterprint', () => page.remove(), { once: true }); window.print() }
+    const img = page.querySelector('img'); if (img.complete) print(); else img.onload = img.onerror = print
+  }
+  /** The record on paper or as a PDF: for the patient, or for a colleague who treats them next. */
+  async function printRecord(d, { fullName, nice }) {
+    const p = d.patient, files = (await api(`/patients/${p.id}/files`)).files
+    await api(`/patients/${p.id}/print`, 'POST')
+    const part = (title, rows) => rows.length ? [h('h2', {}, title), h('ul', {}, rows.map((r) => h('li', {}, r)))] : null, date = (x) => (x ? short(x.slice(0, 10)) : ''), join = (...x) => x.filter(Boolean).join(', ')
+    const sets = new Map()
+    for (const o of d.observations) { const k = o.set_id || o.id; sets.set(k, [...(sets.get(k) || []), o]) }
+    // Drafts and psychotherapy notes stay out, as does everything withdrawn.
+    const notes = d.notes.filter((n) => n.status === 'signed' && n.body && n.type !== 'psychotherapy'), hidden = d.notes.filter((n) => n.type === 'psychotherapy').length
+    sheet(h('h1', {}, L('Patient record')), h('p', {}, h('strong', {}, fullName(p)), h('br'), join(p.mrn, L`born ${date(p.birth_date)}`, nice(p.sex)), h('br'), join(p.address, p.phone, p.email)), h('p', { class: 'mute' }, L`Printed on ${short(new Date().toLocaleDateString('sv-SE'))} by ${me.name}`),
+      part(L('Allergies'), d.allergies.length ? d.allergies.map((a) => join(a.substance, a.reaction, nice(a.severity))) : [p.allergy_status === 'none_known' ? L('No known allergies') : L('Allergy status not recorded')]),
+      part(L('Diagnoses'), d.problems.map((x) => join(`${x.icd10} ${x.description}`, x.onset_date && L`Since ${date(x.onset_date)}`, x.status === 'resolved' && nice('resolved')))),
+      part(L('Medication'), d.prescriptions.map((x) => join(x.drug_name, x.dose, x.frequency, date(x.prescribed_at), nice(x.status)))),
+      part(L('Family and social history'), d.history.map((x) => `${nice(x.kind)}: ${x.topic}, ${x.detail}`)), part(L('Procedures'), d.procedures.map((x) => join(date(x.performed_on), x.description, x.code))), part(L('Vaccinations'), d.immunizations.map((x) => join(date(x.occurred_on), x.vaccine, x.lot && L`lot ${x.lot}`, x.status === 'refused' && L('Refused')))),
+      part(L('Implants and products'), d.devices.map((x) => join(date(x.used_on), `${x.manufacturer} ${x.name}`, x.lot && L`lot ${x.lot}`))), part(L('Orders and results'), d.orders.map((x) => join(date(x.ordered_at), x.description, nice(x.status)))),
+      part(L('Measurements and laboratory values'), [...sets.values()].map((s) => `${date(s[0].recorded_at)}: ${s.map((o) => `${L(o.label)} ${L(String(o.value))}${o.unit ? ' ' + o.unit.replace('mm[Hg]', 'mmHg').replace('Cel', '°C').replace('{score}', '') : ''}`).join(', ')}`)),
+      part(L('Visits'), d.encounters.map((x) => join(date(x.started_at), nice(x.type), x.reason, x.clinician))),
+      notes.length ? [h('h2', {}, L('Notes')), notes.map((n) => [h('p', {}, h('strong', {}, join(date(n.signed_at || n.created_at), nice(n.type), n.author))), h('p', { class: 'pre' }, n.body)])] : null, hidden ? h('p', { class: 'mute' }, L('Psychotherapy notes exist and are not part of this printout.')) : null,
+      d.letters.length ? [h('h2', {}, L('Letters')), d.letters.map((l) => [h('p', {}, h('strong', {}, join(date(l.signed_at), l.subject, l.author))), h('p', { class: 'pre' }, l.body)])] : null,
+      part(L('Files, kept separately'), files.map((f) => join(date(f.documentDate || f.uploadedAt), CATEGORY[f.category], f.title))))
   }
 
   // --- Follow-ups ---
@@ -127,5 +179,5 @@ function createCare(helpers) {
   const dueCard = (rows) => card(L`Follow-ups due (${rows.length})`, rows.length ? [rows.slice(0, 8).map((r) => h('div', { class: 'item row' }, tag(short(r.dueOn), 'warn'), h('strong', {}, name(r)), `${KIND[r.kind]}: ${r.title}`, h('button', { class: 'small push', onclick: guard(() => { newTab('follow-ups'); return patient(r.patientId) }) }, L('Open')))),
     h('button', { onclick: guard(() => page()) }, L('Show all'))] : empty(L('Nothing is due.')))
 
-  return { files, inRecord, page, dueCard }
+  return { files, inRecord, page, dueCard, online, shareButton, newFiles, printRecord }
 }

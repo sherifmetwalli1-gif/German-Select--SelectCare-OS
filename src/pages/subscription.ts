@@ -414,7 +414,7 @@ export const subscriptionPage = () => `
                 <i class="fas fa-home"></i>
                 <span>Home</span>
             </a>
-            <a href="/daily-wellness" class="nav-item">
+            <a href="/wellness" class="nav-item">
                 <i class="fas fa-heart"></i>
                 <span>Wellness</span>
             </a>
@@ -426,7 +426,7 @@ export const subscriptionPage = () => `
                 <i class="fas fa-store"></i>
                 <span>Shop</span>
             </a>
-            <a href="/dashboard" class="nav-item">
+            <a href="/" class="nav-item">
                 <i class="fas fa-user"></i>
                 <span>Profile</span>
             </a>

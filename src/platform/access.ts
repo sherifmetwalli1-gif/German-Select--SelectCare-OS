@@ -6,7 +6,7 @@ import type { Context, Next } from 'hono'
  *
  * guarded  checks its own login (clinical record, patient account, bookings, video requests)
  * public   the same for every visitor, or computed only from what the caller sends; stores nothing
- * sample   made-up data for screens that are not connected yet; read-only and marked as such
+ * sample   made-up data for screens that are not connected yet; only with DEMO=on, read-only and marked as such
  */
 type Kind = 'guarded' | 'public' | 'sample'
 
@@ -41,7 +41,7 @@ export async function apiGate(c: Context<any>, next: Next) {
   const kind = kindOf(method, c.req.path)
   // Only middleware matched: there is no such route, so let the 404 page answer.
   if (!kind && !c.req.matchedRoutes.some((r) => !r.path.endsWith('*'))) return next()
-  if (!kind) return c.json({ success: false, error: 'closed', message: 'This function is not available yet.' }, 403)
+  if (!kind || (kind === 'sample' && !demo(c))) return c.json({ success: false, error: 'closed', message: 'This function is not available yet.' }, 403)
   await next()
   if (kind === 'public' && method === 'GET') c.header('Access-Control-Allow-Origin', '*')
   if (kind === 'sample' && c.res.headers.get('Content-Type')?.includes('json')) {
@@ -57,8 +57,17 @@ export const SITE_CSP = [
   "media-src 'self' blob:", "worker-src 'self' blob:", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'self'",
 ].join('; ')
 
-/** Screens that show made-up people, appointments or health values. */
-const SAMPLE_PAGES = /^\/(dashboard|dashboard-v2|patient-dashboard|timeline|care-team|messages|compose|profile|health-devices|doctor-dashboard|doctor\/dashboard|dr|admin|admin\/dashboard|analytics|affiliate|rewards|points|family|family-hub|daily-wellness|wellness-hub|premium|enterprise|enterprise-dashboard)$/
+/**
+ * Screens that show made-up people, appointments or health values, and the real page that takes their place.
+ * They only open with DEMO=on, which is for presentations and never for a site that patients use.
+ */
+const SAMPLE_PAGES: [RegExp, string][] = [
+  [/^\/(patient-dashboard|timeline|care-team|messages|compose|profile|health-devices|family|family-hub)$/, '/account'],
+  [/^\/(doctor-dashboard|doctor\/dashboard|dr|admin|admin\/dashboard|analytics|enterprise-dashboard)$/, '/ehr'],
+  [/^\/(dashboard|dashboard-v2|affiliate|rewards|points|daily-wellness|wellness-hub|premium|enterprise)$/, '/'],
+]
+const samplePage = (path: string) => SAMPLE_PAGES.find(([re]) => re.test(path.replace(/(.)\/$/, '$1')))?.[1]
+export const demo = (c: Context<any>) => c.env?.DEMO === 'on'
 
 const NOTICE: Record<string, string> = {
   en: 'Example screen. The people, appointments and health values shown here are made up. Nothing you enter is saved.',
@@ -86,6 +95,8 @@ export async function pageGate(c: Context<any>, next: Next) {
   try { path = decodeURIComponent(path) } catch { return c.text('Bad request', 400) }
   if (path.replace(unsafe, '') !== path) return c.text('Not found', 404)
   if (dirty) return c.redirect(url.pathname + (clean.size ? '?' + clean : ''), 302)
+  const instead = samplePage(url.pathname)
+  if (instead && !demo(c)) return c.redirect(instead + (clean.get('lang') ? '?lang=' + clean.get('lang') : ''), 302)
   await next()
 
   // Every page leads to the Impressum and the privacy notice. Pages with their own strict policy bring their own link.
@@ -96,7 +107,7 @@ export async function pageGate(c: Context<any>, next: Next) {
     c.res = new Response(end < 0 ? html + link : html.slice(0, end) + link + html.slice(end), { status, headers })
   }
 
-  if (SAMPLE_PAGES.test(url.pathname.replace(/(.)\/$/, '$1')) && c.res.headers.get('Content-Type')?.includes('html')) {
+  if (instead && c.res.headers.get('Content-Type')?.includes('html')) {
     const { status, headers } = c.res, html = await c.res.text(), lang = NOTICE[clean.get('lang') ?? ''] ? clean.get('lang')! : 'en'
     const note = `<div role="note" lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" data-sample style="background:#fff5dc;color:#4a2e00;border-bottom:2px solid #c9a227;padding:10px 16px;font:600 14px/1.4 system-ui,sans-serif;text-align:center;position:relative;z-index:9999">${NOTICE[lang]}</div>`
     c.res = new Response(html.replace(/<body[^>]*>/, (tag) => tag + note), { status, headers })

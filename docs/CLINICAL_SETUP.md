@@ -38,9 +38,31 @@ Set each one with `npx wrangler pages secret put <NAME> --project-name selectcar
 curl -X POST https://<site>/api/ehr/auth/bootstrap -H 'Content-Type: application/json' -d '{"token":"<EHR_BOOTSTRAP_TOKEN>","facilityName":"<Clinic>","country":"AE","hie":"nabidh","name":"<Name>","email":"<Email>","password":"<12+ characters>"}'
 ```
 
-Sign in at `/ehr`, set up two-step login and keep the recovery codes. Create a second administrator, so that one can reset the other's two-step login.
+Sign in at `/ehr`, set up two-step login and keep the recovery codes. Create a second administrator, so that one can reset the other's password and two-step login.
 
 For a clinic in Germany send `"country":"DE"` and leave out `hie`. The country sets the clinic's clock.
+
+### Staff passwords
+
+You give new staff a first password; at the first sign-in they have to choose their own. Everybody changes their password by clicking their name at the top. If somebody forgot it, an administrator opens **Team** and selects **New password**. It is shown once, works for one sign-in and signs out all their devices. Two-step login stays as it is.
+
+If no administrator can sign in, run this on the server. It gives one a new password and resets their two-step login, and the access log records it:
+
+```bash
+node dist-node/server.js reset-admin <email>
+```
+
+### Patients from another program
+
+**Patients**, then **Import patients** (administrators only). Export the list as CSV; the page finds separator, encoding and the usual German and English column names, and you can correct them. First it only checks. Then it registers everybody who is new, leaves out those who already exist, and lists rows with errors. The old file number is kept and can be searched. Medical records are not imported. Try it with ten rows first.
+
+### Documents for patients
+
+A patient sees nothing of the record until staff share a file or letter. To give access: open the record, **Online access**, check who the person is, create the code. The patient enters it with the birth date at `/account`. It works once and for 7 days, and five wrong guesses end it. Patients can also send files; they appear in **My work** until a doctor or nurse marks them as checked. **Decide who looks at them each day.** With email set up, patients hear that there is something new, without any detail.
+
+### System page
+
+Administrators see under **System** whether backups, the access log, file storage, emails and disk space are in order, and what is still open. Look at it once a day.
 
 ## 4. Before patients can book
 

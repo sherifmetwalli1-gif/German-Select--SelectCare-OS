@@ -65,10 +65,11 @@ export async function setup(facility: Record<string, unknown> = {}) {
 
   async function member(role: string, name: string) {
     const email = `${name.toLowerCase().replace(/\W/g, '')}@test.example`
-    const r = await admin.post('/staff', { name, email, role, licenseNo: 'L-' + name, password: PASSWORD })
+    const r = await admin.post('/staff', { name, email, role, licenseNo: 'L-' + name, password: 'first ' + PASSWORD })
     if (r.status !== 201) throw new Error(JSON.stringify(r.json))
     const c = client()
-    await c.post('/auth/login', { email, password: PASSWORD })
+    await c.post('/auth/login', { email, password: 'first ' + PASSWORD })
+    await c.post('/auth/password', { current: 'first ' + PASSWORD, next: PASSWORD })
     return Object.assign(c, { id: r.data.id as string, email, ...(await enrol(c)) })
   }
   return { mf, DB, KV, FILES, app, env, client, patient, enrol, signIn, admin: Object.assign(admin, adminCodes), member }

@@ -20,6 +20,8 @@ export interface Secrets {
   KV?: KVNamespace
   /** Encrypted patient files: a folder on an own server, R2 on Cloudflare. Without it, files are switched off. */
   FILES?: FileStore
+  /** Facts about an own server (src/server/node.ts), for the status page. */
+  SERVER?: () => { backups: boolean; lastBackup: string | null; freeGb: number | null; startedAt: string }
   /** Relay (coturn) for video calls, e.g. "turn:turn.example.de:3478,turns:turn.example.de:5349". */
   TURN_URLS?: string
   TURN_SECRET?: string
@@ -39,6 +41,8 @@ export interface Secrets {
   SCRIBE_TEXT_KEY?: string
   SCRIBE_TEXT_MODEL?: string
   SCRIBE_TIMEOUT_SECONDS?: string
+  /** "on" shows the example screens with made-up data. Never on a site that patients use. */
+  DEMO?: string
 }
 
 export class ApiError extends Error {
@@ -63,7 +67,7 @@ export function requireSetup(env: Partial<Secrets> | undefined) {
 export function requireJson(c: Context<any>) {
   // A recording. Like JSON, other sites cannot send audio types without permission.
   if (/\/ehr\/patients\/[^/]+\/scribe\/speech$/.test(c.req.path) && c.req.header('Content-Type')?.startsWith('audio/')) return
-  if (/\/ehr\/patients\/[^/]+\/files$/.test(c.req.path) && /^(application\/(pdf|dicom)|image\/(jpeg|png|webp))$/.test(c.req.header('Content-Type') ?? '')) return
+  if (/\/(ehr\/patients|account\/records)\/[^/]+\/files$/.test(c.req.path) && /^(application\/(pdf|dicom)|image\/(jpeg|png|webp))$/.test(c.req.header('Content-Type') ?? '')) return
   // Other sites cannot send JSON here without permission, so this also stops forged form posts.
   if (c.req.method !== 'GET' && !c.req.header('Content-Type')?.startsWith('application/json')) throw new ApiError(415, 'json_required', 'Send JSON.')
 }

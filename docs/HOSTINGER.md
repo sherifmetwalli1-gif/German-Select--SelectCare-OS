@@ -7,7 +7,7 @@ Not tried at Hostinger yet. The same package was tested on an ordinary Linux mac
 ## 1. What is needed
 
 - A Hostinger plan that runs Node.js web apps, with Node.js **22.13 or newer**.
-- A server location that suits health data, and a signed data processing agreement with Hostinger. See [PATIENT_DATA_DE_EU_UK.md](PATIENT_DATA_DE_EU_UK.md). A lawyer or data protection officer decides whether shared hosting is good enough for patient records. A server of your own (VPS) runs the same package.
+- A server location that suits health data, and a signed data processing agreement with Hostinger. See [PATIENT_DATA_DE_EU_UK.md](PATIENT_DATA_DE_EU_UK.md). A lawyer or data protection officer decides whether shared hosting is good enough for patient records. A server of your own (VPS) runs the same package, see 8. **We recommend the VPS for patient records.**
 
 ## 2. Create the app
 
@@ -42,6 +42,8 @@ Enter them in hPanel, never in the repository. Create secrets with `openssl rand
 | `MAIL_URL`, `MAIL_KEY`, `MAIL_FROM` | Optional, see [CLINICAL_SETUP.md](CLINICAL_SETUP.md), 5. |
 | `TURN_URLS`, `TURN_SECRET` | Optional, see CLINICAL_SETUP.md, 6. |
 
+Never set `DEMO`: it opens example screens with invented data.
+
 The host sets `PORT` itself. The database is created and updated at every start. No cron job is needed: the app sends due emails and makes the backups by itself while it runs.
 
 ## 4. First administrator
@@ -73,3 +75,24 @@ npm run preflight -- https://app.germanselect.org
 ```
 
 Then book a test appointment and cancel it. Check that `selectcare.db` is still the same file in `DATA_DIR`. The app must run as one process.
+
+## 8. Own server (VPS)
+
+Choose a VPS with **Ubuntu 24.04** in an EU data centre, at least 2 GB of memory, nothing else on it. Let `app.germanselect.org` point to its address (an `A` record; leave the records of the website alone). Then, signed in as root:
+
+```bash
+git clone https://github.com/sherifmetwalli1-gif/German-Select--SelectCare-OS.git /opt/selectcare
+bash /opt/selectcare/scripts/install-vps.sh app.germanselect.org
+```
+
+The script installs Node.js and the web server Caddy (which gets the HTTPS certificate), creates a user without rights for the app, makes the secrets, opens only the ports for SSH and the web, and starts the app. It asks before it changes anything.
+
+- Secrets are in `/etc/selectcare.env`. **Copy `DATA_KEY` and `BACKUP_KEY` to a safe at once.**
+- Data are in `/var/lib/selectcare`, backups in `/var/backups/selectcare`. Copy the backup folder to another place every day: the database and all patient files are in it.
+- New version: `git -C /opt/selectcare pull`, then run the script again. Secrets and data stay.
+- Rescue and restore: `selectcare reset-admin <email>`, `selectcare restore <backup> <new.db>`
+- Log: `journalctl -u selectcare`
+- Ask Hostinger whether the disk is encrypted, see [PATIENT_DATA_DE_EU_UK.md](PATIENT_DATA_DE_EU_UK.md). The script does not encrypt it.
+- Sign in with an SSH key and switch off password sign-in for SSH.
+
+The script was checked for errors and its parts were tried in a container, but it has not run on a Hostinger VPS yet.

@@ -11,6 +11,7 @@ What the app does, and what the company still has to do. This is a working list,
 | Encryption | Files, ID numbers, notes in follow-ups, messages and contact details of bookings are encrypted with `DATA_KEY`. **Names, birth dates and clinical entries of the record are not encrypted separately in the database**, so the server's disk must be encrypted. HTTPS for all connections |
 | Nothing disappears unnoticed | Entries and files are withdrawn with a reason, not deleted |
 | Copy for the patient | Export of the record; files can be downloaded one by one |
+| Patient access | Staff check who the person is and give a code that works once. Patients see only what is shared with them; opening, sending and disconnecting are logged |
 | Backups | Encrypted, tested when written. Patient files are copied separately, see [HOSTINGER.md](HOSTINGER.md), 6 |
 
 ## Which rules apply where

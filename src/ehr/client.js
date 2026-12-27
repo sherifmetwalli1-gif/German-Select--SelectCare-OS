@@ -3,7 +3,7 @@
   const { L, E, h, toast, languages, locale, day, copy } = UI
   UI.begin(EHR_TEXTS)
   const root = document.getElementById('app')
-  let me = null, staff = [], tab = 'overview', bills = null, care = null
+  let me = null, staff = [], tab = 'overview', bills = null, care = null, admin = null
 
   const can = (p) => me.permissions.includes(p)
   const when = (s) => (s ? new Date(s).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' }) : '')
@@ -130,20 +130,22 @@
           nav('bookings', L('Calendar'), () => bookings(), can('patient:read')), nav('waitlist', L('Waiting list'), waitlist, can('patient:read')), nav('connect', L('Video'), connect, can('prescribe')),
           nav('billing', L('Invoices'), () => bills.overview(), can('billing:pay') || can('billing:totals')),
           nav('texts', L('Text modules'), textModules, can('clinical:write')), nav('recall', L('Batch recall'), recall, can('clinical:read')), nav('exchange', L('Exchange'), exchange, can('hie:read') && !!me.hie),
-          nav('staff', L('Staff'), staffPage, can('staff:manage')), nav('setup', L('Hours and visit types'), () => setup(), can('patient:write')), nav('audit', me.emergenciesToReview ? L`Access log (${me.emergenciesToReview} to review)` : L('Access log'), () => audit(), can('audit:read')), nav('compliance', L('Data protection'), compliance, can('audit:read'))),
-        h('div', { class: 'who' }, me.name, h('br'), `${nice(me.role)}, ${me.facility}`), langs(),
+          nav('staff', L('Staff'), staffPage, can('staff:manage')), nav('setup', L('Hours and visit types'), () => setup(), can('patient:write')), nav('audit', me.emergenciesToReview ? L`Access log (${me.emergenciesToReview} to review)` : L('Access log'), () => audit(), can('audit:read')), nav('compliance', L('Data protection'), compliance, can('audit:read')), nav('status', L('System'), () => admin.status(), can('staff:manage'))),
+        h('button', { class: 'who', title: L('Change password'), onclick: () => admin.account(start) }, me.name, h('br'), `${nice(me.role)}, ${me.facility}`), langs(),
         h('button', { onclick: guard(async () => { if (!(await SCRIBE.flush())) return; await api('/auth/logout', 'POST'); leave(); login() }) }, L('Sign out'))),
       h('main', {}, content))
     window.scrollTo(0, 0)
   }
   async function start() {
     me = await api('/auth/me')
+    admin = createAdmin({ me, api, guard, form, card, table, cells, tag, empty, when, shell })
+    if (me.mustChangePassword) return root.replaceChildren(h('main', {}, admin.password(true, start)))
     if (!me.mfaOn) return setUpMfa()
     watchIdle()
     staff = await api('/staff')
     await SCRIBE.begin({ api, guard, form, card, tag, when, nice, can, expand, inCall: () => !!live }, me.id)
     bills = createBilling({ me, api, guard, form, table, cells, card, fold, tag, empty, can, shell, patient, newTab: (t) => { tab = t } })
-    care = createCare({ api, guard, form, card, fold, tag, empty, can, when, shell, patient, staff: () => staff, newTab: (t) => { tab = t } })
+    care = createCare({ me, api, guard, form, card, fold, tag, empty, can, when, shell, patient, staff: () => staff, newTab: (t) => { tab = t } })
     await (can('clinical:read') ? worklist() : can('patient:read') ? patients() : audit())
   }
 
@@ -153,7 +155,7 @@
     const w = await api('/worklist'), unfinished = can('clinical:write') && await SCRIBE.waiting((r) => open(r, 'notes'))
     shell('work', h('h1', {}, L('My work')), h('p', { class: 'mute' }, L('Everything here is waiting for you.')),
       card(L`Results to review (${w.results.length})`, w.results.length ? table([L('Patient'), L('Order'), L('Received'), '', ''], w.results.map((r) => cells(fullName(r), r.description, when(r.resulted_at), r.has_critical ? tag(L('Critical'), 'bad') : '', open(r, 'orders')))) : empty(L('No results waiting.'))),
-      care.dueCard(w.followUps),
+      care.newFiles(w.patientFiles), care.dueCard(w.followUps),
       card(L`Open visits (${w.visits.length})`, w.visits.length ? table([L('Patient'), L('Visit'), L('Reason'), L('Started'), ''], w.visits.map((r) => cells(fullName(r), nice(r.type), r.reason, when(r.started_at), open(r, 'overview')))) : empty(L('No open visits.'))),
       card(L`Unsigned notes (${w.notes.length})`, w.notes.length ? table([L('Patient'), L('Note'), L('Last saved'), ''], w.notes.map((r) => cells(fullName(r), nice(r.type), when(r.updated_at), open(r, 'notes')))) : empty(L('All notes are signed.'))), unfinished)
   }
@@ -337,7 +339,7 @@
   async function patients(q = '') {
     const rows = await api('/patients?q=' + encodeURIComponent(q))
     const search = h('input', { type: 'search', value: q, 'aria-label': L('Search patients'), placeholder: L('Name, MRN, birth date (YYYY-MM-DD) or ID number') })
-    shell('patients', h('div', { class: 'row' }, h('h1', {}, L('Patients')), can('patient:write') && h('button', { class: 'main push', onclick: () => register() }, L('Register patient'))), h('br'),
+    shell('patients', h('div', { class: 'row' }, h('h1', {}, L('Patients')), h('span', { class: 'push row' }, can('staff:manage') && h('button', { onclick: () => admin.importPage() }, L('Import patients')), can('patient:write') && h('button', { class: 'main', onclick: () => register() }, L('Register patient')))), h('br'),
       card(null, h('form', { class: 'row', onsubmit: guard(async (e) => { e.preventDefault(); await patients(search.value) }) }, h('div', { style: null, class: 'push wide' }), search, h('button', { type: 'submit' }, L('Search'))),
         rows.length ? table([L('Name'), 'MRN', L('Born'), L('Sex'), L('Phone'), ''], rows.map((p) => cells([fullName(p), ' ', p.vip ? tag('VIP', 'bad') : p.restricted ? tag(L('Restricted'), 'warn') : ''], p.mrn, p.birth_date, nice(p.sex), p.phone || '', h('button', { class: 'small', onclick: guard(() => { tab = 'overview'; return patient(p.id) }) }, L('Open'))))) : empty(q ? L('No patient matches this search.') : L('No patients yet.'))))
     if (q) root.querySelector('input[type=search]').focus()
@@ -349,7 +351,7 @@
     ['nationality', L('Nationality (2 letters, e.g. DE)'), { max: 2, value: p.nationality }], ['language', L('Preferred language'), { choices: [['en', 'English'], ['de', 'Deutsch'], ['ar', 'العربية'], ['fr', 'Français']], value: p.language || 'en' }],
     ['phone', L('Mobile number'), { type: 'tel', value: p.phone }], ['email', L('Email'), { type: 'email', value: p.email }], ['address', L('Address'), { wide: true, value: p.address }],
     ...Object.entries(ID_LABEL).map(([k, l]) => ['id_' + k, l, { value: ids.find((i) => i.type === k)?.value }]),
-    ['emergencyName', L('Emergency contact'), { value: p.emergency_name }], ['emergencyPhone', L('Emergency phone'), { value: p.emergency_phone }],
+    ['emergencyName', L('Emergency contact'), { value: p.emergency_name }], ['emergencyPhone', L('Emergency phone'), { value: p.emergency_phone }], ['previousNo', L('File number in the old system'), { value: p.previous_no, max: 60 }],
   ]
   const patientBody = (d) => ({ ...d, identifiers: Object.keys(ID_LABEL).filter((k) => d['id_' + k]).map((type) => ({ type, value: d['id_' + type] })) })
   /** `from`: details given with a booking. The booking is linked once the record exists. */
@@ -387,14 +389,14 @@
     const withdraw = (path, x) => fold(L('Entered by mistake'), () => form([['reason', L('Reason'), { required: true }]], L('Withdraw entry'), post(`/${path}/${x.id}/withdraw`, L('Entry withdrawn'))))
     const age = Math.floor((Date.now() - new Date(p.birth_date)) / 31556952000)
 
-    const tabs = { overview, ...(d.clinical ? { background, vitals, notes, medication, orders, files: () => care.files(id), implants, letters } : can('patient:write') ? { files: () => care.files(id) } : {}), 'follow-ups': () => care.inRecord(id), ...(can('billing:write') ? { invoices: () => bills.inRecord(id) } : {}), privacy, details }
+    const tabs = { overview, ...(d.clinical ? { background, vitals, notes, medication, orders, files: () => care.files(id), implants, letters } : can('patient:write') ? { files: () => care.files(id) } : {}), 'follow-ups': () => care.inRecord(id), ...(can('patient:write') ? { 'online access': () => care.online(id) } : {}), ...(can('billing:write') ? { invoices: () => bills.inRecord(id) } : {}), privacy, details }
     if (!tabs[tab]) tab = 'overview'
     const allergy = !d.clinical ? null : p.allergy_status === 'recorded' ? tag(L('Allergies: ') + d.allergies.map((a) => a.substance).join(', '), 'bad') : p.allergy_status === 'none_known' ? tag(L('No known allergies'), 'good') : tag(L('Allergy status not recorded'), 'warn')
 
     shell('patients',
       d.breakGlass && h('div', { class: 'box bad' }, L('Emergency access is active. Every view is recorded.')),
-      h('div', { class: 'card row' }, h('div', {}, h('h1', {}, fullName(p)), h('span', { class: 'mute' }, L`${p.mrn}, born ${p.birth_date} (${age}), ${nice(p.sex)}`)), allergy, p.vip ? tag('VIP', 'bad') : p.restricted ? tag(L('Restricted'), 'warn') : null,
-        d.clinical && h('a', { class: 'push', href: `/api/ehr/patients/${id}/fhir`, download: true }, L('Export (FHIR)'))),
+      h('div', { class: 'card row' }, h('div', {}, h('h1', {}, fullName(p)), h('span', { class: 'mute' }, L`${p.mrn}, born ${p.birth_date} (${age}), ${nice(p.sex)}`, p.previous_no ? h('div', { class: 'mute' }, L`Old file number: ${p.previous_no}`) : '')), allergy, p.vip ? tag('VIP', 'bad') : p.restricted ? tag(L('Restricted'), 'warn') : null,
+        d.clinical && h('span', { class: 'push row' }, h('button', { class: 'small', onclick: guard(() => care.printRecord(d, { fullName, nice, when })) }, L('Print the record')), h('a', { href: `/api/ehr/patients/${id}/fhir`, download: true }, L('Export (FHIR)')))),
       h('div', { class: 'tabs', role: 'tablist' }, Object.keys(tabs).map((t) => h('button', { role: 'tab', 'aria-selected': String(t === tab), onclick: guard(() => { tab = t; return reload() }) }, nice(t)))),
       tabs[tab]())
 
@@ -412,7 +414,7 @@
         const f = form([['recipient', L('Recipient and address'), { type: 'area', required: true }], ['subject', L('Subject'), { required: true, wide: true, value: L`${p.given_name} ${p.family_name}, born ${day(p.birth_date, { dateStyle: 'medium' })}` }], ['body', L('Text'), { type: 'area', wide: true, value: draft() }]], L('Finish letter'), async (x) => { if (!confirm(L('Finish this letter? It cannot be changed afterwards.'))) return; await post(`/patients/${id}/letters`, L('Letter saved'))(x) })
         f.inputs.body.classList.add('tall'); expand(f.inputs.body); return f
       }), h('p', { class: 'mute' }, L('The draft is put together from this record. Read it and complete it before you finish it.'))),
-      card(L('Letters'), d.letters.length ? d.letters.map((x) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, x.subject), h('span', { class: 'mute' }, `${x.author}, ${when(x.signed_at)}`), h('button', { class: 'small push', onclick: () => print(x) }, L('Print or save as PDF'))), h('details', {}, h('summary', {}, L('Show')), h('p', { class: 'mute pre' }, x.recipient), h('p', { class: 'pre' }, x.body)))) : empty(L('No letters yet.'))))
+      card(L('Letters'), d.letters.length ? d.letters.map((x) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, x.subject), h('span', { class: 'mute' }, `${x.author}, ${when(x.signed_at)}`), h('span', { class: 'push row' }, write && care.shareButton('letters', x, reload), h('button', { class: 'small', onclick: () => print(x) }, L('Print or save as PDF')))), h('details', {}, h('summary', {}, L('Show')), h('p', { class: 'mute pre' }, x.recipient), h('p', { class: 'pre' }, x.body)))) : empty(L('No letters yet.'))))
     }
 
     function overview() {
@@ -591,8 +593,8 @@
   async function staffPage() {
     staff = await api('/staff'); cal = await api('/calendar')
     const profile = (s) => (s.role !== 'physician' ? '' : h('select', { 'aria-label': L`Public profile of ${s.name}`, onchange: guard(async (e) => { try { await api(`/staff/${s.id}/doctor`, 'POST', { doctorId: e.target.value || null }); toast(L('Saved')) } finally { await staffPage() } }) }, h('option', { value: '' }, L('No public profile')), cal.doctors.map((d) => h('option', { value: d.id, selected: d.id === s.doctor_id }, d.name))))
-    shell('staff', h('h1', {}, L('Staff')), h('br'), card(null, table([L('Name'), L('Role'), L('Email'), L('Licence'), L('Public profile'), L('Two-step login'), ''], staff.map((s) => cells(s.name, nice(s.role), s.email, s.license_no || '', profile(s), s.mfa_on ? tag(L('On'), 'good') : tag(L('Not set up'), 'warn'), s.id === me.id ? L('You') : h('div', { class: 'row' }, s.mfa_on && h('button', { class: 'small', onclick: guard(async () => { if (!confirm(L`Reset two-step login for ${s.name}? Make sure it is really them who asked.`)) return; await api(`/staff/${s.id}/reset-mfa`, 'POST'); toast(L('Reset. They set it up again at the next sign-in.')); await staffPage() }) }, L('Reset two-step login')), h('button', { class: 'small', onclick: guard(async () => { await api(`/staff/${s.id}/active`, 'POST', { active: !s.active }); await staffPage() }) }, s.active ? L('Deactivate') : L('Activate'))))))),
-      card(L('Add staff member'), form([['name', L('Name'), { required: true }], ['email', L('Email'), { type: 'email', required: true }], ['role', L('Role'), { choices: ['physician', 'nurse', 'reception', 'auditor', 'admin'] }], ['licenseNo', L('Licence number')], ['password', L('First password (12+ characters)'), { type: 'password', required: true, auto: 'new-password' }]], L('Add'), async (d) => { await api('/staff', 'POST', d); toast(L('Added')); await staffPage() })))
+    shell('staff', h('h1', {}, L('Staff')), h('br'), card(null, table([L('Name'), L('Role'), L('Email'), L('Licence'), L('Public profile'), L('Two-step login'), ''], staff.map((s) => cells(s.name, nice(s.role), s.email, s.license_no || '', profile(s), s.mfa_on ? tag(L('On'), 'good') : tag(L('Not set up'), 'warn'), s.id === me.id ? L('You') : h('div', { class: 'row' }, s.mfa_on && h('button', { class: 'small', onclick: guard(async () => { if (!confirm(L`Reset two-step login for ${s.name}? Make sure it is really them who asked.`)) return; await api(`/staff/${s.id}/reset-mfa`, 'POST'); toast(L('Reset. They set it up again at the next sign-in.')); await staffPage() }) }, L('Reset two-step login')), s.active && h('button', { class: 'small', onclick: guard(async () => { if (!confirm(L`Give ${s.name} a new password? Make sure it is really them who asked. All their devices are signed out.`)) return; const r = await api(`/staff/${s.id}/reset-password`, 'POST'); await staffPage(); document.querySelector('main').prepend(h('div', { class: 'box good' }, h('p', {}, L`New password for ${s.name}. It is shown only now and works for one sign-in. Tell them in person or by phone.`), h('p', { class: 'key' }, r.password))) }) }, L('New password')), h('button', { class: 'small', onclick: guard(async () => { await api(`/staff/${s.id}/active`, 'POST', { active: !s.active }); await staffPage() }) }, s.active ? L('Deactivate') : L('Activate'))))))),
+      card(L('Add staff member'), form([['name', L('Name'), { required: true }], ['email', L('Email'), { type: 'email', required: true }], ['role', L('Role'), { choices: ['physician', 'nurse', 'reception', 'auditor', 'admin'] }], ['licenseNo', L('Licence number')], ['password', L('First password (12+ characters)'), { type: 'password', required: true, auto: 'new-password' }]], L('Add'), async (d) => { await api('/staff', 'POST', d); toast(L('Added. At the first sign-in they choose their own password.')); await staffPage() })))
   }
   async function audit(f = {}) {
     const [rows, urgent] = await Promise.all([api('/audit?' + new URLSearchParams(Object.entries(f).filter(([, v]) => v))), api('/audit/emergencies')])

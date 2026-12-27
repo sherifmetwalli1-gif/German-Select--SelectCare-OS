@@ -174,13 +174,57 @@
     if (link) return guest(link[1], link[2])
     let me
     try { me = await api('/account/me') } catch (e) { return e.error === 'signed_out' ? signIn() : note(L('Not available'), E(e.message)) }
+    const records = await api('/account/records')
     page(card(L`Hello ${me.name}`, h('p', { class: 'mute' }, [me.email, me.phone].filter(Boolean).join(', ')),
       me.mail && !me.emailConfirmed && h('div', { class: 'box plain row' }, L('Your email address is not confirmed yet. You can ask for a link.'), h('button', { class: 'small', onclick: async () => { try { await api('/account/confirm/send', 'POST', { language: UI.lang() }); toast(L('Link sent')) } catch (e) { toast(E(e.message)) } } }, L('Send me a link'))),
       h('button', { onclick: async () => { await api('/account/logout', 'POST').catch(() => {}); signIn(L('You are signed out.')) } }, L('Sign out'))),
-    card(L('My bookings'), me.bookings.length ? me.bookings.map((b) => booking(b, {}, null, account)) : h('p', { class: 'mute' }, L('No bookings yet. Bookings you make while signed in appear here.'))),
+    card(L('My bookings'), me.bookings.length ? me.bookings.map((b) => booking(b, {}, null, account)) : h('p', { class: 'mute' }, L('No bookings yet. Bookings you make while signed in appear here.'))), documents(records),
     h('div', { class: 'two' }, card(L('Change password'), form([['current', L('Current password'), 'password', 'current-password'], ['next', L('New password (at least 12 characters)'), 'password', 'new-password']], L('Change password'), async (d) => { await api('/account/password', 'POST', { ...d, language: UI.lang() }); toast(L('Password changed')); await account() })),
       card(L('My data'), h('p', {}, h('a', { href: '/api/account/export', download: true }, L('Download everything stored in this account'))), h('details', {}, h('summary', {}, L('Delete account')), h('p', {}, L('Your login is deleted and future bookings are cancelled. The clinic keeps past appointments and your medical record as the law requires.')),
         form([['password', L('Password'), 'password', 'current-password']], L('Delete account for good'), async (d) => { await api('/account/delete', 'POST', d); signIn(L('Your account is deleted.')) })))))
+    if (location.hash === '#documents') document.getElementById('documents').scrollIntoView()
+  }
+
+  // --- Documents ---
+  const FILES = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', dcm: 'application/dicom' }
+  const typeOf = (f) => FILES[f.name.split('.').pop().toLowerCase()]
+  const shortDay = (d) => day(d, { dateStyle: 'medium' })
+  async function letter(record, id) {
+    const l = await api(`/account/records/${record}/letters/${id}`)
+    const paper = h('div', { class: 'letter' }, h('img', { src: '/static/images/brand/german-select-logo.png', alt: 'German Select' }), h('p', {}, l.facility), h('p', { class: 'to' }, l.recipient), h('p', {}, day(l.date, { dateStyle: 'long' })), h('p', {}, h('strong', {}, l.subject)), h('p', { class: 'pre' }, l.body), h('p', {}, l.author))
+    page(card(l.subject, h('p', { class: 'mute' }, `${l.author}, ${l.facility}, ${shortDay(l.date)}`), h('p', { class: 'pre' }, l.body),
+      h('div', { class: 'row' }, h('button', { class: 'main', onclick: () => { document.body.append(paper); addEventListener('afterprint', () => paper.remove(), { once: true }); window.print() } }, L('Print')), h('button', { onclick: () => account() }, L('Back to my account')))))
+    scrollTo(0, 0)
+  }
+  function documents({ ready, records }) {
+    const line = (r) => (d) => h('div', { class: 'item row' }, h('div', {}, h('strong', {}, d.title), d.isNew && [' ', h('span', { class: 'tag good' }, L('New'))], h('div', { class: 'mute' }, [d.documentDate && shortDay(d.documentDate), d.sent ? L`sent by you on ${shortDay(d.at.slice(0, 10))}` : L`from the clinic, ${shortDay(d.at.slice(0, 10))}`].filter(Boolean).join(' · '))),
+      h('span', { class: 'push row' }, d.kind === 'letter' ? h('button', { class: 'small', onclick: () => letter(r.id, d.id).catch((e) => toast(E(e.message))) }, L('Read'))
+        : [d.mime !== 'application/dicom' && h('a', { class: 'button', href: `/api/account/records/${r.id}/files/${d.id}/content`, target: '_blank', rel: 'noopener' }, L('Open')), h('a', { href: `/api/account/records/${r.id}/files/${d.id}/content?download=1`, download: true }, L('Download'))]))
+    const send = (r) => {
+      const input = h('input', { type: 'file', multiple: true, accept: '.pdf,.jpg,.jpeg,.png,.webp,.dcm,application/pdf,image/jpeg,image/png,image/webp' })
+      const f = form([['title', L('What is it? For example: blood test of May'), 'text', 'off', { required: true, max: 180 }], ['documentDate', L('Date of the document (optional)'), 'date']], L('Send to the clinic'), async (x) => {
+        const chosen = [...input.files]
+        if (!chosen.length) throw new Error('Choose a file first.')
+        for (const one of chosen) { if (!typeOf(one)) throw new Error('Only PDF, JPEG, PNG, WebP and DICOM files can be stored.'); if (one.size > 25 * 1024 * 1024) throw new Error('The file is too large (maximum 25 MB).') }
+        for (let i = 0; i < chosen.length; i++) {
+          const about = { category: 'other', title: chosen.length > 1 ? `${x.title} (${i + 1}/${chosen.length})` : x.title, documentDate: x.documentDate, fileName: chosen[i].name }
+          const a = await fetch(`/api/account/records/${r.id}/files`, { method: 'POST', headers: { 'Content-Type': typeOf(chosen[i]), 'X-File': encodeURIComponent(JSON.stringify(about)) }, body: chosen[i] }), j = await a.json().catch(() => ({}))
+          if (!a.ok) {
+            // Those already sent leave the selection, so nothing arrives twice.
+            const rest = new DataTransfer(); chosen.slice(i).forEach((o) => rest.items.add(o)); input.files = rest.files
+            throw new Error(j.message || 'Something went wrong.')
+          }
+        }
+        toast(L('Sent to the clinic')); await account()
+      })
+      f.prepend(h('label', { class: 'wide' }, h('span', {}, L('Files (PDF, JPEG, PNG, WebP, DICOM, up to 25 MB each) *')), input))
+      return h('details', {}, h('summary', {}, L('Send a document to the clinic')), h('p', { class: 'mute' }, L('On a phone you can take a photo of it. The clinic does not look at documents at once: in an emergency call 112.')), f)
+    }
+    const connect = () => form([['code', L('Code from the clinic'), 'text', 'one-time-code', { required: true, max: 40 }], ['birthDate', L('Birth date of the patient'), 'date', 'bday', { required: true }]], L('Connect'), async (x) => { await api('/account/connect', 'POST', x); toast(L('Connected')); await account() })
+    return h('div', { id: 'documents' }, card(L('My documents'),
+      records.map((r) => h('div', {}, records.length > 1 && h('h3', {}, r.name), r.documents.length ? r.documents.map(line(r)) : h('p', { class: 'mute' }, L('No documents yet. You see here what the clinic shares with you.')), ready && send(r),
+        h('details', {}, h('summary', {}, L('End the connection')), h('p', {}, L('You can no longer see these documents here. They stay in your record at the clinic.')), h('button', { class: 'small', onclick: async () => { try { await api(`/account/records/${r.id}/disconnect`, 'POST'); await account() } catch (e) { toast(E(e.message)) } } }, L('End the connection'))))),
+      records.length ? h('details', {}, h('summary', {}, L('Connect another record, for example of your child')), connect()) : [h('p', {}, L('Read letters and results from the clinic and send documents. Ask the clinic for a code. They check who you are first.')), connect()]))
   }
 
   // --- Video page ---

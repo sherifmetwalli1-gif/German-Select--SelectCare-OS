@@ -3157,7 +3157,7 @@ const appShell = (content: string, title: string, activeNav: string = 'home') =>
     
     <!-- Quick Access Bar - Treatments & Retreats -->
     <div class="quick-access-bar" role="navigation" aria-label="Quick access">
-        <a href="/dashboard?tab=treatments" class="quick-access-pill" aria-label="View Treatments">
+        <a href="/services" class="quick-access-pill" aria-label="View Treatments">
             <i class="fas fa-procedures"></i>
             <span>Treatments</span>
         </a>
@@ -3875,7 +3875,7 @@ app.get('/wellness', (c) => {
 app.get('/health-devices', (c) => {
   const content = `
     <header class="gradient-navy px-5 pt-12 pb-6">
-        <a href="/profile" class="text-white mb-4 inline-block"><i class="fas fa-arrow-left mr-2"></i>Back</a>
+        <a href="/account" class="text-white mb-4 inline-block"><i class="fas fa-arrow-left mr-2"></i>Back</a>
         <h1 class="text-white text-xl font-bold">Connected Health Devices</h1>
         <p class="text-gold">Sync your wearables and medical devices</p>
     </header>

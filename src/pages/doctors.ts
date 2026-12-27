@@ -331,18 +331,18 @@ export function doctorsPage(c: Context): string {
     <nav class="bg-white shadow-sm sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex justify-between items-center h-16">
-                <a href="/premium" class="flex items-center space-x-3">
+                <a href="/" class="flex items-center space-x-3">
                     <div class="w-10 h-10 gradient-gold rounded-xl flex items-center justify-center shadow-md">
                         <i class="fas fa-plus text-white text-lg"></i>
                     </div>
                     <span class="text-xl font-bold text-gray-800">SelectCare<span class="text-gold">OS</span>™</span>
                 </a>
                 <div class="hidden md:flex items-center space-x-6">
-                    <a href="/premium" class="text-gray-600 hover:text-primary transition">Home</a>
+                    <a href="/" class="text-gray-600 hover:text-primary transition">Home</a>
                     <a href="/services" class="text-gray-600 hover:text-primary transition">Services</a>
                     <a href="/doctors" class="text-primary font-semibold">Doctors</a>
                     <a href="/booking" class="text-gray-600 hover:text-primary transition">Book Now</a>
-                    <a href="/patient-dashboard" class="btn-coral text-white px-5 py-2 rounded-lg text-sm">
+                    <a href="/account" class="btn-coral text-white px-5 py-2 rounded-lg text-sm">
                         <i class="fas fa-user-md mr-2"></i>Patient Portal
                     </a>
                 </div>
@@ -456,7 +456,7 @@ export function doctorsPage(c: Context): string {
                         <li><a href="/services" class="hover:text-white transition">Our Services</a></li>
                         <li><a href="/doctors" class="hover:text-white transition">Find a Doctor</a></li>
                         <li><a href="/booking" class="hover:text-white transition">Book Consultation</a></li>
-                        <li><a href="/patient-dashboard" class="hover:text-white transition">Patient Portal</a></li>
+                        <li><a href="/account" class="hover:text-white transition">Patient Portal</a></li>
                     </ul>
                 </div>
                 <div>
@@ -657,7 +657,7 @@ export function doctorsPage(c: Context): string {
                 <i class="fas fa-user-md"></i>
                 <span>Doctors</span>
             </a>
-            <a href="/dashboard" class="nav-item" aria-label="My Profile">
+            <a href="/" class="nav-item" aria-label="My Profile">
                 <i class="fas fa-user"></i>
                 <span>Profile</span>
             </a>

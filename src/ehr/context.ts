@@ -6,7 +6,7 @@ import type { Vault } from './vault'
 
 export interface Staff {
   id: string; facility_id: string; email: string; name: string; role: Role; license_no: string | null
-  facility_name: string; country: string; hie: string | null; mfa_on: number
+  facility_name: string; country: string; hie: string | null; mfa_on: number; must_change_password: number
 }
 export type Env = {
   Bindings: Secrets

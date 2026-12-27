@@ -8,7 +8,7 @@ const files = (d: string): string[] => (existsSync(d) ? readdirSync(d) : []).fla
 const paths = [...new Set(app.routes.filter((r) => r.method === 'GET' && !r.path.startsWith('/api') && !r.path.includes('*')).map((r) => r.path))]
   .map((p) => p.replace('/doctor/:id', '/doctor/dr-metwalli').replace(/:\w+/, 'x'))
 const PAGES = [...paths, '/dashboard?lang=de', '/dashboard?lang=ar', '/nothing-here']
-const get = (p: string) => app.request(p, {}, {} as any)
+const get = (p: string) => app.request(p, {}, { DEMO: 'on' } as any)
 
 /** Anything a browser would fetch by itself: scripts, styles, fonts, pictures, sound, frames, connections. A normal link (<a href>) is fine. */
 const LOADS = [

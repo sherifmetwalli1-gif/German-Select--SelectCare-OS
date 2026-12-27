@@ -21,6 +21,10 @@ import {
 } from './rules'
 import { DUMMY_HASH, IDLE_SECONDS, checkPassword, countMiss, createSession, hashPassword, readSession, sha256 } from './security'
 import { matchCode, newSecret, recoveryCode } from './totp'
+import { temporaryPassword } from './recover'
+import { PATIENT_LIST, demographics, identifiers, importRoutes, matches, register, sealIdentifiers } from './registration'
+import { patientFiles, portalRoutes } from './portal'
+import { statusRoutes } from './status'
 import { vault } from './vault'
 
 export const ehrRoutes = new Hono<Env>()
@@ -75,7 +79,9 @@ async function hieDraft(c: Ctx, p: Row, event: Hl7Event, encounter: Row | null, 
 
 const OPEN = ['/auth/login', '/auth/bootstrap']
 /** All that is reachable before the second login step is set up. */
-const BEFORE_MFA = ['/auth/me', '/auth/logout', '/auth/mfa/start', '/auth/mfa/confirm']
+const BEFORE_MFA = ['/auth/me', '/auth/logout', '/auth/password', '/auth/mfa/start', '/auth/mfa/confirm']
+/** All that is reachable with a password that somebody else knows. */
+const BEFORE_OWN_PASSWORD = ['/auth/me', '/auth/logout', '/auth/password']
 
 ehrRoutes.use('*', async (c, next) => {
   c.header('Cache-Control', 'no-store')
@@ -87,11 +93,12 @@ ehrRoutes.use('*', async (c, next) => {
 
   const session = await readSession('ehr', getCookie(c, 'ehr_session'), c.env.JWT_SECRET)
   const staff = session && await c.env.DB.prepare(
-    `SELECT s.id, s.facility_id, s.email, s.name, s.role, s.license_no, s.mfa_on, f.name AS facility_name, f.country, f.hie
+    `SELECT s.id, s.facility_id, s.email, s.name, s.role, s.license_no, s.mfa_on, s.must_change_password, f.name AS facility_name, f.country, f.hie
      FROM ehr_staff s JOIN ehr_facilities f ON f.id = s.facility_id WHERE s.id = ? AND s.active = 1 AND s.token_version = ?`,
   ).bind(session.sub, session.v).first<Staff>()
   if (!staff) throw new ApiError(401, 'signed_out', 'Please sign in.')
   c.set('staff', staff)
+  if (staff.must_change_password && !is(BEFORE_OWN_PASSWORD)) throw new ApiError(403, 'password_change_needed', 'Choose your own password first.')
   if (!session.mfa && !is(BEFORE_MFA)) throw new ApiError(403, 'mfa_setup_needed', 'Set up two-step login first.')
   // Activity extends the session. Requests the page makes on its own do not count as activity.
   if (Date.now() / 1000 - session.iat > 60 && !c.req.header('X-Background')) await startSession(c, session)
@@ -210,15 +217,16 @@ ehrRoutes.get('/auth/me', async (c) => {
   const open = can(s.role, 'audit:review')
     ? await c.env.DB.prepare('SELECT COUNT(*) AS n FROM ehr_break_glass b JOIN ehr_patients p ON p.id = b.patient_id WHERE p.facility_id = ? AND b.reviewed_at IS NULL').bind(s.facility_id).first<Row>()
     : null
-  return ok(c, { mfaOn: !!s.mfa_on, idleSeconds: IDLE_SECONDS, auditCopy: !!c.env.KV, emergenciesToReview: open?.n ?? 0, id: s.id, name: s.name, role: s.role, facility: s.facility_name, country: s.country, hie: s.hie, permissions })
+  return ok(c, { mustChangePassword: !!s.must_change_password, mfaOn: !!s.mfa_on, idleSeconds: IDLE_SECONDS, auditCopy: !!c.env.KV, emergenciesToReview: open?.n ?? 0, id: s.id, name: s.name, email: s.email, role: s.role, facility: s.facility_name, country: s.country, hie: s.hie, permissions })
 })
 
 ehrRoutes.post('/auth/password', async (c) => {
   const b = await readBody(c)
   const s = (await c.env.DB.prepare('SELECT * FROM ehr_staff WHERE id = ?').bind(c.get('staff').id).first<Row>())!
   if (!(await checkPassword(String(b.current ?? '').slice(0, 200), s.password_hash))) throw new ApiError(403, 'login_failed', 'The current password is wrong.')
+  if (b.next === b.current) throw bad('Choose a password that is different from the current one.')
   await commit(c.env.DB, [
-    c.env.DB.prepare('UPDATE ehr_staff SET password_hash = ?, token_version = token_version + 1 WHERE id = ?').bind(await hashPassword(password(b, 'next')), s.id),
+    c.env.DB.prepare('UPDATE ehr_staff SET password_hash = ?, must_change_password = 0, token_version = token_version + 1 WHERE id = ?').bind(await hashPassword(password(b, 'next')), s.id),
   ], entry(c, 'change_password', 'staff', { resourceId: s.id }))
   await startSession(c, { sub: s.id, v: s.token_version + 1, mfa: !!s.mfa_on })
   return ok(c, null)
@@ -241,7 +249,7 @@ ehrRoutes.post('/staff', async (c) => {
   const license_no = text(b, 'licenseNo', 60)
   if (role === 'physician' && !license_no) throw bad('licenseNo is required for physicians.')
   await commit(c.env.DB, [insert(c, 'ehr_staff', {
-    id, facility_id: c.get('staff').facility_id, email, name: must(b, 'name'), role, license_no, password_hash: await hashPassword(password(b, 'password')), created_at: now(),
+    id, facility_id: c.get('staff').facility_id, email, name: must(b, 'name'), role, license_no, password_hash: await hashPassword(password(b, 'password')), must_change_password: 1, created_at: now(),
   })], entry(c, 'create', 'staff', { resourceId: id, detail: role }))
   return ok(c, { id }, 201)
 })
@@ -270,9 +278,18 @@ ehrRoutes.post('/staff/:id/reset-mfa', async (c) => {
   return ok(c, null)
 })
 
-// --- Patients -------------------------------------------------------------------------
+/** For a forgotten password. The new one is shown to the admin once and has to be changed at the next sign-in. Two-step login stays on. */
+ehrRoutes.post('/staff/:id/reset-password', async (c) => {
+  need(c, 'staff:manage')
+  const id = c.req.param('id')
+  if (id === c.get('staff').id) throw bad('Change your own password under your name.')
+  if (!(await c.env.DB.prepare('SELECT 1 FROM ehr_staff WHERE id = ? AND facility_id = ? AND active = 1').bind(id, c.get('staff').facility_id).first())) throw new ApiError(404, 'not_found', 'Staff member not found.')
+  const { password: temporary, statement } = await temporaryPassword(c.env.DB, id)
+  await commit(c.env.DB, [statement], entry(c, 'password_reset', 'staff', { resourceId: id }))
+  return ok(c, { password: temporary })
+})
 
-const PATIENT_LIST = 'id, mrn, given_name, middle_name, family_name, birth_date, sex, phone, restricted, vip'
+// --- Patients -------------------------------------------------------------------------
 
 ehrRoutes.get('/patients', async (c) => {
   need(c, 'patient:read')
@@ -281,7 +298,7 @@ ehrRoutes.get('/patients', async (c) => {
   const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`
   const rows = q
     ? await all(c, `SELECT ${PATIENT_LIST} FROM ehr_patients p WHERE facility_id = ?1 AND (
-         mrn LIKE ?2 ESCAPE '\\' OR given_name || ' ' || family_name LIKE ?2 ESCAPE '\\' OR family_name || ' ' || given_name LIKE ?2 ESCAPE '\\'
+         mrn LIKE ?2 ESCAPE '\\' OR previous_no = ?3 OR given_name || ' ' || family_name LIKE ?2 ESCAPE '\\' OR family_name || ' ' || given_name LIKE ?2 ESCAPE '\\'
          OR birth_date = ?3 OR EXISTS (SELECT 1 FROM ehr_identifiers i WHERE i.patient_id = p.id AND i.value_hash IN (?4, ?5, ?6, ?7, ?8)))
          ORDER BY family_name, given_name LIMIT 50`, f, like, q, ...await Promise.all(IDENTIFIER_TYPES.map((t) => c.get('vault').blind('id:' + t, q.toUpperCase().replace(/[\s-]/g, '')))))
     : await all(c, `SELECT ${PATIENT_LIST} FROM ehr_patients WHERE facility_id = ? ORDER BY updated_at DESC LIMIT 50`, f)
@@ -289,55 +306,12 @@ ehrRoutes.get('/patients', async (c) => {
   return ok(c, rows)
 })
 
-function demographics(b: Row): Row {
-  const email = text(b, 'email')
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw bad('email is not valid.')
-  const nationality = text(b, 'nationality', 2)?.toUpperCase() ?? null
-  if (nationality && !/^[A-Z]{2}$/.test(nationality)) throw bad('nationality must be a two-letter country code.')
-  return {
-    given_name: must(b, 'givenName', 100), middle_name: text(b, 'middleName', 100), family_name: must(b, 'familyName', 100),
-    birth_date: dateField(b, 'birthDate', true), sex: oneOf(b, 'sex', ['male', 'female', 'other', 'unknown'] as const),
-    nationality, phone: text(b, 'phone', 40), email, address: text(b, 'address', 300),
-    language: oneOf(b, 'language', ['en', 'de', 'ar', 'fr'] as const, 'en'),
-    emergency_name: text(b, 'emergencyName'), emergency_phone: text(b, 'emergencyPhone', 40),
-  }
-}
-function identifiers(b: Row): { type: IdentifierType; value: string }[] {
-  const given = b.identifiers ?? []
-  if (!Array.isArray(given) || given.length > 8) throw bad('identifiers must be a list.')
-  return given.map((i: Row) => {
-    const type = oneOf(i ?? {}, 'type', IDENTIFIER_TYPES)
-    const value = normaliseIdentifier(type, must(i, 'value', 40))
-    if (!value) throw bad(`The ${type.replace(/_/g, ' ')} number has the wrong format.`)
-    return { type, value }
-  })
-}
-
-const sealIdentifiers = (c: Ctx, patientId: string, ids: { type: IdentifierType; value: string }[]) => Promise.all(ids.map(async ({ type, value }) => insert(c, 'ehr_identifiers', {
-  facility_id: c.get('staff').facility_id, patient_id: patientId, type, value: await c.get('vault').seal(`id:${patientId}:${type}`, value), value_hash: await c.get('vault').blind('id:' + type, value),
-})))
-
 ehrRoutes.post('/patients', async (c) => {
   need(c, 'patient:write')
-  const b = await readBody(c), s = c.get('staff')
-  const d = demographics(b), ids = identifiers(b)
-  for (const i of ids) {
-    const hit = await c.env.DB.prepare('SELECT patient_id FROM ehr_identifiers WHERE facility_id = ? AND type = ? AND value_hash = ?').bind(s.facility_id, i.type, await c.get('vault').blind('id:' + i.type, i.value)).first<Row>()
-    if (hit) throw new ApiError(409, 'duplicate_identifier', 'A patient with this ID number is already registered.', { patientId: hit.patient_id })
-  }
-  if (b.confirmNotDuplicate !== true) {
-    const similar = await all(c, `SELECT ${PATIENT_LIST} FROM ehr_patients WHERE facility_id = ? AND birth_date = ?
-      AND (lower(family_name) = lower(?) OR lower(given_name) = lower(?)) LIMIT 5`, s.facility_id, d.birth_date, d.family_name, d.given_name)
-    if (similar.length) throw new ApiError(409, 'possible_duplicate', 'A similar patient with the same birth date exists.', { similar })
-  }
-  const id = uuid()
-  // Random, so an MRN does not reveal patient numbers. The unique index catches a collision.
-  const mrn = `GS${String(crypto.getRandomValues(new Uint32Array(1))[0] % 100_000_000).padStart(8, '0')}`
-  await commit(c.env.DB, [
-    insert(c, 'ehr_patients', { id, facility_id: s.facility_id, mrn, ...d, created_by: s.id, created_at: now(), updated_at: now() }),
-    ...await sealIdentifiers(c, id, ids),
-  ], entry(c, 'create', 'patient', { resourceId: id, patientId: id }))
-  return ok(c, { id, mrn }, 201)
+  const b = await readBody(c), found = await matches(c, b)
+  if (found.same) throw new ApiError(409, 'duplicate_identifier', found.why === 'previous_no' ? 'A patient with this earlier file number is already registered.' : 'A patient with this ID number is already registered.', { patientId: found.same })
+  if (b.confirmNotDuplicate !== true && found.similar.length) throw new ApiError(409, 'possible_duplicate', 'A similar patient with the same birth date exists.', { similar: found.similar })
+  return ok(c, await register(c, b), 201)
 })
 
 ehrRoutes.put('/patients/:id', async (c) => {
@@ -349,6 +323,7 @@ ehrRoutes.put('/patients/:id', async (c) => {
     const hit = await c.env.DB.prepare('SELECT patient_id FROM ehr_identifiers WHERE facility_id = ? AND type = ? AND value_hash = ? AND patient_id <> ?').bind(s.facility_id, i.type, await c.get('vault').blind('id:' + i.type, i.value), a.p.id).first<Row>()
     if (hit) throw new ApiError(409, 'duplicate_identifier', 'Another patient already has this ID number.')
   }
+  if (d.previous_no && await c.env.DB.prepare('SELECT 1 FROM ehr_patients WHERE facility_id = ? AND previous_no = ? AND id <> ?').bind(s.facility_id, d.previous_no, a.p.id).first()) throw new ApiError(409, 'duplicate_identifier', 'A patient with this earlier file number is already registered.')
   const changed = Object.keys(d).filter((k) => k !== 'updated_at' && (d[k] ?? null) !== a.p[k])
   await save(c, a, [
     c.env.DB.prepare(`UPDATE ehr_patients SET ${Object.keys(d).map((k) => `${k} = ?`).join(', ')} WHERE id = ?`).bind(...Object.values(d).map((v) => v ?? null), a.p.id),
@@ -386,7 +361,7 @@ ehrRoutes.get('/patients/:id', async (c) => {
       all(c, 'SELECT * FROM ehr_immunizations WHERE patient_id = ? AND withdrawn_at IS NULL ORDER BY occurred_on DESC', id),
       all(c, 'SELECT * FROM ehr_procedures WHERE patient_id = ? AND withdrawn_at IS NULL ORDER BY performed_on DESC', id),
     ])
-    const v = c.get('vault'), letters = await all(c, 'SELECT l.*, s.name AS author, s.license_no FROM ehr_letters l JOIN ehr_staff s ON s.id = l.author_id WHERE patient_id = ? ORDER BY signed_at DESC', id)
+    const v = c.get('vault'), letters = await all(c, 'SELECT l.*, s.name AS author, s.license_no, h.shared_at AS sharedAt, h.opened_at AS openedAt FROM ehr_letters l JOIN ehr_staff s ON s.id = l.author_id LEFT JOIN portal_shares h ON h.item_id = l.id WHERE l.patient_id = ? ORDER BY signed_at DESC', id)
     chart = {
       questionnaires: await Promise.all(appointments.filter((x) => x.questionnaire).map(async (x) => ({ id: x.id, at: x.questionnaire_at, date: x.date, answers: JSON.parse(await v.open('questionnaire:' + x.id, x.questionnaire)) }))),
       letters: await Promise.all(letters.map(async (l) => ({ ...l, recipient: await v.open('letter-to:' + l.id, l.recipient), subject: await v.open('letter-subject:' + l.id, l.subject), body: await v.open('letter:' + l.id, l.body) }))),
@@ -810,14 +785,14 @@ ehrRoutes.get('/devices/recall', async (c) => {
 ehrRoutes.get('/worklist', async (c) => {
   need(c, 'clinical:read')
   const me = c.get('staff').id, who = 'p.id AS patient_id, p.mrn, p.given_name, p.family_name'
-  const [results, notes, visits, followUps] = await Promise.all([
+  const [results, notes, visits, followUps, patientFilesNew] = await Promise.all([
     all(c, `SELECT o.id, o.description, o.has_critical, o.resulted_at, ${who} FROM ehr_orders o JOIN ehr_patients p ON p.id = o.patient_id WHERE o.ordered_by = ? AND o.status = 'resulted' ORDER BY o.has_critical DESC, o.resulted_at`, me),
     all(c, `SELECT n.id, n.type, n.updated_at, ${who} FROM ehr_notes n JOIN ehr_patients p ON p.id = n.patient_id WHERE n.author_id = ? AND n.status = 'draft' ORDER BY n.updated_at`, me),
     all(c, `SELECT e.id, e.type, e.reason, e.started_at, ${who} FROM ehr_encounters e JOIN ehr_patients p ON p.id = e.patient_id WHERE e.clinician_id = ? AND e.status = 'open' ORDER BY e.started_at`, me),
-    dueFollowUps(c),
+    dueFollowUps(c), patientFiles(c),
   ])
   await commit(c.env.DB, [], entry(c, 'view', 'worklist'))
-  return ok(c, { results, notes, visits, followUps })
+  return ok(c, { results, notes, visits, followUps, patientFiles: patientFilesNew })
 })
 
 // --- Exchange and audit -------------------------------------------------------------------------------------
@@ -836,6 +811,13 @@ ehrRoutes.get('/patients/:id/fhir', async (c) => {
   c.header('Content-Type', 'application/fhir+json')
   c.header('Content-Disposition', `attachment; filename="${a.p.mrn}.fhir.json"`)
   return c.body(JSON.stringify(toFhir({ facility: facility!, patient: a.p, identifiers, allergies, problems, encounters, observations, prescriptions, devices, history, immunizations, procedures, coverages }), null, 2))
+})
+
+/** The printout is made in the browser from the open chart. It leaves the system, so it is logged like an export. */
+ehrRoutes.post('/patients/:id/print', async (c) => {
+  const a = await openPatient(c, c.req.param('id'), 'clinical:read')
+  await save(c, a, [], 'export', 'printout', a.p.id)
+  return ok(c, null)
 })
 
 ehrRoutes.get('/hie/messages', async (c) => {
@@ -897,3 +879,6 @@ ehrRoutes.route('/', scribeRoutes)
 ehrRoutes.route('/', billingRoutes)
 ehrRoutes.route('/', fileRoutes)
 ehrRoutes.route('/', followUpRoutes)
+ehrRoutes.route('/', portalRoutes)
+ehrRoutes.route('/', importRoutes)
+ehrRoutes.route('/', statusRoutes)

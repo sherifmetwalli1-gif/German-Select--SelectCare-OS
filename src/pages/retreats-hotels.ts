@@ -400,7 +400,7 @@ export function retreatsHotelsPage(c: Context): string {
                 <i class="fas fa-user-md"></i>
                 <span>Doctors</span>
             </a>
-            <a href="/dashboard" class="nav-item" aria-label="My Profile">
+            <a href="/" class="nav-item" aria-label="My Profile">
                 <i class="fas fa-user"></i>
                 <span>Profile</span>
             </a>

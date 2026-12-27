@@ -12,7 +12,8 @@ const routes = app.routes.filter((r) => r.method !== 'ALL' && !r.path.includes('
 const api = [...new Map(routes.filter((r) => r.path.startsWith('/api')).map((r) => [r.method + r.path, r])).values()]
 const pages = [...new Set(routes.filter((r) => r.method === 'GET' && !r.path.startsWith('/api')).map((r) => r.path))]
 const fill = (p: string) => p.replace(/:\w+(\{[^}]*\})?/g, 'some-id')
-const call = (method: string, path: string, body = '{}') => app.request(path, { method, headers: { 'Content-Type': 'application/json' }, body: method === 'GET' ? undefined : body }, t.env)
+const call = (method: string, path: string, body = '{}', more = {}) => app.request(path, { method, headers: { 'Content-Type': 'application/json' }, body: method === 'GET' ? undefined : body }, { ...t.env, ...more })
+const DEMO = { DEMO: 'on' }
 
 describe('page scripts', () => {
   // The files are joined into one script: a missing separator or a syntax error stops the whole page.
@@ -38,10 +39,11 @@ describe('without login', () => {
     expect((await call('GET', '/api/nothing-here')).status).toBe(404)
     for (const p of ['/api/bookings', '/api/health/data', '/api/instant-connect/doctor/dr-metwalli/history', '/api/patients']) expect((await call('GET', p)).status, p).toBe(404)
   })
-  it('sample data is marked, and cannot be written', async () => {
+  it('sample data is off, only shown with DEMO=on, marked then, and cannot be written', async () => {
     for (const r of api.filter((r) => kindOf(r.method, fill(r.path)) === 'sample')) {
       expect(r.method).toBe('GET')
-      const x = await call('GET', fill(r.path))
+      for (const more of [{}, { DEMO: 'true' }]) expect((await call('GET', fill(r.path), '', more)).status, r.path).toBe(403)
+      const x = await call('GET', fill(r.path), '', DEMO)
       expect(((await x.json()) as any).sample, r.path).toBe(true)
     }
     expect((await call('POST', '/api/notifications/medications', '{"userId":"u","name":"Real medicine"}')).status).toBe(403)
@@ -60,11 +62,12 @@ describe('pages', () => {
   it.each([`a'-${MARK}-'b`, `"><img src=x onerror=${MARK}>`, `</script><script>${MARK}</script>`, `\\'-${MARK}//`, '${' + MARK + '}'])('a prepared link cannot inject %s', async (attack) => {
     const q = ['lang', 'name', 'doctor', 'symptoms', 'package', 'id', 'role', 'tab', 'to', 'category'].map((k) => `${k}=${encodeURIComponent(attack)}`).join('&')
     for (const p of pages) {
-      let r = await app.request(fill(p) + '?' + q, {}, t.env)
+      const env = { ...t.env, ...DEMO }
+      let r = await app.request(fill(p) + '?' + q, {}, env)
       expect(r.status, p).toBe(302)
       const next = r.headers.get('Location')!
       expect(next.startsWith('/') && !next.startsWith('//'), next).toBe(true)
-      r = await app.request(next, {}, t.env)
+      r = await app.request(next, {}, env)
       if (r.status < 300) expect((await r.text()).includes(attack), p).toBe(false)
       if (p.includes(':')) expect((await app.request(p.replace(/:\w+/, encodeURIComponent(attack)), {}, t.env)).status, p).toBe(404)
     }
@@ -73,9 +76,16 @@ describe('pages', () => {
   it('an unknown language falls back', async () => { expect((await app.request('/instant-doctor?lang=xx', {}, t.env)).headers.get('Location')).toBe('/instant-doctor?lang=en') })
   it('ordinary parameters pass untouched', async () => { expect((await app.request('/booking?doctor=dr-metwalli&symptoms=knee%20pain,hip', {}, t.env)).status).toBe(200) })
   it.each(['/dashboard', '/patient-dashboard', '/profile', '/doctor-dashboard', '/admin', '/family', '/health-devices', '/dashboard/'])('%s says that it shows examples', async (p) => {
-    const r = await app.request(p, {}, t.env)
+    const r = await app.request(p, {}, { ...t.env, ...DEMO })
     if (r.status === 200) expect((await r.text()).match(/data-sample/g)?.length).toBe(1)
     else expect(r.status).toBe(404)
+  })
+  it('without DEMO=on every example screen leads to a real page', async () => {
+    for (const p of ['/dashboard?tab=x&lang=de', '/patient-dashboard?lang=de', '/profile?lang=de', '/admin/dashboard?lang=de', '/family/?lang=de', '/premium?lang=de']) {
+      const r = await app.request(p, {}, t.env), to = r.headers.get('Location')!
+      expect(r.status, p).toBe(302); expect(to, p).toMatch(/^\/(account|ehr)?\?lang=de$/)
+      expect((await app.request(to, {}, t.env)).status, p).toBe(200)
+    }
   })
   it.each(['/', '/telemedicine', '/health-analytics', '/impressum', '/datenschutz', '/booking', '/video', '/instant-doctor', '/account', '/ehr', '/doctors'])('%s is real and carries no such note', async (p) => { expect(await (await app.request(p, {}, t.env)).text()).not.toContain('data-sample') })
 })

@@ -8,6 +8,7 @@ import { DUMMY_HASH, IDLE_SECONDS, checkPassword, countMiss, createSession, hash
 import { vault, type Vault } from '../ehr/vault'
 import { accountMailRoutes, sendConfirmation, tellChanged } from './account-mail'
 import { DOCTORS } from './doctors'
+import { exportRecords, recordRoutes } from './records'
 import { bookingMail, later, mailCode, mailReady, same, work } from './mail'
 import { langOf } from './mail-texts'
 import { addDays, dayField, doctorById, endOf, facilityOf, insertBooking, lengthOf, localAt, moveBooking, openTimes, slotTaken, timeField } from './schedule'
@@ -133,8 +134,9 @@ export function patientRoutes() {
         details: await open('booking:' + b.id, b.details), questionnaire: await open('questionnaire:' + b.id, b.questionnaire),
       }))),
       waitingList: await Promise.all(waiting.map(async (w) => ({ doctor: w.doctor_name, createdAt: w.created_at, details: await open('waitlist:' + w.id, w.details) }))),
+      documents: await exportRecords(c, a.id),
       emails: messages.map((m) => ({ about: m.kind, status: m.status, createdAt: m.created_at })),
-      note: 'Your medical record at the clinic is separate. Ask the clinic for a copy.',
+      note: 'Documents can be opened in the account. Your complete medical record at the clinic is separate. Ask the clinic for a copy.',
     })
   })
 
@@ -370,5 +372,6 @@ export function patientRoutes() {
   })
 
   r.route('/', accountMailRoutes)
+  r.route('/', recordRoutes)
   return r
 }

@@ -71,7 +71,7 @@ echo ""
 echo "2. Page Routes (All should return 200)"
 echo "---------------------------------------"
 test_endpoint "/" 200 "Home page"
-test_endpoint "/dashboard" 200 "Patient dashboard"
+test_endpoint "/dashboard" 302 "Patient dashboard"
 test_endpoint "/services" 200 "Services page"
 test_endpoint "/medisense" 200 "MediSense"
 test_endpoint "/calculators" 200 "Health calculators"
@@ -80,13 +80,13 @@ test_endpoint "/booking" 200 "Booking system"
 test_endpoint "/packages" 200 "Care packages"
 test_endpoint "/wellness" 200 "Wellness hub"
 test_endpoint "/telemedicine" 200 "Telemedicine portal"
-test_endpoint "/doctor-dashboard" 200 "Doctor dashboard"
+test_endpoint "/doctor-dashboard" 302 "Doctor dashboard"
 test_endpoint "/emergency" 200 "Emergency services"
 test_endpoint "/instant-connect" 200 "Instant connect"
 test_endpoint "/retreats" 200 "Medical retreats"
-test_endpoint "/admin" 200 "Admin panel"
-test_endpoint "/profile" 200 "User profile"
-test_endpoint "/timeline" 200 "Treatment timeline"
+test_endpoint "/admin" 302 "Admin panel"
+test_endpoint "/profile" 302 "User profile"
+test_endpoint "/timeline" 302 "Treatment timeline"
 
 echo ""
 echo "3. API Endpoints"
@@ -110,7 +110,7 @@ echo "5. UI Component Tests"
 echo "----------------------"
 
 # Bottom nav test
-bottom_nav_count=$(curl -s "$BASE_URL/dashboard" | grep -c "bottom-nav" || true)
+bottom_nav_count=$(curl -s "$BASE_URL/services" | grep -c "bottom-nav" || true)
 TOTAL=$((TOTAL + 1))
 if [ "$bottom_nav_count" -gt 0 ]; then
     echo -e "${GREEN}✓${NC} Dashboard has bottom navigation ($bottom_nav_count occurrences)"
@@ -121,7 +121,7 @@ else
 fi
 
 # Gold color consistency test
-gold_count=$(curl -s "$BASE_URL/dashboard" | grep -io "D4A843" | wc -l || true)
+gold_count=$(curl -s "$BASE_URL/services" | grep -io "D4A843" | wc -l || true)
 TOTAL=$((TOTAL + 1))
 if [ "$gold_count" -gt 0 ]; then
     echo -e "${GREEN}✓${NC} Dashboard uses correct gold color #D4A843 ($gold_count occurrences)"

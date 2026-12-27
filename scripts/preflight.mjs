@@ -20,9 +20,10 @@ if (process.argv.includes('--cloudflare')) {
 } else if (site) {
   // 401 means that the database and the secrets are in place and nobody is signed in. Without them it is 503.
   const status = async (path) => (await fetch(new URL(path, site), { redirect: 'manual', signal: AbortSignal.timeout(20000) }).catch(() => null))?.status ?? 'no answer'
-  const [health, record] = await Promise.all([status('/api/health'), status('/api/ehr/auth/me')])
+  const [health, record, sample] = await Promise.all([status('/api/health'), status('/api/ehr/auth/me'), status('/patient-dashboard')])
   check(health === 200, 'The app answers', `got ${health} (docs/HOSTINGER.md)`)
   check(record === 401, 'Database and secrets', `got ${record} (docs/HOSTINGER.md, 3)`)
+  check(sample === 302, 'Example screens with invented data are off', `got ${sample}, remove DEMO on the server`)
 } else missing.push('Server: run "npm run preflight -- https://<address of the app>", or with --cloudflare')
 
 const legal = [...read('src/data/legal.ts').matchAll(/^\s*(\w+):\s*null\b/gm)].map((m) => m[1]).filter((k) => !['editor', 'disputes', 'insurance'].includes(k)) // these three are not needed by every company

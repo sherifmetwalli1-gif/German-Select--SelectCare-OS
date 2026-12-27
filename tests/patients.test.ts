@@ -91,8 +91,8 @@ describe('two-step login', () => {
     expect(await matchCode(secret, await codeAt(secret, stepNow() - 3))).toBeNull()
   })
   it('nothing works before it is set up', async () => {
-    await t.admin.post('/staff', { name: 'New', email: 'new@test.example', role: 'nurse', password: PASSWORD })
-    const c = t.client(); await c.post('/auth/login', { email: 'new@test.example', password: PASSWORD })
+    await t.admin.post('/staff', { name: 'New', email: 'new@test.example', role: 'nurse', password: 'first ' + PASSWORD })
+    const c = t.client(); await c.post('/auth/login', { email: 'new@test.example', password: 'first ' + PASSWORD }); await c.post('/auth/password', { current: 'first ' + PASSWORD, next: PASSWORD })
     for (const p of ['/patients', '/staff', '/worklist', '/bookings']) expect((await c.get(p)).json.error).toBe('mfa_setup_needed')
     expect((await c.post('/auth/mfa/confirm', { code: '000000' })).status).toBeGreaterThanOrEqual(400)
     const before = t.client(c.cookie()); await t.enrol(c)

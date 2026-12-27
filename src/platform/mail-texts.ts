@@ -5,7 +5,7 @@
  */
 export type Lang = 'de' | 'en' | 'ar'
 export type BookingKind = 'received' | 'confirmed' | 'moved' | 'cancelled' | 'reminder' | 'video'
-export type AccountKind = 'reset' | 'changed' | 'code' | 'confirm'
+export type AccountKind = 'reset' | 'changed' | 'code' | 'confirm' | 'document'
 export interface Item { id: string; date: string; time: string; video: boolean; pending: boolean; link: string; join: string }
 export interface Content { language: Lang; clinic: string; items?: Item[]; link?: string }
 
@@ -62,6 +62,11 @@ const SAY: Record<BookingKind | AccountKind, Record<Lang, [string, string]>> = {
     de: ['Bitte bestätigen Sie Ihre E-Mail-Adresse', 'Mit dieser E-Mail-Adresse wurde ein Konto angelegt. Bitte bestätigen Sie, dass sie Ihnen gehört. Wenn Sie kein Konto angelegt haben, müssen Sie nichts tun.'],
     en: ['Please confirm your email address', 'An account was created with this email address. Please confirm that it is yours. If you did not create an account, you do not need to do anything.'],
     ar: ['يرجى تأكيد بريدك الإلكتروني', 'تم إنشاء حساب بهذا البريد الإلكتروني. يرجى تأكيد أنه يخصك. إذا لم تنشئ حساباً فلا داعي لفعل أي شيء.'],
+  },
+  document: {
+    de: ['Neues Dokument in Ihrem Konto', 'In Ihrem Konto liegt ein neues Dokument für Sie. Bitte melden Sie sich an, um es zu lesen.'],
+    en: ['New document in your account', 'There is a new document for you in your account. Please sign in to read it.'],
+    ar: ['مستند جديد في حسابك', 'يوجد مستند جديد لك في حسابك. يرجى تسجيل الدخول لقراءته.'],
   },
 }
 const WORDS: Record<Lang, Record<'hello' | 'local' | 'video' | 'pending' | 'see' | 'show' | 'join' | 'secret' | 'off' | 'open' | 'auto', string>> = {

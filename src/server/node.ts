@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statfsSync, writeFileSync } from 'node:fs'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, extname, join, resolve, sep } from 'node:path'
@@ -76,9 +76,17 @@ export function fileStore(folder: string, copies?: string): FileStore {
   }
 }
 
+const dataFolder = (settings: NodeJS.ProcessEnv) => resolve(settings.DATA_DIR || join(homedir(), 'selectcare-data'))
+/** The existing database, for commands beside the running app. Never creates one. */
+export function openData(settings: NodeJS.ProcessEnv = process.env) {
+  const file = join(dataFolder(settings), 'selectcare.db')
+  if (!existsSync(file)) throw new Error(`There is no database at ${file}. Is DATA_DIR set?`)
+  return openDatabase(file)
+}
+
 export function start(settings: NodeJS.ProcessEnv = process.env, base = dirname(fileURLToPath(import.meta.url))) {
   // Outside the app's folder, because every deployment replaces that folder.
-  const data = resolve(settings.DATA_DIR || join(homedir(), 'selectcare-data'))
+  const data = dataFolder(settings)
   if ((data + sep).startsWith(base + sep)) throw new Error('DATA_DIR must be outside the app folder: every deployment replaces that folder.')
   mkdirSync(data, { recursive: true, mode: 0o700 }); chmodSync(data, 0o700)
   const file = join(data, 'selectcare.db'), db = openDatabase(file)
@@ -88,7 +96,9 @@ export function start(settings: NodeJS.ProcessEnv = process.env, base = dirname(
 
   // Only used inside this process, so nobody has to set it.
   const job = settings.JOB_SECRET || randomBytes(32).toString('hex'), hops = Number(settings.PROXY_HOPS) || 0
-  const env = { ...settings, JOB_SECRET: job, DB: db.d1, KV: files(join(data, 'log-copy')), FILES: fileStore(join(data, 'files'), settings.BACKUP_DIR ? join(resolve(settings.BACKUP_DIR), 'files') : undefined) } as any
+  const copies = settings.BACKUP_DIR || join(data, 'backups'), startedAt = new Date().toISOString()
+  const facts = () => { let freeGb = null; try { const d = statfsSync(data); freeGb = Math.round(d.bavail * d.bsize / 1e8) / 10 } catch { /* unknown */ } return { backups: !!settings.BACKUP_KEY, lastBackup: newest(copies)?.toISOString() ?? null, freeGb, startedAt } }
+  const env = { ...settings, SERVER: facts, JOB_SECRET: job, DB: db.d1, KV: files(join(data, 'log-copy')), FILES: fileStore(join(data, 'files'), settings.BACKUP_DIR ? join(resolve(settings.BACKUP_DIR), 'files') : undefined) } as any
   const pub = join(base, 'public'), ctx = { waitUntil: (p: Promise<unknown>) => void p.catch((e) => console.error('Background work failed', e?.name)), passThroughOnException() {} } as any
 
   const handle = async (incoming: Request): Promise<Response> => {
@@ -101,7 +111,6 @@ export function start(settings: NodeJS.ProcessEnv = process.env, base = dirname(
   }
   const server = serve({ fetch: handle, port: Number(settings.PORT) || 3000, hostname: settings.HOST || '0.0.0.0' }, (i) => console.log('SelectCare OS is running on port', i.port))
 
-  const copies = settings.BACKUP_DIR || join(data, 'backups')
   const chores = async () => {
     try {
       const r = await app.fetch(new Request('http://localhost/api/jobs/mail', { method: 'POST', headers: { Authorization: 'Bearer ' + job, 'Content-Type': 'application/json' }, body: '{}' }), env, ctx)

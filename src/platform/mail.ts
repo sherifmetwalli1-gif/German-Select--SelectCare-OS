@@ -101,12 +101,12 @@ export async function bookingMail(c: C, kind: BookingKind, bookings: Row[], dedu
 }
 
 /** Messages about the account itself: `link` is a path on this site. Queues only; the caller starts the sending. */
-export async function accountMail(env: Secrets, v: Vault, kind: AccountKind, a: Row, language: unknown, more: { link?: string; minutes?: number } = {}): Promise<boolean> {
+export async function accountMail(env: Secrets, v: Vault, kind: AccountKind, a: Row, language: unknown, more: { link?: string; minutes?: number; once?: string } = {}): Promise<boolean> {
   const cfg = mailConfig(env), f = cfg && await facilityOf(env.DB)
   if (!cfg || !f) return false
   const d = JSON.parse(await v.open('account:' + a.id, a.details)), l = langOf(d.language ?? language)
   return put(env, v, {
-    kind, dedupe: `${kind}:${a.id}:${uuid()}`, facility: f.id, account: a.id, to: d.email, expires: inMs(Math.min((more.minutes ?? Infinity) * MINUTE, LIFETIME)),
+    kind, dedupe: `${kind}:${a.id}:${more.once ?? uuid()}`, facility: f.id, account: a.id, to: d.email, expires: inMs(Math.min((more.minutes ?? Infinity) * MINUTE, LIFETIME)),
     content: { language: l, clinic: f.name, ...(more.link ? { link: cfg.site + more.link.replace('#', `?lang=${l}#`) } : {}) },
   })
 }

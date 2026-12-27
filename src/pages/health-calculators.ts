@@ -1757,7 +1757,7 @@ const getCalculatorsPage = () => {
                     </span>
                 </div>
                 <div class="flex items-center space-x-3">
-                    <a href="/dashboard" class="text-white/80 hover:text-white text-sm flex items-center gap-2 px-4 py-2 rounded-full hover:bg-white/10 transition-all border border-white/10">
+                    <a href="/" class="text-white/80 hover:text-white text-sm flex items-center gap-2 px-4 py-2 rounded-full hover:bg-white/10 transition-all border border-white/10">
                         <i class="fas fa-arrow-left"></i> Dashboard
                     </a>
                 </div>
@@ -3316,7 +3316,7 @@ const getCalculatorsPage = () => {
                 <i class="fas fa-user-doctor"></i>
                 <span>Doctors</span>
             </a>
-            <a href="/dashboard" class="nav-item active">
+            <a href="/" class="nav-item active">
                 <i class="fas fa-user"></i>
                 <span>Profile</span>
             </a>

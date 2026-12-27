@@ -738,7 +738,7 @@ export function instantDoctorPage(c: Context): string {
             <a href="/doctors" class="nav-item">
                 <i class="fas fa-user-md"></i>
             </a>
-            <a href="/dashboard" class="nav-item">
+            <a href="/" class="nav-item">
                 <i class="fas fa-user"></i>
             </a>
         </div>

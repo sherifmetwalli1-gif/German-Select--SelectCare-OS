@@ -242,7 +242,7 @@ export function doctorProfilePage(doctorId: string): string {
                     <a href="/doctors" class="text-gray-500 hover:text-primary transition">
                         <i class="fas fa-arrow-left text-xl"></i>
                     </a>
-                    <a href="/premium" class="flex items-center space-x-3">
+                    <a href="/" class="flex items-center space-x-3">
                         <div class="w-10 h-10 gradient-gold rounded-xl flex items-center justify-center shadow-md">
                             <i class="fas fa-plus text-white text-lg"></i>
                         </div>

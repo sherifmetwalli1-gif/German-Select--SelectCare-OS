@@ -1204,4 +1204,146 @@ The due date is more than ten years away.|Das Fälligkeitsdatum liegt mehr als z
 Repeat at most 12 times, at most 24 months apart.|Höchstens 12 Wiederholungen im Abstand von höchstens 24 Monaten.
 Say how many months lie between the dates.|Geben Sie an, wie viele Monate zwischen den Terminen liegen.
 This follow-up is already closed.|Diese Wiedervorlage ist bereits abgeschlossen.
+System|System
+Change password|Passwort ändern
+Import patients|Patienten importieren
+File number in the old system|Aktennummer im alten Programm
+Print the record|Akte drucken
+New password|Neues Passwort
+Added. At the first sign-in they choose their own password.|Hinzugefügt. Bei der ersten Anmeldung wird ein eigenes Passwort gewählt.
+Old file number: {0}|Alte Aktennummer: {0}
+Give {0} a new password? Make sure it is really them who asked. All their devices are signed out.|{0} ein neues Passwort geben? Vergewissern Sie sich, dass die Bitte wirklich von dieser Person kommt. Alle ihre Geräte werden abgemeldet.
+New password for {0}. It is shown only now and works for one sign-in. Tell them in person or by phone.|Neues Passwort für {0}. Es wird nur jetzt angezeigt und gilt für eine Anmeldung. Geben Sie es persönlich oder am Telefon weiter.
+From the patient|Vom Patienten
+New from the patient|Neu vom Patienten
+Checked|Geprüft
+Shared. The patient sees it once their account is connected.|Freigegeben. Der Patient sieht es, sobald sein Konto verbunden ist.
+Shared with the patient|Für den Patienten freigegeben
+No longer shared|Nicht mehr freigegeben
+Show this document to the patient in their online account?|Dieses Dokument dem Patienten in seinem Online-Konto zeigen?
+Shared|Freigegeben
+Share with the patient|Für den Patienten freigeben
+End online access? The patient can no longer open shared documents.|Online-Zugang beenden? Der Patient kann freigegebene Dokumente dann nicht mehr öffnen.
+Online access ended|Online-Zugang beendet
+Disconnect|Verbindung trennen
+Cancel the code|Code ungültig machen
+Your access to the documents of the clinic:|Ihr Zugang zu den Dokumenten der Praxis:
+2. Create an account or sign in.|2. Legen Sie ein Konto an oder melden Sie sich an.
+Online access|Online-Zugang
+With an account, the patient sees the files and letters you share, and can send you documents. Nothing else in the record is visible.|Mit einem Konto sieht der Patient die Dateien und Briefe, die Sie freigeben, und kann Ihnen Dokumente schicken. Alles andere in der Akte bleibt unsichtbar.
+Print|Drucken
+The code is shown only now.|Der Code wird nur jetzt angezeigt.
+Connected|Verbunden
+Code given out|Code ausgegeben
+I have checked who the person is, for example with an ID card. For children: also that this is a parent or guardian.|Ich habe geprüft, wer die Person ist, zum Beispiel mit dem Ausweis. Bei Kindern: auch, dass es ein Elternteil oder Vormund ist.
+Create access code|Zugangscode erstellen
+Patient record|Patientenakte
+Implants and products|Implantate und Produkte
+Measurements and laboratory values|Messwerte und Laborwerte
+Psychotherapy notes exist and are not part of this printout.|Es gibt psychotherapeutische Notizen. Sie sind nicht Teil dieses Ausdrucks.
+Files, kept separately|Dateien, gesondert abgelegt
+sent by the patient, {0}|vom Patienten geschickt, {0}
+checked by {0}|geprüft von {0}
+Opened by the patient, {0}|Vom Patienten geöffnet, {0}
+3. Under "My documents" enter this code and your birth date: {0}|3. Geben Sie unter „Meine Dokumente“ diesen Code und Ihr Geburtsdatum ein: {0}
+The code works once and for {0} days. Do not pass it on.|Der Code gilt einmal und {0} Tage lang. Geben Sie ihn nicht weiter.
+valid until {0}|gültig bis {0}
+New documents from patients ({0})|Neue Dokumente von Patienten ({0})
+{0} since {1}|{0} seit {1}
+born {0}|geboren am {0}
+Printed on {0} by {1}|Gedruckt am {0} von {1}
+Password you were given|Passwort, das Sie bekommen haben
+Current password|Aktuelles Passwort
+New password (12+ characters)|Neues Passwort (mindestens 12 Zeichen)
+New password again|Neues Passwort noch einmal
+Save new password|Neues Passwort speichern
+Password changed|Passwort geändert
+Choose your own password|Wählen Sie Ihr eigenes Passwort
+Somebody else knows the password you just used. Choose one that only you know.|Das eben benutzte Passwort kennt noch jemand. Wählen Sie eines, das nur Sie kennen.
+All other devices are signed out.|Alle anderen Geräte werden abgemeldet.
+Nationality|Nationalität
+Street|Straße
+City|Ort
+Choose the list|Liste auswählen
+Not in the list|Nicht in der Liste
+Language for patients without one|Sprache, wenn keine angegeben ist
+Check the list|Liste prüfen
+Everybody on the list is registered.|Alle auf der Liste sind aufgenommen.
+Delete the list from this computer when you no longer need it.|Löschen Sie die Liste von diesem Computer, wenn Sie sie nicht mehr brauchen.
+Result of the check. Nothing is saved yet.|Ergebnis der Prüfung. Noch ist nichts gespeichert.
+Possibly registered already|Möglicherweise schon vorhanden
+Tick only those who are really a different person. The others are left out.|Kreuzen Sie nur an, wer wirklich eine andere Person ist. Die übrigen werden ausgelassen.
+Rows with errors|Zeilen mit Fehlern
+Correct them in the list and choose it again. The others can be imported now.|Berichtigen Sie sie in der Liste und wählen Sie sie noch einmal aus. Die übrigen können jetzt importiert werden.
+Line|Zeile
+Problem|Problem
+Already registered|Schon vorhanden
+Export the patient list of your old program as a CSV file. First everything is only checked. Names, contact details and ID numbers are imported, medical records are not.|Exportieren Sie die Patientenliste Ihres alten Programms als CSV-Datei. Zuerst wird alles nur geprüft. Importiert werden Namen, Kontaktdaten und Ausweis- oder Versicherungsnummern, keine medizinischen Daten.
+Empty example list|Leere Beispielliste
+In dates the day comes before the month, for example 31.12.1980. From Excel: "Save as", then "CSV UTF-8".|Im Datum steht der Tag vor dem Monat, zum Beispiel 31.12.1980. Aus Excel: „Speichern unter“, dann „CSV UTF-8“.
+Safety of the data|Sicherheit der Daten
+Backups are made by the hosting service|Sicherungen macht der Hosting-Dienst
+This page cannot check them. Test a restore regularly.|Diese Seite kann sie nicht prüfen. Testen Sie regelmäßig eine Wiederherstellung.
+No backups are made|Es werden keine Sicherungen gemacht
+Set BACKUP_KEY on the server.|Setzen Sie BACKUP_KEY auf dem Server.
+No backup yet|Noch keine Sicherung
+Copies must also be kept in another place.|Kopien müssen auch an einem anderen Ort liegen.
+Access log was changed|Zugriffsprotokoll wurde verändert
+Access log has no second copy|Zugriffsprotokoll hat keine zweite Kopie
+The setup token is still on the server|Der Einrichtungs-Token liegt noch auf dem Server
+It is no longer needed. Remove EHR_BOOTSTRAP_TOKEN.|Er wird nicht mehr gebraucht. Entfernen Sie EHR_BOOTSTRAP_TOKEN.
+Example screens with invented data are on|Beispielseiten mit erfundenen Daten sind eingeschaltet
+Remove DEMO on the server before patients use the site.|Entfernen Sie DEMO auf dem Server, bevor Patienten die Seite nutzen.
+File storage works|Dateispeicher ist eingerichtet
+Free disk space is unknown|Freier Speicherplatz ist unbekannt
+No emails are sent|Es werden keine E-Mails verschickt
+Patients get no confirmations and reminders.|Patienten bekommen keine Bestätigungen und Erinnerungen.
+Emails are sent|E-Mails werden verschickt
+Video relay is set up|Video-Relay ist eingerichtet
+No video relay|Kein Video-Relay
+Some video calls will not connect, for example from company networks.|Manche Videoanrufe kommen nicht zustande, zum Beispiel aus Firmennetzen.
+Contents|Inhalt
+Column {0}|Spalte {0}
+{0} rows found. Which column is what?|{0} Zeilen gefunden. Welche Spalte ist was?
+Import {0} patients|{0} Patienten importieren
+{0} patients were imported, then it stopped: {1} Check the list again. Nobody is imported twice.|{0} Patienten wurden importiert, dann brach es ab: {1} Prüfen Sie die Liste noch einmal. Niemand wird doppelt importiert.
+{0} patients imported|{0} Patienten importiert
+{0} were left out:|{0} wurden ausgelassen:
+{0} ready|{0} bereit
+{0} already registered|{0} schon vorhanden
+{0} possibly registered|{0} möglicherweise vorhanden
+{0} with errors|{0} mit Fehlern
+Also in line {0} of the list|Steht auch in Zeile {0} der Liste
+Last backup: {0}|Letzte Sicherung: {0}
+{0} GB of disk space free|{0} GB Speicherplatz frei
+{0} emails failed in the last 7 days|{0} E-Mails in den letzten 7 Tagen fehlgeschlagen
+last one {0}|zuletzt {0}
+{0} waiting|{0} warten
+{0} patients, {1} files ({2} MB)|{0} Patienten, {1} Dateien ({2} MB)
+Running since {0}|Läuft seit {0}
+Database version: {0}|Datenbankstand: {0}
+The two new passwords are not the same.|Die beiden neuen Passwörter stimmen nicht überein.
+Choose a password that is different from the current one.|Wählen Sie ein anderes Passwort als das bisherige.
+Choose your own password first.|Wählen Sie zuerst Ihr eigenes Passwort.
+Change your own password under your name.|Ihr eigenes Passwort ändern Sie unter Ihrem Namen.
+Please save the table as CSV first.|Bitte speichern Sie die Tabelle zuerst als CSV.
+The list is too large. Please split it.|Die Liste ist zu groß. Bitte teilen Sie sie auf.
+No patients were found in this file.|In dieser Datei wurden keine Patienten gefunden.
+Given name, family name and birth date are needed.|Vorname, Nachname und Geburtsdatum werden gebraucht.
+A patient with this earlier file number is already registered.|Ein Patient mit dieser alten Aktennummer ist schon aufgenommen.
+An account is already connected. Disconnect it first.|Es ist schon ein Konto verbunden. Trennen Sie es zuerst.
+The patient can already see this.|Der Patient sieht das schon.
+This file is already marked as checked.|Diese Datei ist schon als geprüft markiert.
+Password reset|Passwort zurücksetzen
+Online access code|Zugangscode
+Share|Freigeben
+Unshare|Freigabe beenden
+Connect|Verbinden
+Check|Prüfen
+Check import|Importliste prüfen
+Printout|Ausdruck
+Take back|Freigabe zurücknehmen
+Row {0}: {1}|Zeile {0}: {1}
+Technical services|Technik
+Hint|Hinweis
 `.split('\n').filter(Boolean).map((l) => l.replace(/\\n/g, '\n').split('|'))) }
