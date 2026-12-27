@@ -65,6 +65,9 @@ describe('Impressum and claims', () => {
       const s = await page(p); for (const x of [...words, LEGAL.name, LEGAL.email]) expect(s).toContain(x)
       expect(s).not.toMatch(/<script|https?:\/\/(?!germanselect)/); expect(s.includes('class="note"')).toBe([LEGAL.hosting, LEGAL.privacyOfficer, LEGAL.euRepresentative, LEGAL.retention].includes(null))
     }
+    expect(await page('/datenschutz')).not.toContain('E-Mail-Dienst')
+    const mail = { ...t.env, MAIL_URL: 'https://mail.example/send', MAIL_KEY: 'x', MAIL_FROM: 'clinic@example.org', SITE_URL: 'https://site.example' }
+    expect(await (await app.request('/datenschutz', {}, mail)).text()).toContain('E-Mail-Dienst')
     expect((await app.request('/privacy', {}, t.env)).headers.get('Location')).toBe('/datenschutz?lang=en')
   })
   it('no source file claims a certificate, or HIPAA or GDPR compliance', () => {

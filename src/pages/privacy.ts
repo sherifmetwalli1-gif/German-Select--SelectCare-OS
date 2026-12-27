@@ -1,6 +1,7 @@
 import type { Context } from 'hono'
 import { html } from 'hono/html'
 import { LEGAL } from '../data/legal'
+import { mailReady } from '../platform/mail'
 import { legalPage } from './impressum'
 
 /**
@@ -26,6 +27,10 @@ const SECTIONS = [
     'Your rights', 'You can ask for access, correction, deletion, restriction and a copy of your data, object to the processing, and withdraw consent at any time for the future. In the patient account you can download your data and delete the account yourself. Bookings then remain with the clinic. You can also complain to a data protection authority, for example where you live.'],
 ] as const
 
+/** Only shown while the clinic sends emails. */
+const MAIL = ['E-Mails', 'Wir schicken Ihnen Nachrichten zu Ihrem Termin und zu Ihrem Konto. Erinnerungen schicken wir nur, wenn Sie zugestimmt haben, und Sie können sie jederzeit abschalten. Die E-Mails nennen die Klinik, die Zeit und einen persönlichen Link, aber keine Gesundheitsangaben. Ein E-Mail-Dienst verschickt sie in unserem Auftrag. Nach dem Versand löschen wir Adresse und Inhalt aus dem Versandspeicher. Dass eine Nachricht verschickt wurde, bleibt 90 Tage gespeichert.',
+  'Emails', 'We send you messages about your appointment and your account. We only send reminders if you agreed, and you can turn them off at any time. The emails name the clinic, the time and a personal link, but no health details. An email service sends them on our behalf. After sending, we delete the address and content from the sending queue. The fact that a message was sent is kept for 90 days.'] as const
+
 const OPEN = [
   ['hosting', 'Hosting-Anbieter', 'Hosting provider'], ['privacyOfficer', 'Datenschutzbeauftragte Person', 'Data protection officer'],
   ['euRepresentative', 'Vertretung in der EU', 'Representative in the EU'], ['retention', 'Speicherdauer der Buchungen', 'How long bookings are kept'],
@@ -35,6 +40,6 @@ export function privacyPage(c: Context<any>) {
   const de = c.req.query('lang') !== 'en', t = (german: string, english: string) => (de ? german : english), missing = OPEN.filter(([k]) => LEGAL[k] === null)
   return legalPage(c, '/datenschutz', ['Datenschutzerklärung', 'Privacy notice'], html`<h2>${t('Verantwortlich', 'Who is responsible')}</h2><p>${LEGAL.name}${LEGAL.address.map((line) => html`<br>${line}`)}<br><a href="mailto:${LEGAL.email}">${LEGAL.email}</a></p>
 ${OPEN.filter(([k]) => LEGAL[k]).map(([k, a, b]) => html`<h2>${t(a, b)}</h2><p style="white-space:pre-line">${LEGAL[k]}</p>`)}
-${SECTIONS.map(([a, x, b, y]) => html`<h2>${t(a, b)}</h2><p>${t(x, y)}</p>`)}
+${[...SECTIONS.slice(0, 6), ...(mailReady(c.env ?? {}) ? [MAIL] : []), ...SECTIONS.slice(6)].map(([a, x, b, y]) => html`<h2>${t(a, b)}</h2><p>${t(x, y)}</p>`)}
 ${missing.length ? html`<div class="note"><strong>${t('Diese Angaben werden noch ergänzt:', 'These details are still to be added:')}</strong> ${missing.map(([, a, b]) => t(a, b)).join('; ')}.</div>` : ''}`)
 }
