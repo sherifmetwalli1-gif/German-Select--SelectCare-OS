@@ -22,8 +22,11 @@ jobs:
         run: npm audit --omit=dev --audit-level=moderate
       - name: Pages and API of the built app
         run: |
-          printf 'JWT_SECRET=%s\nDATA_KEY=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .dev.vars
+          token=$(openssl rand -hex 32)
+          printf 'JWT_SECRET=%s\nDATA_KEY=%s\nEHR_BOOTSTRAP_TOKEN=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" "$token" > .dev.vars
           npm run db:local
           npx wrangler pages dev dist --port 3000 --d1 DB=selectcareos-local > server.log 2>&1 &
           for i in $(seq 60); do curl -sf -o /dev/null localhost:3000/api/health && break; sleep 1; done
+          # A made-up clinic that lives only as long as this test machine.
+          curl -sf -o /dev/null localhost:3000/api/ehr/auth/bootstrap -H 'Content-Type: application/json' -d "{\"token\":\"$token\",\"facilityName\":\"Test Clinic\",\"country\":\"DE\",\"name\":\"Test Admin\",\"email\":\"admin@test.example\",\"password\":\"$(openssl rand -hex 16)\"}"
           ./test-api.sh http://localhost:3000 && ./test-pages.sh http://localhost:3000
