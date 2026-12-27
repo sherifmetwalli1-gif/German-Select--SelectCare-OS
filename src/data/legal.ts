@@ -28,4 +28,13 @@ export const LEGAL = {
   disputes: null as string | null,
   /** Professional liability insurance: insurer, address and where it applies. */
   insurance: null as string | null,
+  // For the privacy notice
+  /** Company that hosts the website and database, with address. */
+  hosting: null as string | null,
+  /** Name or role and contact of the data protection officer. Use '' if the company does not need one. */
+  privacyOfficer: null as string | null,
+  /** Representative in the EU, needed by most companies outside the EU that offer services there (Art. 27). Use '' if not needed. */
+  euRepresentative: null as string | null,
+  /** How long bookings are kept, as decided by the clinic. */
+  retention: null as string | null,
 }

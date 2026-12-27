@@ -1,0 +1,29 @@
+name: Check
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:unit
+      - name: Known security problems in shipped packages
+        run: npm audit --omit=dev --audit-level=moderate
+      - name: Pages and API of the built app
+        run: |
+          printf 'JWT_SECRET=%s\nDATA_KEY=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .dev.vars
+          npm run db:local
+          npx wrangler pages dev dist --port 3000 --d1 DB=selectcareos-local > server.log 2>&1 &
+          for i in $(seq 60); do curl -sf -o /dev/null localhost:3000/api/health && break; sleep 1; done
+          ./test-api.sh http://localhost:3000 && ./test-pages.sh http://localhost:3000

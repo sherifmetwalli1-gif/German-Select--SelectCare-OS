@@ -35,7 +35,7 @@ const page = (name: 'account' | 'booking' | 'video' | 'medisense', title: string
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 ${name === 'booking' || name === 'medisense' ? '' : '<meta name="robots" content="noindex">'}<meta name="referrer" content="no-referrer"><title>${title} | SelectCare OS</title>
 <style nonce="${nonce}">${css}</style>
-</head><body data-page="${name}"><div id="app"></div><footer class="legal"><a href="/impressum">Impressum</a></footer><div id="toast" role="status" aria-live="polite"></div>
+</head><body data-page="${name}"><div id="app"></div><footer class="legal"><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a></footer><div id="toast" role="status" aria-live="polite"></div>
 <script nonce="${nonce}">${[ui, texts, ...(name === 'medisense' ? [data, triage, medisense] : name === 'video' ? [call, client] : [client])].join('\n;\n')}</script></body></html>`)
 }
 export const accountPage = page('account', 'Mein Konto')

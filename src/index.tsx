@@ -24,6 +24,7 @@ import { patientRoutes } from './platform/patients'
 import { freeSlots } from './platform/schedule'
 import { accountPage, bookingPage, medisensePage, videoPage } from './pages/account'
 import { impressumPage } from './pages/impressum'
+import { privacyPage } from './pages/privacy'
 
 // Types
 type Bindings = {
@@ -6473,6 +6474,8 @@ app.get('/medisense', medisensePage)
 // Earlier versions of MediSense
 for (const old of ['/medisense-pro', '/symptom-analyzer', '/symptom-checker', '/ai-diagnosis']) app.get(old, (c) => c.redirect('/medisense' + (c.req.query('lang') ? '?lang=' + encodeURIComponent(c.req.query('lang')!) : '')))
 app.get('/impressum', impressumPage)
+app.get('/datenschutz', privacyPage)
+app.get('/privacy', (c) => c.redirect('/datenschutz?lang=en'))
 app.get('/imprint', (c) => c.redirect('/impressum?lang=en'))
 
 // Retreats & Hotels Page Routes

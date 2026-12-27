@@ -24,6 +24,7 @@
     "test:api": "./test-api.sh http://localhost:3000",
     "test:pages": "./test-pages.sh http://localhost:3000",
     "test:prod": "./test-api.sh https://selectcareos-app.pages.dev && ./test-pages.sh https://selectcareos-app.pages.dev",
+    "preflight": "node scripts/preflight.mjs",
     "clean": "rm -rf dist node_modules/.cache",
     "clean:port": "fuser -k 3000/tcp 2>/dev/null || true",
     "lint": "tsc --noEmit",

@@ -82,10 +82,10 @@ export async function pageGate(c: Context<any>, next: Next) {
   if (dirty) return c.redirect(url.pathname + (clean.size ? '?' + clean : ''), 302)
   await next()
 
-  // Every page leads to the Impressum. Pages with their own strict policy bring their own link.
+  // Every page leads to the Impressum and the privacy notice. Pages with their own strict policy bring their own link.
   if (c.res.headers.get('Content-Type')?.includes('html') && !c.res.headers.get('Content-Security-Policy')) {
     const { status, headers } = c.res, html = await c.res.text(), end = html.lastIndexOf('</body>')
-    const link = '<div data-legal style="background:#1a1a2e;padding:12px 16px 88px;text-align:center;position:relative;font:14px/1.4 system-ui,sans-serif"><a href="/impressum" style="color:#fff;text-decoration:underline">Impressum</a></div>'
+    const link = '<div data-legal style="background:#1a1a2e;padding:12px 16px 88px;text-align:center;position:relative;font:14px/1.4 system-ui,sans-serif"><a href="/impressum" style="color:#fff;text-decoration:underline">Impressum</a> · <a href="/datenschutz" style="color:#fff;text-decoration:underline">Datenschutz</a></div>'
     c.res = new Response(end < 0 ? html + link : html.slice(0, end) + link + html.slice(end), { status, headers })
   }
 
