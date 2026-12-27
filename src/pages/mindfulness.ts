@@ -10,11 +10,8 @@ export const mindfulnessPage = (type: 'meditation' | 'breathing' | 'all' = 'all'
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${type === 'meditation' ? 'Meditation' : type === 'breathing' ? 'Breathing Exercises' : 'Mindfulness'} - SelectCareOS™</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css">
+    <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <style>
         :root {
             --navy: #001F3F;
@@ -108,6 +105,7 @@ export const mindfulnessPage = (type: 'meditation' | 'breathing' | 'all' = 'all'
         .nav-item.active { color: var(--gold); }
         .nav-item i { font-size: 22px; margin-bottom: 4px; }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
     <!-- Header -->
@@ -193,7 +191,7 @@ export const mindfulnessPage = (type: 'meditation' | 'breathing' | 'all' = 'all'
                                 <span class="text-xs text-gray-500">5 min</span>
                             </div>
                             <h4 class="font-bold text-navy">4-7-8 Relaxing Breath</h4>
-                            <p class="text-sm text-gray-500">Natural tranquilizer for the nervous system</p>
+                            <p class="text-sm text-gray-500">A slow breath to wind down</p>
                         </div>
                         <div class="text-gold">
                             <i class="fas fa-play-circle text-2xl"></i>
@@ -354,52 +352,6 @@ export const mindfulnessPage = (type: 'meditation' | 'breathing' | 'all' = 'all'
         </div>
         
         <!-- Stats Section -->
-        <div class="card p-5">
-            <h3 class="font-bold text-navy mb-4">Your Mindfulness Journey</h3>
-            <div class="grid grid-cols-3 gap-4 text-center">
-                <div>
-                    <div class="text-2xl font-bold text-indigo-600">12</div>
-                    <p class="text-xs text-gray-500">Sessions</p>
-                </div>
-                <div>
-                    <div class="text-2xl font-bold text-purple-600">86</div>
-                    <p class="text-xs text-gray-500">Minutes</p>
-                </div>
-                <div>
-                    <div class="text-2xl font-bold text-gold">5</div>
-                    <p class="text-xs text-gray-500">Day Streak</p>
-                </div>
-            </div>
-            <div class="mt-4 pt-4 border-t">
-                <div class="flex justify-between items-center">
-                    <span class="text-sm text-gray-600">Weekly Goal</span>
-                    <span class="text-sm font-bold text-navy">3/5 sessions</span>
-                </div>
-                <div class="mt-2 h-2 bg-gray-100 rounded-full overflow-hidden">
-                    <div class="h-full bg-gradient-to-r from-indigo-500 to-purple-500" style="width: 60%"></div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Premium Upsell -->
-        <div class="card p-5 bg-gradient-to-r from-navy to-indigo-900 text-white">
-            <div class="flex items-center gap-4">
-                <div class="w-14 h-14 bg-gold/20 rounded-xl flex items-center justify-center">
-                    <i class="fas fa-crown text-gold text-xl"></i>
-                </div>
-                <div class="flex-1">
-                    <h4 class="font-bold">SelectMind Premium</h4>
-                    <p class="text-xs text-white/70">100+ meditations, sleep stories, personalized programs</p>
-                    <div class="flex items-center gap-2 mt-1">
-                        <span class="text-gold font-bold">€9.99/mo</span>
-                        <span class="text-xs bg-gold/20 text-gold px-2 py-0.5 rounded-full">7-day free trial</span>
-                    </div>
-                </div>
-            </div>
-            <button class="w-full mt-4 bg-gold text-navy py-3 rounded-xl font-bold">
-                Start Free Trial
-            </button>
-        </div>
     </main>
     
     <!-- Breathing Exercise Modal -->
@@ -475,7 +427,7 @@ export const mindfulnessPage = (type: 'meditation' | 'breathing' | 'all' = 'all'
     </div>
     
     <!-- Floating AI Button -->
-    <a href="/ai-concierge" class="fixed bottom-24 right-5 w-14 h-14 bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-full flex items-center justify-center text-navy text-2xl shadow-lg z-40 hover:scale-105 transition-transform" title="AI Health Assistant">
+    <a href="/medisense" class="fixed bottom-24 right-5 w-14 h-14 bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-full flex items-center justify-center text-navy text-2xl shadow-lg z-40 hover:scale-105 transition-transform" title="AI Health Assistant">
         <i class="fas fa-robot"></i>
     </a>
     
@@ -520,7 +472,7 @@ export const mindfulnessPage = (type: 'meditation' | 'breathing' | 'all' = 'all'
         // Breathing Patterns (in seconds)
         const breathingPatterns = {
             box: { inhale: 4, hold1: 4, exhale: 4, hold2: 4, name: 'Box Breathing', subtitle: '4-4-4-4 pattern for focus & calm' },
-            '478': { inhale: 4, hold1: 7, exhale: 8, hold2: 0, name: '4-7-8 Breathing', subtitle: 'Natural tranquilizer for sleep' },
+            '478': { inhale: 4, hold1: 7, exhale: 8, hold2: 0, name: '4-7-8 Breathing', subtitle: 'A slow breath to wind down' },
             energize: { inhale: 2, hold1: 0, exhale: 2, hold2: 0, name: 'Energizing Breath', subtitle: 'Quick energy boost' },
             stress: { inhale: 4, hold1: 2, exhale: 6, hold2: 2, name: 'Calming Breath', subtitle: 'Release tension and find peace' }
         };

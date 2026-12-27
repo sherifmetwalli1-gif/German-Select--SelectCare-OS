@@ -154,7 +154,7 @@ export const PATIENT_JOURNEY = {
       status: 'completed',
       tasks: [
         { name: 'Initial Inquiry', status: 'completed' },
-        { name: 'Free Video Consultation', status: 'completed' },
+        { name: 'Video Consultation', status: 'completed' },
         { name: 'Medical History Review', status: 'completed' },
         { name: 'Treatment Recommendations', status: 'completed' }
       ]
@@ -270,12 +270,9 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Patient Dashboard - SelectCareOS™</title>
     <meta name="description" content="Your personalized health dashboard with calculators, journey tracking, and real-time vitals monitoring.">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css">
+    <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+    <script src="/static/vendor/chart.js/chart.umd.min.js"></script>
     <style>
         :root {
             --navy: #001F3F;
@@ -1014,6 +1011,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
         }
         main { padding-bottom: 110px; }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body class="bg-cream">
     <!-- Header - Premium Gold Tint Design -->
@@ -1101,9 +1099,6 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                 <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between">
                     <div>
                         <div class="flex items-center gap-3 mb-3">
-                            <span class="px-3 py-1 bg-navy/10 text-navy text-xs font-semibold rounded-full backdrop-blur-sm">
-                                <i class="fas fa-shield-alt mr-1"></i>VERIFIED PATIENT
-                            </span>
                             <span class="px-3 py-1 bg-white/30 text-navy text-xs font-semibold rounded-full backdrop-blur-sm">
                                 <i class="fas fa-award mr-1"></i>SELECTCARE+
                             </span>
@@ -1157,7 +1152,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
             
             <!-- Quick Stats - Premium Gold Tint Design -->
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                <div class="card-premium p-5 stagger-item group cursor-pointer" onclick="openTrackingChart('heartRate')">
+                <div class="card-premium p-5 stagger-item group cursor-pointer">
                     <div class="flex items-center justify-between mb-3">
                         <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-red-500/20 to-red-600/10 flex items-center justify-center group-hover:scale-110 transition-transform">
                             <i class="fas fa-heartbeat text-red-500 text-xl"></i>
@@ -1217,7 +1212,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                     </div>
                 </div>
                 
-                <div class="card-premium p-5 stagger-item group cursor-pointer" onclick="openTrackingChart('oxygen')">
+                <div class="card-premium p-5 stagger-item group cursor-pointer">
                     <div class="flex items-center justify-between mb-3">
                         <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500/20 to-blue-600/10 flex items-center justify-center group-hover:scale-110 transition-transform">
                             <i class="fas fa-lungs text-blue-500 text-xl"></i>
@@ -1313,22 +1308,21 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                                 <div class="font-bold text-navy">Body Fat</div>
                                 <div class="text-xs text-gray-500">Fat Percentage</div>
                             </div>
-                            <div class="calculator-card p-5 bg-gradient-to-br from-red-50 to-orange-50/50 rounded-2xl text-center border border-red-100/50 group" onclick="openCalculator('asa')">
+                            <div class="calculator-card p-5 bg-gradient-to-br from-red-50 to-orange-50/50 rounded-2xl text-center border border-red-100/50 group" onclick="openCalculator('weight-loss-projection')">
                                 <div class="w-14 h-14 mx-auto mb-3 rounded-xl bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center shadow-lg shadow-red-500/20 group-hover:scale-110 transition-transform">
-                                    <i class="fas fa-hospital text-2xl text-white"></i>
+                                    <i class="fas fa-chart-line text-2xl text-white"></i>
                                 </div>
-                                <div class="font-bold text-navy">ASA Risk</div>
-                                <div class="text-xs text-gray-500">Anesthesia Risk</div>
+                                <div class="font-bold text-navy">Weight</div>
+                                <div class="text-xs text-gray-500">Projection</div>
                             </div>
-                            <div class="calculator-card p-5 bg-gradient-to-br from-green-50 to-emerald-50/50 rounded-2xl text-center border border-green-100/50 group" onclick="openCalculator('recovery')">
+                            <div class="calculator-card p-5 bg-gradient-to-br from-green-50 to-emerald-50/50 rounded-2xl text-center border border-green-100/50 group" onclick="openCalculator('recovery-time')">
                                 <div class="w-14 h-14 mx-auto mb-3 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-green-500/20 group-hover:scale-110 transition-transform">
                                     <i class="fas fa-calendar-check text-2xl text-white"></i>
                                 </div>
                                 <div class="font-bold text-navy">Recovery</div>
                                 <div class="text-xs text-gray-500">Time Estimate</div>
                             </div>
-                            <div class="calculator-card p-5 bg-gradient-to-br from-amber-50 to-yellow-50/50 rounded-2xl text-center border border-amber-100/50 group relative" onclick="openCalculator('cost')">
-                                <span class="absolute -top-2 -right-2 px-2 py-0.5 bg-gradient-to-r from-gold to-gold-bright text-navy text-[10px] font-bold rounded-full shadow">SAVE 75%</span>
+                            <div class="calculator-card p-5 bg-gradient-to-br from-amber-50 to-yellow-50/50 rounded-2xl text-center border border-amber-100/50 group relative" onclick="openCalculator('cost-comparison')">
                                 <div class="w-14 h-14 mx-auto mb-3 rounded-xl bg-gradient-to-br from-gold to-amber-500 flex items-center justify-center shadow-lg shadow-gold/30 group-hover:scale-110 transition-transform">
                                     <i class="fas fa-euro-sign text-2xl text-white"></i>
                                 </div>
@@ -1344,55 +1338,11 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                             </div>
                         </div>
                     </div>
-                    
-                    <!-- AI Insights - Modern Premium Design -->
-                    <a href="/medisense" class="block card p-6 border-l-4 border-gold hover:shadow-xl transition-all duration-300 group cursor-pointer bg-gradient-to-r from-white via-white to-amber-50/30">
-                        <div class="flex items-start space-x-4">
-                            <div class="relative flex-shrink-0">
-                                <!-- Premium AI Icon -->
-                                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-gold via-amber-400 to-orange-500 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
-                                    <svg class="w-7 h-7 text-navy" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <!-- Brain/AI Neural Network Icon -->
-                                        <path d="M12 2C8.13 2 5 5.13 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.87-3.13-7-7-7z" stroke="currentColor" stroke-width="1.5" fill="none"/>
-                                        <path d="M9 21v-2M15 21v-2M12 17v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                                        <circle cx="9" cy="9" r="1" fill="currentColor"/>
-                                        <circle cx="15" cy="9" r="1" fill="currentColor"/>
-                                        <circle cx="12" cy="12" r="1" fill="currentColor"/>
-                                        <path d="M9 9l3 3M15 9l-3 3" stroke="currentColor" stroke-width="1"/>
-                                    </svg>
-                                </div>
-                                <!-- Animated glow -->
-                                <div class="absolute -inset-1 bg-gradient-to-r from-gold to-amber-400 rounded-2xl opacity-0 group-hover:opacity-40 blur-lg transition-opacity duration-500"></div>
-                                <!-- Status indicator -->
-                                <div class="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
-                                    <div class="w-2 h-2 bg-white rounded-full animate-pulse"></div>
-                                </div>
-                            </div>
-                            <div class="flex-1">
-                                <div class="flex items-center gap-3 mb-2">
-                                    <h3 class="font-bold text-navy text-lg">AI Health Insight</h3>
-                                    <span class="px-2 py-0.5 text-xs font-bold bg-gradient-to-r from-emerald-100 to-green-100 text-emerald-700 rounded-full flex items-center gap-1">
-                                        <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
-                                        LIVE
-                                    </span>
-                                </div>
-                                <p class="text-gray-600 mb-4 leading-relaxed">Based on your recent data, your cardiovascular health is improving. Your resting heart rate has decreased by <strong class="text-navy">5 bpm</strong> over the past 2 weeks, indicating better fitness. Consider increasing your daily steps to <strong class="text-gold">7,500</strong> for optimal pre-surgical conditioning.</p>
-                                <div class="flex items-center justify-between">
-                                    <div class="flex items-center gap-2 text-gold font-semibold group-hover:text-amber-600 transition-colors">
-                                        <span>Explore Full Analysis</span>
-                                        <svg class="w-5 h-5 group-hover:translate-x-2 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                                        </svg>
-                                    </div>
-                                    <span class="text-xs text-gray-400 flex items-center gap-1">
-                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                        </svg>
-                                        Updated 2 hours ago
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
+                    <a href="/medisense" class="block card p-6 border-l-4 border-gold hover:shadow-xl transition-all">
+                        <span class="flex items-start space-x-4">
+                            <span class="w-12 h-12 rounded-2xl bg-gold flex items-center justify-center flex-shrink-0"><i class="fas fa-brain text-navy text-xl"></i></span>
+                            <span><strong class="block text-navy text-lg">Check your symptoms</strong><span class="block text-gray-600 text-sm">This one works: answer a few questions and see how soon you should get help.</span></span>
+                        </span>
                     </a>
                 </div>
                 
@@ -1535,7 +1485,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                                 <div class="flex-1">
                                     <div class="font-bold text-navy">Sarah M.</div>
                                     <div class="text-xs text-gray-500 flex items-center gap-1">
-                                        <i class="fas fa-headset text-gold"></i>Care Coordinator • 24/7
+                                        <i class="fas fa-headset text-gold"></i>Care Coordinator
                                     </div>
                                 </div>
                                 <button class="w-10 h-10 bg-gradient-to-br from-gold to-gold-bright rounded-xl flex items-center justify-center text-navy shadow-md hover:shadow-lg hover:scale-105 transition-all">
@@ -1596,9 +1546,6 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                                 <i class="fas fa-pills text-gold mr-2"></i>
                                 Today's Medications
                             </h2>
-                            <span id="med-adherence" class="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-full">
-                                100% Adherence
-                            </span>
                         </div>
                         
                         <div id="medication-schedule" class="space-y-3">
@@ -2759,10 +2706,10 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
             <!-- CTA -->
             <div class="card-premium p-8 text-center">
                 <h3 class="text-xl font-bold text-navy mb-2">Need Help Choosing?</h3>
-                <p class="text-gray-600 mb-4">Get a free consultation with our German medical team</p>
+                <p class="text-gray-600 mb-4">Get a consultation with our German medical team</p>
                 <a href="/booking" class="btn-primary inline-flex items-center gap-2">
                     <i class="fas fa-video"></i>
-                    Book Free Consultation
+                    Book a consultation
                 </a>
             </div>
         </div>
@@ -2783,7 +2730,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                         <span class="text-sm font-medium">300+ Sunny Days Per Year</span>
                     </div>
                     <h2 class="text-2xl md:text-3xl font-bold mb-2">Heal by the Red Sea</h2>
-                    <p class="text-white/80 mb-4 max-w-xl">Combine world-class German medical care with a luxury recovery experience at Egypt's premier Red Sea resorts.</p>
+                    <p class="text-white/80 mb-4 max-w-xl">Medical care and a calm recovery at a Red Sea resort.</p>
                     <div class="flex flex-wrap gap-4">
                         <div class="flex items-center gap-2 bg-white/20 px-3 py-2 rounded-lg backdrop-blur-sm">
                             <i class="fas fa-water text-cyan-200"></i>
@@ -2791,7 +2738,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                         </div>
                         <div class="flex items-center gap-2 bg-white/20 px-3 py-2 rounded-lg backdrop-blur-sm">
                             <i class="fas fa-fish text-cyan-200"></i>
-                            <span class="text-sm">World-Class Diving</span>
+                            <span class="text-sm">Diving</span>
                         </div>
                         <div class="flex items-center gap-2 bg-white/20 px-3 py-2 rounded-lg backdrop-blur-sm">
                             <i class="fas fa-hotel text-cyan-200"></i>
@@ -2835,7 +2782,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                 <!-- Premium -->
                 <div class="card-premium p-6 border-2 border-gold relative">
                     <div class="absolute -top-3 left-1/2 -translate-x-1/2">
-                        <span class="bg-gradient-to-r from-gold to-yellow-400 text-navy text-xs px-4 py-1 rounded-full font-bold shadow-lg">MOST POPULAR</span>
+                        <span class="bg-gradient-to-r from-gold to-yellow-400 text-navy text-xs px-4 py-1 rounded-full font-bold shadow-lg">RECOMMENDED</span>
                     </div>
                     <div class="text-center mb-4 mt-2">
                         <span class="text-xs bg-gold/20 text-gold-warm px-3 py-1 rounded-full font-semibold">PREMIUM</span>
@@ -2968,7 +2915,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                     </div>
                     <div class="text-3xl font-bold text-navy" id="vital-hr">72</div>
                     <div class="text-sm text-gray-500">Heart Rate</div>
-                    <div class="text-xs text-gray-400 mt-1">bpm • Updated now</div>
+                    <div class="text-xs text-gray-400 mt-1">bpm • example</div>
                 </div>
                 
                 <div class="card p-5">
@@ -2988,7 +2935,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                     </div>
                     <div class="text-3xl font-bold text-navy">98%</div>
                     <div class="text-sm text-gray-500">Oxygen (SpO2)</div>
-                    <div class="text-xs text-gray-400 mt-1">Updated now</div>
+                    <div class="text-xs text-gray-400 mt-1">example</div>
                 </div>
                 
                 <div class="card p-5">
@@ -3123,19 +3070,6 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                                 <div id="stat-trend" class="text-2xl font-bold text-navy flex items-center justify-center gap-1">
                                     <i id="trend-icon" class="fas fa-arrow-up text-green-500"></i>
                                     <span id="trend-value">--</span>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Insights -->
-                        <div class="mt-6 p-4 bg-gradient-to-r from-gold/10 to-amber-50 rounded-2xl border border-gold/20">
-                            <div class="flex items-start gap-3">
-                                <div class="w-10 h-10 rounded-full bg-gold/20 flex items-center justify-center flex-shrink-0">
-                                    <i class="fas fa-lightbulb text-gold"></i>
-                                </div>
-                                <div>
-                                    <h4 class="font-bold text-navy mb-1">AI Insight</h4>
-                                    <p id="chart-insight" class="text-sm text-gray-600">Loading personalized insights...</p>
                                 </div>
                             </div>
                         </div>
@@ -3414,7 +3348,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                     
                     <div class="card p-6 mt-6">
                         <h2 class="text-lg font-bold text-navy mb-4">Need Help?</h2>
-                        <p class="text-sm text-gray-500 mb-4">Our care coordinators are available 24/7 to assist you.</p>
+                        <p class="text-sm text-gray-500 mb-4">Write or call us. We are happy to help.</p>
                         <button class="w-full btn-secondary">
                             <i class="fas fa-headset mr-2"></i>Contact Support
                         </button>
@@ -4762,69 +4696,10 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
         
         const HEALTH_PROVIDERS_KEY = 'selectcare_health_providers';
         
-        async function connectHealthProvider(provider) {
-            const userId = 'user_' + Date.now(); // In production, use actual user ID
-            
-            try {
-                const response = await fetch('/api/health/connect', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ provider, userId })
-                });
-                
-                const data = await response.json();
-                
-                if (data.success) {
-                    // Store provider info locally
-                    const providers = JSON.parse(localStorage.getItem(HEALTH_PROVIDERS_KEY) || '{}');
-                    providers[provider] = { userId, connected: true, lastSync: new Date().toISOString() };
-                    localStorage.setItem(HEALTH_PROVIDERS_KEY, JSON.stringify(providers));
-                    
-                    alert(\`Successfully connected to \${provider.replace('_', ' ').toUpperCase()}!\`);
-                    updateHealthProviderUI();
-                    
-                    // Auto-sync after connection
-                    await syncHealthData(provider, userId);
-                } else {
-                    alert('Failed to connect: ' + data.error);
-                }
-            } catch (error) {
-                console.error('Connection error:', error);
-                alert('Failed to connect to health provider.');
-            }
+        function connectHealthProvider() {
+            showToast('Health apps cannot be connected yet', 'info');
         }
         
-        async function syncHealthData(provider, userId) {
-            try {
-                const response = await fetch('/api/health/sync', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ 
-                        provider, 
-                        userId,
-                        dataTypes: ['steps', 'heart_rate', 'weight', 'calories', 'sleep']
-                    })
-                });
-                
-                const data = await response.json();
-                
-                if (data.success) {
-                    // Update local storage with synced data
-                    const providers = JSON.parse(localStorage.getItem(HEALTH_PROVIDERS_KEY) || '{}');
-                    if (providers[provider]) {
-                        providers[provider].lastSync = data.data.syncedAt;
-                        providers[provider].healthData = data.data.healthData;
-                        localStorage.setItem(HEALTH_PROVIDERS_KEY, JSON.stringify(providers));
-                    }
-                    
-                    updateHealthDataDisplay(data.data.healthData);
-                    return data.data.healthData;
-                }
-            } catch (error) {
-                console.error('Sync error:', error);
-            }
-            return null;
-        }
         
         function updateHealthProviderUI() {
             const providers = JSON.parse(localStorage.getItem(HEALTH_PROVIDERS_KEY) || '{}');
@@ -4850,33 +4725,6 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
             }
         }
         
-        function updateHealthDataDisplay(healthData) {
-            if (!healthData) return;
-            
-            // Update steps if available
-            if (healthData.steps) {
-                const stepsEl = document.getElementById('health-steps');
-                if (stepsEl) stepsEl.textContent = healthData.steps.today?.toLocaleString() || '--';
-            }
-            
-            // Update heart rate if available
-            if (healthData.heartRate) {
-                const hrEl = document.getElementById('health-heart-rate');
-                if (hrEl) hrEl.textContent = healthData.heartRate.current || '--';
-            }
-            
-            // Update weight if available
-            if (healthData.weight) {
-                const weightEl = document.getElementById('health-weight');
-                if (weightEl) weightEl.textContent = healthData.weight.current + ' ' + healthData.weight.unit;
-            }
-            
-            // Update calories if available
-            if (healthData.calories) {
-                const calEl = document.getElementById('health-calories-burned');
-                if (calEl) calEl.textContent = healthData.calories.burned?.toLocaleString() || '--';
-            }
-        }
         
         // Initialize on load
         document.addEventListener('DOMContentLoaded', function() {
@@ -4962,97 +4810,11 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
             \`).join('');
         }
         
-        async function joinVideoCall(appointmentId) {
-            showToast('Connecting to video call...', 'info');
-            
-            try {
-                const response = await fetch(\`/api/notifications/video-call/\${appointmentId}?userId=user_001\`);
-                const data = await response.json();
-                
-                if (data.success) {
-                    // In production, this would open the actual video call
-                    // For now, show a simulated video call interface
-                    showVideoCallInterface(data.data);
-                }
-            } catch (error) {
-                showToast('Failed to connect to video call', 'error');
-            }
+        function joinVideoCall() {
+            location.href = '/video';
         }
         
-        function showVideoCallInterface(callData) {
-            closeModal('video-call-modal');
-            
-            const videoUI = document.createElement('div');
-            videoUI.id = 'video-call-interface';
-            videoUI.className = 'fixed inset-0 z-50 bg-gray-900';
-            videoUI.innerHTML = \`
-                <div class="h-full flex flex-col">
-                    <!-- Video Area -->
-                    <div class="flex-1 relative bg-gradient-to-br from-gray-800 to-gray-900">
-                        <div class="absolute inset-0 flex items-center justify-center">
-                            <div class="text-center text-white">
-                                <div class="w-32 h-32 mx-auto mb-4 rounded-full bg-gradient-to-r from-gold to-gold-bright flex items-center justify-center">
-                                    <i class="fas fa-user-md text-5xl text-navy"></i>
-                                </div>
-                                <h3 class="text-xl font-bold">\${callData.doctorName}</h3>
-                                <p class="text-gray-400">\${callData.title}</p>
-                                <p class="text-green-400 mt-2"><i class="fas fa-circle text-xs mr-2 animate-pulse"></i>Connected</p>
-                            </div>
-                        </div>
-                        
-                        <!-- Self view -->
-                        <div class="absolute bottom-4 right-4 w-32 h-24 bg-gray-700 rounded-xl border-2 border-gold overflow-hidden">
-                            <div class="w-full h-full flex items-center justify-center">
-                                <i class="fas fa-user text-gray-500 text-2xl"></i>
-                            </div>
-                        </div>
-                        
-                        <!-- Call timer -->
-                        <div class="absolute top-4 left-4 px-4 py-2 bg-black/50 rounded-full text-white text-sm">
-                            <i class="fas fa-clock mr-2"></i><span id="call-timer">00:00</span>
-                        </div>
-                    </div>
-                    
-                    <!-- Controls -->
-                    <div class="bg-gray-800 p-6">
-                        <div class="flex justify-center items-center gap-6">
-                            <button onclick="toggleMute()" class="w-14 h-14 rounded-full bg-gray-700 text-white hover:bg-gray-600 transition">
-                                <i class="fas fa-microphone" id="mic-icon"></i>
-                            </button>
-                            <button onclick="toggleVideo()" class="w-14 h-14 rounded-full bg-gray-700 text-white hover:bg-gray-600 transition">
-                                <i class="fas fa-video" id="video-icon"></i>
-                            </button>
-                            <button onclick="endVideoCall()" class="w-16 h-16 rounded-full bg-red-500 text-white hover:bg-red-600 transition">
-                                <i class="fas fa-phone-slash text-xl"></i>
-                            </button>
-                            <button onclick="toggleChat()" class="w-14 h-14 rounded-full bg-gray-700 text-white hover:bg-gray-600 transition">
-                                <i class="fas fa-comment"></i>
-                            </button>
-                            <button onclick="toggleScreenShare()" class="w-14 h-14 rounded-full bg-gray-700 text-white hover:bg-gray-600 transition">
-                                <i class="fas fa-desktop"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            \`;
-            document.body.appendChild(videoUI);
-            
-            // Start call timer
-            let seconds = 0;
-            window.callTimer = setInterval(() => {
-                seconds++;
-                const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
-                const secs = (seconds % 60).toString().padStart(2, '0');
-                document.getElementById('call-timer').textContent = \`\${mins}:\${secs}\`;
-            }, 1000);
-        }
         
-        function endVideoCall() {
-            clearInterval(window.callTimer);
-            const videoUI = document.getElementById('video-call-interface');
-            if (videoUI) videoUI.remove();
-            showToast('Video call ended', 'success');
-        }
         
         function toggleMute() {
             const icon = document.getElementById('mic-icon');
@@ -5208,31 +4970,8 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
             container.innerHTML = html;
         }
         
-        async function logMedication(medicationId, status) {
-            try {
-                const response = await fetch(\`/api/notifications/medications/\${medicationId}/log\`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ userId: 'user_001', status })
-                });
-                
-                const data = await response.json();
-                
-                if (data.success) {
-                    showToast(status === 'taken' ? '✓ Medication logged!' : 'Medication skipped', status === 'taken' ? 'success' : 'warning');
-                    
-                    // Update UI
-                    const btn = event.target.closest('button');
-                    if (btn && status === 'taken') {
-                        btn.innerHTML = '<i class="fas fa-check"></i> Taken';
-                        btn.classList.remove('bg-green-500', 'hover:bg-green-600');
-                        btn.classList.add('bg-gray-300', 'cursor-default');
-                        btn.disabled = true;
-                    }
-                }
-            } catch (error) {
-                showToast('Failed to log medication', 'error');
-            }
+        function logMedication() {
+            showToast('Example only: nothing was saved', 'info');
         }
         
         function showAddMedicationForm() {
@@ -5243,15 +4982,17 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
             showToast('Edit medication form coming soon', 'info');
         }
         
-        function toggleMedicationActive(medId) {
-            showToast('Medication status updated', 'success');
+        function toggleMedicationActive() {
+            showToast('Example only: nothing was saved', 'info');
         }
         
         // Meal Plan Handler
         function openMealPlan() {
-            // Switch to nutrition tab
-            showTab('nutrition');
-            showToast('Navigating to Meal Plan section', 'info');
+            location.href = '/wellness/nutrition';
+        }
+        
+        function openCalculator(id) {
+            location.href = '/calculators?open=' + id;
         }
         
         // ═══════════════════════════════════════════════════════════════════════
@@ -5313,8 +5054,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
             if (notificationPermission === 'granted') {
                 new Notification(title, {
                     body,
-                    icon: icon || '/static/images/logo.png',
-                    badge: '/static/images/badge.png',
+                    icon: icon || '/static/images/brand/german-select-emblem.png',
                     vibrate: [200, 100, 200]
                 });
             }
@@ -5477,11 +5217,6 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                 unit: 'kg',
                 goal: 75,
                 generateData: (days) => generateWeightData(days),
-                insights: [
-                    'Your weight loss is consistent. Keep up the great work!',
-                    'Consider adding more protein to maintain muscle mass during weight loss.',
-                    'Your weekly average shows a healthy 0.5kg loss pattern.'
-                ]
             },
             steps: {
                 label: 'Daily Steps',
@@ -5493,11 +5228,6 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                 unit: 'steps',
                 goal: 7500,
                 generateData: (days) => generateStepsData(days),
-                insights: [
-                    'You\\'re averaging 5,200 steps daily. Try to hit 7,500 for optimal health.',
-                    'Great job on weekends! You tend to walk more on Saturdays.',
-                    'Consider a 15-minute walk after lunch to boost your daily count.'
-                ]
             },
             water: {
                 label: 'Water Intake',
@@ -5509,11 +5239,6 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                 unit: 'ml',
                 goal: 2400,
                 generateData: (days) => generateWaterData(days),
-                insights: [
-                    'Staying well hydrated! Your average is 1,850ml daily.',
-                    'Try to drink more water in the morning hours.',
-                    'Good hydration supports your weight loss and recovery goals.'
-                ]
             },
             sleep: {
                 label: 'Sleep Quality',
@@ -5525,11 +5250,6 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                 unit: 'hours',
                 goal: 8,
                 generateData: (days) => generateSleepData(days),
-                insights: [
-                    'Your sleep quality has improved 15% this month.',
-                    'Try to maintain a consistent bedtime for better sleep.',
-                    'Deep sleep duration is excellent for muscle recovery.'
-                ]
             },
             calories: {
                 label: 'Calorie Intake',
@@ -5541,11 +5261,6 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                 unit: 'kcal',
                 goal: 1800,
                 generateData: (days) => generateCaloriesData(days),
-                insights: [
-                    'You\\'re staying within your calorie target most days.',
-                    'Weekend calories tend to be higher - plan ahead!',
-                    'Consistent calorie deficit is supporting your weight goals.'
-                ]
             },
             protein: {
                 label: 'Protein Intake',
@@ -5557,11 +5272,6 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                 unit: 'g',
                 goal: 80,
                 generateData: (days) => generateProteinData(days),
-                insights: [
-                    'Increase protein to 80g daily for optimal muscle recovery.',
-                    'Post-surgery recovery requires adequate protein intake.',
-                    'Consider adding a protein shake after exercise.'
-                ]
             }
         };
         
@@ -5704,11 +5414,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                 // For other metrics, up is good
                 trendIcon.className = trend > 0 ? 'fas fa-arrow-up text-green-500' : 'fas fa-arrow-down text-red-500';
             }
-            
-            // Update insight
-            const insights = config.insights;
-            document.getElementById('chart-insight').textContent = insights[Math.floor(Math.random() * insights.length)];
-            
+                        
             // Render chart
             renderTrackingChart(data, config);
         }

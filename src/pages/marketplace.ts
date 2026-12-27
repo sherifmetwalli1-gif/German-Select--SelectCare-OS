@@ -15,12 +15,12 @@ export const MARKETPLACE_PRODUCTS = {
     { id: 'skincare', name: 'Skincare', icon: 'pump-soap', commission: 22 },
   ],
   featured: [
-    { id: 'selecttech-watch', name: 'SelectTech Pro Watch', price: 299, originalPrice: 399, category: 'devices', rating: 4.9, reviews: 1247, image: 'watch', badge: 'BESTSELLER' },
-    { id: 'bp-monitor', name: 'Smart Blood Pressure Monitor', price: 89, originalPrice: 129, category: 'devices', rating: 4.8, reviews: 892, image: 'bp' },
-    { id: 'smart-scale', name: 'Body Composition Scale', price: 79, originalPrice: 99, category: 'devices', rating: 4.7, reviews: 654, image: 'scale' },
-    { id: 'vitamin-d', name: 'Premium Vitamin D3+K2', price: 29, originalPrice: 39, category: 'supplements', rating: 4.9, reviews: 2341, image: 'vitamin' },
-    { id: 'omega3', name: 'Ultra Omega-3 Fish Oil', price: 34, originalPrice: 49, category: 'supplements', rating: 4.8, reviews: 1876, image: 'omega' },
-    { id: 'collagen', name: 'Marine Collagen Peptides', price: 45, originalPrice: 59, category: 'skincare', rating: 4.9, reviews: 1432, image: 'collagen', badge: 'NEW' },
+    { id: 'selecttech-watch', name: 'SelectTech Pro Watch', price: 299, category: 'devices', image: 'watch' },
+    { id: 'bp-monitor', name: 'Smart Blood Pressure Monitor', price: 89, category: 'devices', image: 'bp' },
+    { id: 'smart-scale', name: 'Body Composition Scale', price: 79, category: 'devices', image: 'scale' },
+    { id: 'vitamin-d', name: 'Premium Vitamin D3+K2', price: 29, category: 'supplements', image: 'vitamin' },
+    { id: 'omega3', name: 'Ultra Omega-3 Fish Oil', price: 34, category: 'supplements', image: 'omega' },
+    { id: 'collagen', name: 'Marine Collagen Peptides', price: 45, category: 'skincare', image: 'collagen', badge: 'NEW' },
   ],
 };
 
@@ -31,11 +31,8 @@ export const marketplacePage = () => `
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Health Marketplace - SelectCareOS™</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css">
+    <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <style>
         :root {
             --navy: #001F3F;
@@ -49,18 +46,9 @@ export const marketplacePage = () => `
         .text-gold { color: var(--gold); }
         .card { background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 31, 63, 0.08); overflow: hidden; }
         .product-card:hover { transform: translateY(-4px); transition: transform 0.2s; }
-        .category-pill { padding: 10px 20px; border-radius: 25px; white-space: nowrap; transition: all 0.2s; }
-        .category-pill.active { background: var(--gold); color: var(--navy); }
-        .category-pill:not(.active) { background: white; color: var(--navy); }
-        .badge-sale { background: #EF4444; color: white; }
-        .badge-new { background: #10B981; color: white; }
-        .badge-bestseller { background: var(--gold); color: var(--navy); }
-        .price-strike { text-decoration: line-through; color: #9CA3AF; }
-        .cart-badge { position: absolute; top: -8px; right: -8px; background: #EF4444; color: white; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; display: flex; align-items: center; justify-content: center; }
-        .rating-stars { color: #FBBF24; }
-        .search-input { background: white; border: none; padding: 14px 20px 14px 50px; border-radius: 30px; width: 100%; font-size: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
     <!-- Header -->
@@ -68,55 +56,23 @@ export const marketplacePage = () => `
         <div class="flex justify-between items-center mb-4">
             <a href="/" class="text-gold"><i class="fas fa-arrow-left"></i></a>
             <h1 class="text-white text-lg font-bold">Health Marketplace</h1>
-            <div class="relative">
-                <button class="text-white text-xl"><i class="fas fa-shopping-cart"></i></button>
-                <span class="cart-badge">3</span>
-            </div>
-        </div>
-        
-        <!-- Search -->
-        <div class="relative">
-            <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
-            <input type="text" placeholder="Search products..." class="search-input">
+            <span></span>
         </div>
     </header>
     
     <main class="px-5 py-6 space-y-6">
-        <!-- Categories -->
-        <div class="flex gap-3 overflow-x-auto pb-2 hide-scrollbar -mx-5 px-5">
-            <button class="category-pill active flex-shrink-0">
-                <i class="fas fa-th-large mr-2"></i>All
-            </button>
-            <button class="category-pill flex-shrink-0">
-                <i class="fas fa-heartbeat mr-2"></i>Devices
-            </button>
-            <button class="category-pill flex-shrink-0">
-                <i class="fas fa-pills mr-2"></i>Supplements
-            </button>
-            <button class="category-pill flex-shrink-0">
-                <i class="fas fa-dumbbell mr-2"></i>Fitness
-            </button>
-            <button class="category-pill flex-shrink-0">
-                <i class="fas fa-spa mr-2"></i>Wellness
-            </button>
-            <button class="category-pill flex-shrink-0">
-                <i class="fas fa-pump-soap mr-2"></i>Skincare
-            </button>
-        </div>
+        <p role="note" class="card p-4 text-sm text-gray-700 border-l-4 border-gold"><i class="fas fa-info-circle text-gold mr-2"></i>This shop is a preview. Nothing can be ordered here yet. Write to info@germanselect.org if a product interests you.</p>
         
         <!-- Featured Banner -->
         <div class="card bg-gradient-to-r from-navy to-blue-800 p-6 text-white">
             <div class="flex items-center justify-between">
                 <div>
-                    <span class="text-xs bg-gold text-navy px-2 py-1 rounded-full font-bold">EXCLUSIVE</span>
+                    <span class="text-xs bg-gold text-navy px-2 py-1 rounded-full font-bold">BUNDLE</span>
                     <h2 class="text-2xl font-bold mt-2">SelectTech Pro Bundle</h2>
                     <p class="text-white/70 text-sm mt-1">Watch + Scale + BP Monitor</p>
                     <div class="mt-3">
                         <span class="text-gold text-2xl font-bold">€399</span>
-                        <span class="price-strike ml-2">€597</span>
-                        <span class="text-green-400 text-sm ml-2">Save 33%</span>
                     </div>
-                    <button class="mt-4 bg-gold text-navy px-6 py-2 rounded-full font-bold">Shop Now</button>
                 </div>
                 <div class="text-6xl opacity-30">
                     <i class="fas fa-watch"></i>
@@ -131,19 +87,18 @@ export const marketplacePage = () => `
                     <i class="fas fa-coins text-navy"></i>
                 </div>
                 <div class="flex-1">
-                    <p class="font-bold text-navy">Earn 5% back in SelectPoints</p>
-                    <p class="text-sm text-gray-600">On every purchase. Use points for future orders!</p>
+                    <p class="font-bold text-navy">SelectPoints</p>
+                    <p class="text-sm text-gray-600">Planned: collect points with purchases and use them later.</p>
                 </div>
             </div>
         </div>
         
-        <!-- Doctor Recommended -->
+        <!-- Devices -->
         <div>
             <div class="flex justify-between items-center mb-4">
                 <h2 class="font-bold text-navy text-lg">
-                    <i class="fas fa-user-md text-gold mr-2"></i>Doctor Recommended
+                    <i class="fas fa-user-md text-gold mr-2"></i>Health Devices
                 </h2>
-                <a href="/marketplace/recommended" class="text-gold text-sm">See All</a>
             </div>
             
             <div class="flex gap-4 overflow-x-auto pb-2 hide-scrollbar -mx-5 px-5">
@@ -153,22 +108,13 @@ export const marketplacePage = () => `
                         <div class="h-36 bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center">
                             <i class="fas fa-watch text-blue-600 text-5xl"></i>
                         </div>
-                        <span class="absolute top-2 left-2 text-xs px-2 py-1 rounded-full badge-bestseller font-bold">BESTSELLER</span>
                     </div>
                     <div class="p-3">
                         <h3 class="font-bold text-navy text-sm line-clamp-2">SelectTech Pro Watch</h3>
-                        <div class="flex items-center gap-1 my-1">
-                            <span class="rating-stars text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span>
-                            <span class="text-xs text-gray-500">(1,247)</span>
-                        </div>
                         <div class="flex items-center justify-between mt-2">
                             <div>
                                 <span class="font-bold text-navy">€299</span>
-                                <span class="price-strike text-xs ml-1">€399</span>
                             </div>
-                            <button class="w-8 h-8 bg-gold rounded-full flex items-center justify-center">
-                                <i class="fas fa-plus text-navy text-sm"></i>
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -182,18 +128,10 @@ export const marketplacePage = () => `
                     </div>
                     <div class="p-3">
                         <h3 class="font-bold text-navy text-sm line-clamp-2">Blood Pressure Monitor</h3>
-                        <div class="flex items-center gap-1 my-1">
-                            <span class="rating-stars text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></span>
-                            <span class="text-xs text-gray-500">(892)</span>
-                        </div>
                         <div class="flex items-center justify-between mt-2">
                             <div>
                                 <span class="font-bold text-navy">€89</span>
-                                <span class="price-strike text-xs ml-1">€129</span>
                             </div>
-                            <button class="w-8 h-8 bg-gold rounded-full flex items-center justify-center">
-                                <i class="fas fa-plus text-navy text-sm"></i>
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -207,18 +145,10 @@ export const marketplacePage = () => `
                     </div>
                     <div class="p-3">
                         <h3 class="font-bold text-navy text-sm line-clamp-2">Body Composition Scale</h3>
-                        <div class="flex items-center gap-1 my-1">
-                            <span class="rating-stars text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span>
-                            <span class="text-xs text-gray-500">(654)</span>
-                        </div>
                         <div class="flex items-center justify-between mt-2">
                             <div>
                                 <span class="font-bold text-navy">€79</span>
-                                <span class="price-strike text-xs ml-1">€99</span>
                             </div>
-                            <button class="w-8 h-8 bg-gold rounded-full flex items-center justify-center">
-                                <i class="fas fa-plus text-navy text-sm"></i>
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -231,7 +161,6 @@ export const marketplacePage = () => `
                 <h2 class="font-bold text-navy text-lg">
                     <i class="fas fa-pills text-gold mr-2"></i>Premium Supplements
                 </h2>
-                <a href="/marketplace/supplements" class="text-gold text-sm">See All</a>
             </div>
             
             <div class="grid grid-cols-2 gap-4">
@@ -245,15 +174,8 @@ export const marketplacePage = () => `
                     <div class="p-3">
                         <h3 class="font-bold text-navy text-sm">Vitamin D3+K2</h3>
                         <p class="text-xs text-gray-500">90 capsules</p>
-                        <div class="flex items-center gap-1 my-1">
-                            <span class="rating-stars text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span>
-                            <span class="text-xs text-gray-500">(2,341)</span>
-                        </div>
                         <div class="flex items-center justify-between mt-2">
                             <span class="font-bold text-navy">€29</span>
-                            <button class="w-8 h-8 bg-gold rounded-full flex items-center justify-center">
-                                <i class="fas fa-plus text-navy text-sm"></i>
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -268,15 +190,8 @@ export const marketplacePage = () => `
                     <div class="p-3">
                         <h3 class="font-bold text-navy text-sm">Omega-3 Fish Oil</h3>
                         <p class="text-xs text-gray-500">120 softgels</p>
-                        <div class="flex items-center gap-1 my-1">
-                            <span class="rating-stars text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></span>
-                            <span class="text-xs text-gray-500">(1,876)</span>
-                        </div>
                         <div class="flex items-center justify-between mt-2">
                             <span class="font-bold text-navy">€34</span>
-                            <button class="w-8 h-8 bg-gold rounded-full flex items-center justify-center">
-                                <i class="fas fa-plus text-navy text-sm"></i>
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -287,20 +202,12 @@ export const marketplacePage = () => `
                         <div class="h-32 bg-gradient-to-br from-pink-100 to-rose-100 flex items-center justify-center">
                             <i class="fas fa-gem text-pink-600 text-4xl"></i>
                         </div>
-                        <span class="absolute top-2 left-2 text-xs px-2 py-1 rounded-full badge-new font-bold">NEW</span>
                     </div>
                     <div class="p-3">
                         <h3 class="font-bold text-navy text-sm">Marine Collagen</h3>
                         <p class="text-xs text-gray-500">300g powder</p>
-                        <div class="flex items-center gap-1 my-1">
-                            <span class="rating-stars text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span>
-                            <span class="text-xs text-gray-500">(1,432)</span>
-                        </div>
                         <div class="flex items-center justify-between mt-2">
                             <span class="font-bold text-navy">€45</span>
-                            <button class="w-8 h-8 bg-gold rounded-full flex items-center justify-center">
-                                <i class="fas fa-plus text-navy text-sm"></i>
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -315,15 +222,8 @@ export const marketplacePage = () => `
                     <div class="p-3">
                         <h3 class="font-bold text-navy text-sm">Magnesium Complex</h3>
                         <p class="text-xs text-gray-500">60 tablets</p>
-                        <div class="flex items-center gap-1 my-1">
-                            <span class="rating-stars text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span>
-                            <span class="text-xs text-gray-500">(987)</span>
-                        </div>
                         <div class="flex items-center justify-between mt-2">
                             <span class="font-bold text-navy">€24</span>
-                            <button class="w-8 h-8 bg-gold rounded-full flex items-center justify-center">
-                                <i class="fas fa-plus text-navy text-sm"></i>
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -347,10 +247,8 @@ export const marketplacePage = () => `
                             <p class="text-sm text-gray-500">Curated supplements + devices</p>
                             <div class="flex items-center gap-2 mt-2">
                                 <span class="font-bold text-gold text-lg">€89/month</span>
-                                <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">€120+ value</span>
                             </div>
                         </div>
-                        <button class="bg-gold text-navy px-4 py-2 rounded-lg font-bold">Subscribe</button>
                     </div>
                 </div>
                 
@@ -364,10 +262,8 @@ export const marketplacePage = () => `
                             <p class="text-sm text-gray-500">Core daily supplements</p>
                             <div class="flex items-center gap-2 mt-2">
                                 <span class="font-bold text-navy text-lg">€49/month</span>
-                                <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">€65+ value</span>
                             </div>
                         </div>
-                        <button class="bg-navy text-white px-4 py-2 rounded-lg font-bold">Subscribe</button>
                     </div>
                 </div>
             </div>

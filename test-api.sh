@@ -104,7 +104,6 @@ echo "--- Vitals & Health APIs ---"
 test_endpoint "GET" "/api/vitals/current" "200" "" "Current vitals"
 test_endpoint "GET" "/api/vitals/history" "200" "" "Vitals history"
 test_endpoint "GET" "/api/devices" "200" "" "Connected devices"
-test_endpoint "GET" "/api/ai/analysis" "200" "" "AI health analysis"
 
 echo ""
 echo "--- User & Rewards APIs ---"

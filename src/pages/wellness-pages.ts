@@ -38,7 +38,7 @@ const getHeaderHTML = (activePage: 'exercises' | 'nutrition' | 'wellness') => `
           </a>
         </nav>
         <a href="/medisense" class="btn-primary-sm">
-          <i class="fas fa-stethoscope mr-2"></i>Get Personalized Plan
+          <i class="fas fa-stethoscope mr-2"></i>Check your symptoms
         </a>
       </div>
     </div>
@@ -51,13 +51,8 @@ const getFooterHTML = () => `
     <div class="max-w-7xl mx-auto px-4">
       <div class="text-center">
         <div class="text-xl font-bold mb-2">SelectCareOS™ <span class="text-gold">Wellness</span></div>
-        <p class="text-sm text-gold-soft mb-4">Evidence-Based Wellness Programs</p>
-        <div class="flex justify-center flex-wrap gap-4 text-xs text-gold-soft mb-4">
-          <span><i class="fas fa-user-md mr-1 text-gold"></i>MD Reviewed</span>
-          <span><i class="fas fa-certificate mr-1 text-gold"></i>Evidence-Based</span>
-          <span><i class="fas fa-shield-alt mr-1 text-gold"></i>Safe & Effective</span>
-        </div>
-        <p class="text-gray-400 text-xs">© 2024 German Select. Consult your doctor before starting any exercise or diet program.</p>
+        <p class="text-sm text-gold-soft mb-4">Exercise and nutrition</p>
+        <p class="text-gray-400 text-xs">© ${new Date().getFullYear()} German Select. Consult your doctor before starting any exercise or diet program.</p>
       </div>
     </div>
   </footer>
@@ -604,10 +599,10 @@ export function exerciseProgramsPage(lang: string = 'en'): string {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Exercise Programs | SelectCareOS™ Wellness</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/vendor/inter/inter.css">
   ${getStylesCSS()}
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
   ${getHeaderHTML('exercises')}
@@ -617,10 +612,10 @@ export function exerciseProgramsPage(lang: string = 'en'): string {
     <div class="relative z-10 max-w-4xl mx-auto">
       <div class="inline-flex items-center px-4 py-2 bg-white/10 backdrop-blur rounded-full mb-4">
         <i class="fas fa-dumbbell text-gold mr-2"></i>
-        <span class="text-sm">Evidence-Based Exercise Programs</span>
+        <span class="text-sm">Exercise at home</span>
       </div>
       <h1 class="text-3xl md:text-4xl font-bold mb-3">Exercise Programs</h1>
-      <p class="text-lg text-white/80 mb-6">Find the perfect workout routine for your health goals and conditions</p>
+      <p class="text-lg text-white/80 mb-6">Exercises to read and try. Ask your doctor first which ones suit you</p>
       
       <div class="stats-grid max-w-2xl mx-auto">
         <div class="stat-item">
@@ -634,10 +629,6 @@ export function exerciseProgramsPage(lang: string = 'en'): string {
         <div class="stat-item">
           <div class="stat-number">${stats.conditionsWithExercise}</div>
           <div class="stat-label">Conditions</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-number">100%</div>
-          <div class="stat-label">MD Reviewed</div>
         </div>
       </div>
     </div>
@@ -677,8 +668,8 @@ export function exerciseProgramsPage(lang: string = 'en'): string {
     
     <!-- CTA -->
     <div class="card p-6 mt-8 bg-gradient-to-r from-navy to-navy-light text-white text-center">
-      <h3 class="text-xl font-bold mb-2">Get a Personalized Exercise Plan</h3>
-      <p class="text-white/80 mb-4">Use our AI symptom analyzer to get exercise recommendations tailored to your health conditions</p>
+      <h3 class="text-xl font-bold mb-2">Not sure what is right for you?</h3>
+      <p class="text-white/80 mb-4">Check your symptoms first, or ask a doctor in a consultation</p>
       <a href="/medisense" class="inline-flex items-center px-6 py-3 bg-gold text-navy rounded-lg font-semibold hover:bg-gold-soft transition-colors">
         <i class="fas fa-brain mr-2"></i>Check your symptoms
       </a>
@@ -918,10 +909,10 @@ export function nutritionPlansPage(lang: string = 'en'): string {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nutrition & Meal Plans | SelectCareOS™ Wellness</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/static/vendor/inter/inter.css">
   ${getStylesCSS()}
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
   ${getHeaderHTML('nutrition')}
@@ -931,7 +922,7 @@ export function nutritionPlansPage(lang: string = 'en'): string {
     <div class="relative z-10 max-w-4xl mx-auto">
       <div class="inline-flex items-center px-4 py-2 bg-white/10 backdrop-blur rounded-full mb-4">
         <i class="fas fa-apple-alt text-gold mr-2"></i>
-        <span class="text-sm">Evidence-Based Nutrition Plans</span>
+        <span class="text-sm">Nutrition and meal plans</span>
       </div>
       <h1 class="text-3xl md:text-4xl font-bold mb-3">Nutrition & Meal Plans</h1>
       <p class="text-lg text-white/80 mb-6">Therapeutic diets and meal plans designed for specific health conditions</p>
@@ -948,10 +939,6 @@ export function nutritionPlansPage(lang: string = 'en'): string {
         <div class="stat-item">
           <div class="stat-number">${stats.conditionsWithNutrition}</div>
           <div class="stat-label">Conditions</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-number">100%</div>
-          <div class="stat-label">RD Reviewed</div>
         </div>
       </div>
     </div>
@@ -991,8 +978,8 @@ export function nutritionPlansPage(lang: string = 'en'): string {
     
     <!-- CTA -->
     <div class="card p-6 mt-8 bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-center">
-      <h3 class="text-xl font-bold mb-2">Get a Personalized Nutrition Plan</h3>
-      <p class="text-white/80 mb-4">Use our AI symptom analyzer to get nutrition recommendations tailored to your health conditions</p>
+      <h3 class="text-xl font-bold mb-2">Not sure what is right for you?</h3>
+      <p class="text-white/80 mb-4">Check your symptoms first, or ask a doctor in a consultation</p>
       <a href="/medisense" class="inline-flex items-center px-6 py-3 bg-white text-emerald-700 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
         <i class="fas fa-brain mr-2"></i>Check your symptoms
       </a>

@@ -22,11 +22,8 @@ export const dailyWellnessPage = (lang: SupportedLanguage = 'en') => {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daily Wellness - SelectCareOS™</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css">
+    <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <style>
         :root {
             --navy: #001F3F;
@@ -52,6 +49,7 @@ export const dailyWellnessPage = (lang: SupportedLanguage = 'en') => {
         .habit-ring { stroke-dasharray: 100; transition: stroke-dashoffset 0.5s; }
         .meal-card:hover { transform: translateY(-2px); transition: transform 0.2s; }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
     <!-- Header with Date -->
@@ -385,26 +383,6 @@ export const dailyWellnessPage = (lang: SupportedLanguage = 'en') => {
                 <a href="/mindfulness" class="card p-3 text-center hover:bg-pink-50 transition-colors">
                     <i class="fas fa-heart text-pink-500 text-lg mb-1"></i>
                     <p class="text-xs text-gray-600">Gratitude</p>
-                </a>
-            </div>
-            
-            <!-- Premium Mindfulness -->
-            <div class="card p-4 mt-4 bg-navy text-white">
-                <div class="flex items-center gap-4">
-                    <div class="w-14 h-14 bg-gold/20 rounded-xl flex items-center justify-center">
-                        <i class="fas fa-spa text-gold text-xl"></i>
-                    </div>
-                    <div class="flex-1">
-                        <h4 class="font-bold">SelectMind Premium</h4>
-                        <p class="text-xs text-white/70">100+ guided meditations, sleep stories</p>
-                        <div class="flex items-center gap-2 mt-1">
-                            <span class="text-gold font-bold">€9.99/mo</span>
-                            <span class="text-xs bg-gold/20 text-gold px-2 py-0.5 rounded-full">7-day free trial</span>
-                        </div>
-                    </div>
-                </div>
-                <a href="/mindfulness" class="block w-full mt-3 text-center bg-gold text-navy py-2 rounded-lg text-sm font-bold">
-                    Explore All Sessions
                 </a>
             </div>
         </div>

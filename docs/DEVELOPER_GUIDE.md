@@ -20,7 +20,7 @@
 - **Framework**: Hono (TypeScript) - Lightweight, fast web framework
 - **Platform**: Cloudflare Workers/Pages - Edge deployment
 - **Build Tool**: Vite
-- **Styling**: TailwindCSS (via CDN)
+- **Styling**: Tailwind, built by `npm run build:css`
 - **Icons**: FontAwesome 6.4
 - **Charts**: Chart.js
 
@@ -247,7 +247,7 @@ export function myNewPage(params: { lang?: string }): string {
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <title>My Page - SelectCareOS</title>
-      <script src="https://cdn.tailwindcss.com"></script>
+      <link rel="stylesheet" href="/static/site.css">
     </head>
     <body>
       <!-- Your content -->
@@ -422,7 +422,7 @@ return `
   <!DOCTYPE html>
   <html>
   <head>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/site.css">
   </head>
   <body class="bg-gray-100">
     <div class="container mx-auto p-4">

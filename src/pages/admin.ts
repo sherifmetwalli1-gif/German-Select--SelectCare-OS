@@ -12,12 +12,9 @@ export const adminPage = (c: Context) => {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - German Select Enterprise Platform</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css">
+    <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+    <script src="/static/vendor/chart.js/chart.umd.min.js"></script>
     <style>
         :root {
             --navy: #001F3F;
@@ -71,11 +68,12 @@ export const adminPage = (c: Context) => {
             .bottom-nav { left: 0; }
         }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body class="bg-gray-50 min-h-screen">
     <div class="flex">
         <!-- Sidebar -->
-        <aside class="sidebar w-64 min-h-screen text-white fixed left-0 top-0">
+        <aside class="sidebar w-64 min-h-screen text-white fixed left-0 top-0 hidden lg:block">
             <div class="p-6 border-b border-gray-700">
                 <h1 class="text-xl font-bold flex items-center">
                     <i class="fas fa-hospital-alt mr-3 text-blue-400"></i>
@@ -125,9 +123,9 @@ export const adminPage = (c: Context) => {
         </aside>
 
         <!-- Main Content -->
-        <main class="ml-64 flex-1 p-8">
+        <main class="lg:ml-64 flex-1 min-w-0 p-4 lg:p-8">
             <!-- Header -->
-            <header class="flex justify-between items-center mb-8">
+            <header class="flex flex-wrap gap-4 justify-between items-center mb-8">
                 <div>
                     <h1 class="text-3xl font-bold text-gray-800">Admin Dashboard</h1>
                     <p class="text-gray-500 mt-1">Manage your enterprise platform</p>
@@ -138,14 +136,14 @@ export const adminPage = (c: Context) => {
                         <span class="bg-red-500 text-white text-xs rounded-full px-2 py-0.5">5</span>
                     </button>
                     <div class="flex items-center space-x-3 bg-white px-4 py-2 rounded-lg border">
-                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=admin" alt="Admin" class="w-8 h-8 rounded-full">
+                        <span class="w-8 h-8 rounded-full bg-gray-200 text-gray-500 inline-flex items-center justify-center flex-shrink-0" aria-hidden="true"><i class="fas fa-user"></i></span>
                         <span class="font-medium">Admin User</span>
                     </div>
                 </div>
             </header>
 
             <!-- KPI Cards -->
-            <div class="grid grid-cols-4 gap-6 mb-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
                 <div class="card stat-card p-6">
                     <div class="flex justify-between items-start">
                         <div>
@@ -200,7 +198,7 @@ export const adminPage = (c: Context) => {
             </div>
 
             <!-- Charts Row -->
-            <div class="grid grid-cols-2 gap-6 mb-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                 <div class="card p-6">
                     <h3 class="text-lg font-semibold text-gray-800 mb-4">Revenue Overview</h3>
                     <canvas id="revenue-chart" height="200"></canvas>
@@ -213,14 +211,14 @@ export const adminPage = (c: Context) => {
             </div>
 
             <!-- Recent Activity & Tables -->
-            <div class="grid grid-cols-3 gap-6 mb-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
                 <!-- Recent Bookings -->
-                <div class="card p-6 col-span-2">
+                <div class="card p-6 lg:col-span-2">
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="text-lg font-semibold text-gray-800">Recent Bookings</h3>
                         <a href="#bookings" class="text-blue-600 text-sm hover:underline">View All</a>
                     </div>
-                    <table class="w-full data-table">
+                    <div class="overflow-x-auto"><table class="w-full data-table">
                         <thead>
                             <tr class="border-b">
                                 <th class="text-left py-3 text-sm font-medium text-gray-500">Patient</th>
@@ -239,7 +237,7 @@ export const adminPage = (c: Context) => {
                                 </td>
                             </tr>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
                 
                 <!-- Activity Feed -->
@@ -275,10 +273,10 @@ export const adminPage = (c: Context) => {
                         </div>
                         <div class="flex items-start space-x-3">
                             <div class="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0">
-                                <i class="fas fa-star text-orange-600 text-sm"></i>
+                                <i class="fas fa-envelope text-orange-600 text-sm"></i>
                             </div>
                             <div>
-                                <p class="text-sm text-gray-800">New 5-star review</p>
+                                <p class="text-sm text-gray-800">New message</p>
                                 <p class="text-xs text-gray-500">3 hours ago</p>
                             </div>
                         </div>
@@ -287,7 +285,7 @@ export const adminPage = (c: Context) => {
             </div>
 
             <!-- Management Sections -->
-            <div class="grid grid-cols-2 gap-6 mb-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                 <!-- Doctor Management -->
                 <div class="card p-6" id="doctors">
                     <div class="flex justify-between items-center mb-4">
@@ -331,14 +329,14 @@ export const adminPage = (c: Context) => {
             </div>
 
             <!-- Affiliate & Subscription Management -->
-            <div class="grid grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- Affiliates -->
                 <div class="card p-6" id="affiliates">
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="text-lg font-semibold text-gray-800">Top Affiliates</h3>
                         <a href="/affiliate" class="text-blue-600 text-sm hover:underline">View All</a>
                     </div>
-                    <table class="w-full data-table">
+                    <div class="overflow-x-auto"><table class="w-full data-table">
                         <thead>
                             <tr class="border-b">
                                 <th class="text-left py-2 text-sm font-medium text-gray-500">Affiliate</th>
@@ -347,9 +345,9 @@ export const adminPage = (c: Context) => {
                             </tr>
                         </thead>
                         <tbody id="top-affiliates-table">
-                            <tr><td colspan="3" class="py-4 text-center text-gray-500">Loading...</td></tr>
+                            <tr><td colspan="3" class="py-4 text-center text-gray-500">No partners yet</td></tr>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
                 
                 <!-- Active Subscriptions -->
@@ -428,6 +426,7 @@ export const adminPage = (c: Context) => {
         // Initialize dashboard
         document.addEventListener('DOMContentLoaded', async () => {
             await loadDashboardData();
+            renderRecentBookings([]);
             initCharts();
         });
         
@@ -443,28 +442,11 @@ export const adminPage = (c: Context) => {
                     document.getElementById('conversion-rate').textContent = (data.conversion?.rate || 0).toFixed(1) + '%';
                 }
                 
-                // Load recent bookings
-                const bookingsRes = await fetch(\`\${API_BASE}/admin/bookings?limit=5\`);
-                if (bookingsRes.ok) {
-                    const bookings = await bookingsRes.json();
-                    renderRecentBookings(bookings.data || []);
-                }
-                
                 // Load doctors
                 const doctorsRes = await fetch(\`\${API_BASE}/doctors\`);
                 if (doctorsRes.ok) {
                     const doctors = await doctorsRes.json();
                     renderDoctorsList(doctors.data || []);
-                }
-                
-                // Load lead stats
-                const leadsRes = await fetch(\`\${API_BASE}/analytics/leads\`);
-                if (leadsRes.ok) {
-                    const leads = await leadsRes.json();
-                    document.getElementById('new-leads-count').textContent = leads.new || 0;
-                    document.getElementById('contacted-leads-count').textContent = leads.contacted || 0;
-                    document.getElementById('qualified-leads-count').textContent = leads.qualified || 0;
-                    document.getElementById('converted-leads-count').textContent = leads.converted || 0;
                 }
                 
             } catch (error) {
@@ -483,7 +465,7 @@ export const adminPage = (c: Context) => {
                 <tr class="border-b">
                     <td class="py-3">
                         <div class="flex items-center space-x-3">
-                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=\${b.patient_id}" class="w-8 h-8 rounded-full">
+                            <span class="w-8 h-8 rounded-full bg-gray-200 text-gray-500 inline-flex items-center justify-center flex-shrink-0" aria-hidden="true"><i class="fas fa-user"></i></span>
                             <span class="font-medium">\${b.patient_name || 'Patient'}</span>
                         </div>
                     </td>
@@ -507,14 +489,14 @@ export const adminPage = (c: Context) => {
             list.innerHTML = doctors.slice(0, 5).map(d => \`
                 <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                     <div class="flex items-center space-x-3">
-                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=\${d.id}" class="w-10 h-10 rounded-full">
+                        <span class="w-10 h-10 rounded-full bg-gray-200 text-gray-500 inline-flex items-center justify-center flex-shrink-0" aria-hidden="true"><i class="fas fa-user"></i></span>
                         <div>
                             <p class="font-medium">\${d.name}</p>
                             <p class="text-sm text-gray-500">\${d.specialization}</p>
                         </div>
                     </div>
                     <div class="text-right">
-                        <span class="badge badge-\${d.is_active ? 'success' : 'danger'}">\${d.is_active ? 'Active' : 'Inactive'}</span>
+                        <span class="badge badge-\${d.available ? 'success' : 'danger'}">\${d.available ? 'Active' : 'Inactive'}</span>
                         <p class="text-sm text-gray-500 mt-1">€\${d.consultation_fee || 150}/consultation</p>
                     </div>
                 </div>
@@ -584,27 +566,9 @@ export const adminPage = (c: Context) => {
         
         document.getElementById('add-doctor-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const formData = new FormData(e.target);
-            const data = Object.fromEntries(formData);
             
-            try {
-                const res = await fetch(\`\${API_BASE}/admin/doctors\`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(data)
-                });
-                
-                if (res.ok) {
-                    alert('Doctor added successfully!');
-                    closeDoctorModal();
-                    loadDashboardData();
-                } else {
-                    const error = await res.json();
-                    alert('Error: ' + (error.message || 'Failed to add doctor'));
-                }
-            } catch (error) {
-                alert('Error adding doctor');
-            }
+            closeDoctorModal();
+            alert('Example only: nothing was saved. Staff are added in the staff workspace (/ehr).');
         });
     </script>
     

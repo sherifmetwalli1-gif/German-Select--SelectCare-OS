@@ -295,6 +295,6 @@ describe('pages', () => {
   it('every message has a German text', () => {
     const said = [...['src/ehr/scribe.ts', 'src/ehr/scribe-check.ts'].flatMap((f) => [...read(f).matchAll(/(?:bad\(|ApiError\(\d+, '\w+', )'((?:[^'\\]|\\.)+)'/g)]), ...read('src/ehr/scribe-client.js').matchAll(/new Error\('((?:[^'\\]|\\.)+)'\)/g)].map((m) => m[1])
     expect(said.length).toBeGreaterThan(25); expect(said.filter((k) => !texts[k])).toEqual([])
-    for (const k of ['Number', 'Amount', 'Medicine', 'Negation', 'Statement', 'Code removed', 'speech to text', 'sorting by a service', 'sorting by rules', 'The microphone could not be started.', 'No microphone was found.', 'The microphone is used by another program.', 'The microphone is blocked. Allow it in your browser, then try again.']) expect(texts[k], k).toBeTruthy()
+    for (const k of ['Figure', 'Dose or amount', 'Medicine', 'Negation', 'Statement', 'Code removed', 'speech to text', 'sorting by a service', 'sorting by rules', 'The microphone could not be started.', 'No microphone was found.', 'The microphone is used by another program.', 'The microphone is blocked. Allow it in your browser, then try again.']) expect(texts[k], k).toBeTruthy()
   })
 })

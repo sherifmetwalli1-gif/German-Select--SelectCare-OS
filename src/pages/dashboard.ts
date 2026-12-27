@@ -14,13 +14,10 @@ export function dashboardPage(c: Context): string {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Enterprise Dashboard | SelectCareOS™</title>
     <meta name="description" content="Enterprise analytics dashboard for SelectCareOS medical tourism platform">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+    <script src="/static/vendor/chart.js/chart.umd.min.js"></script>
+    <script src="/static/vendor/canvas-confetti/confetti.browser.js"></script>
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css">
     <style>
         /* ═══════════════════════════════════════════════════════════════════
            SelectCareOS™ Brand System - Navy, Gold, Cream
@@ -582,6 +579,7 @@ export function dashboardPage(c: Context): string {
             bottom: calc(100% + 8px);
         }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
     <!-- ═══════════════════════════════════════════════════════════════════
@@ -670,15 +668,6 @@ export function dashboardPage(c: Context): string {
             <div class="relative z-10 px-8 py-8">
                 <div class="flex flex-col md:flex-row md:items-center md:justify-between">
                     <div class="animate-fade-in">
-                        <div class="flex items-center space-x-3 mb-4">
-                            <span class="px-3 py-1 bg-gold/20 text-gold text-xs font-semibold rounded-full flex items-center">
-                                <span class="w-2 h-2 bg-gold rounded-full mr-2 animate-pulse"></span>
-                                LIVE DASHBOARD
-                            </span>
-                            <span class="px-3 py-1 bg-green-500/20 text-green-400 text-xs font-semibold rounded-full">
-                                <i class="fas fa-check-circle mr-1"></i>Updated Now
-                            </span>
-                        </div>
                         <h1 class="text-3xl md:text-4xl font-bold mb-2">
                             Enterprise Dashboard
                         </h1>
@@ -770,7 +759,7 @@ export function dashboardPage(c: Context): string {
         </header>
         
         <!-- Dashboard Content -->
-        <div class="p-8">
+        <div class="p-4 lg:p-8">
             <!-- Charts Section -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
                 <!-- Revenue Chart -->
@@ -783,7 +772,7 @@ export function dashboardPage(c: Context): string {
                             </h3>
                             <p class="text-sm text-gray-500 mt-1">Monthly revenue breakdown</p>
                         </div>
-                        <div class="flex space-x-2">
+                        <div class="flex flex-wrap gap-2">
                             <span class="chart-badge bg-blue-100 text-blue-600">Consultations</span>
                             <span class="chart-badge bg-green-100 text-green-600">Packages</span>
                             <span class="chart-badge bg-purple-100 text-purple-600">Subscriptions</span>
@@ -833,8 +822,8 @@ export function dashboardPage(c: Context): string {
                 <div class="chart-card animate-slide-up">
                     <div class="chart-header">
                         <h3 class="chart-title flex items-center">
-                            <i class="fas fa-trophy text-gold mr-2"></i>
-                            Top Performing Doctors
+                            <i class="fas fa-user-md text-gold mr-2"></i>
+                            Bookings by doctor
                         </h3>
                         <a href="/doctors" class="text-gold text-sm font-semibold hover:underline">View All →</a>
                     </div>
@@ -845,7 +834,7 @@ export function dashboardPage(c: Context): string {
                                 <i class="fas fa-user-md"></i>
                             </div>
                             <div class="flex-1">
-                                <h4 class="font-semibold text-navy">Dr. Friedrich Schmidt</h4>
+                                <h4 class="font-semibold text-navy">Doctor A</h4>
                                 <p class="text-sm text-gray-500 flex items-center">
                                     <i class="fas fa-stethoscope mr-1 text-xs"></i>
                                     Bariatric Surgery • 67 bookings
@@ -853,10 +842,6 @@ export function dashboardPage(c: Context): string {
                             </div>
                             <div class="text-right">
                                 <p class="font-bold text-green-600 text-lg">€34,500</p>
-                                <div class="flex items-center justify-end text-sm">
-                                    <i class="fas fa-star text-yellow-400 mr-1"></i>
-                                    <span class="text-gray-600">4.95</span>
-                                </div>
                             </div>
                         </div>
                         
@@ -865,7 +850,7 @@ export function dashboardPage(c: Context): string {
                                 <i class="fas fa-heartbeat"></i>
                             </div>
                             <div class="flex-1">
-                                <h4 class="font-semibold text-navy">Prof. Dr. Michael Richter</h4>
+                                <h4 class="font-semibold text-navy">Doctor B</h4>
                                 <p class="text-sm text-gray-500 flex items-center">
                                     <i class="fas fa-heart mr-1 text-xs"></i>
                                     Cardiology • 54 bookings
@@ -873,10 +858,6 @@ export function dashboardPage(c: Context): string {
                             </div>
                             <div class="text-right">
                                 <p class="font-bold text-green-600 text-lg">€28,750</p>
-                                <div class="flex items-center justify-end text-sm">
-                                    <i class="fas fa-star text-yellow-400 mr-1"></i>
-                                    <span class="text-gray-600">4.92</span>
-                                </div>
                             </div>
                         </div>
                         
@@ -885,7 +866,7 @@ export function dashboardPage(c: Context): string {
                                 <i class="fas fa-procedures"></i>
                             </div>
                             <div class="flex-1">
-                                <h4 class="font-semibold text-navy">Dr. Klaus Weber</h4>
+                                <h4 class="font-semibold text-navy">Doctor C</h4>
                                 <p class="text-sm text-gray-500 flex items-center">
                                     <i class="fas fa-magic mr-1 text-xs"></i>
                                     Plastic Surgery • 48 bookings
@@ -893,10 +874,6 @@ export function dashboardPage(c: Context): string {
                             </div>
                             <div class="text-right">
                                 <p class="font-bold text-green-600 text-lg">€22,500</p>
-                                <div class="flex items-center justify-end text-sm">
-                                    <i class="fas fa-star text-yellow-400 mr-1"></i>
-                                    <span class="text-gray-600">4.90</span>
-                                </div>
                             </div>
                         </div>
                         
@@ -905,7 +882,7 @@ export function dashboardPage(c: Context): string {
                                 <i class="fas fa-bone"></i>
                             </div>
                             <div class="flex-1">
-                                <h4 class="font-semibold text-navy">Dr. Anna Becker</h4>
+                                <h4 class="font-semibold text-navy">Doctor D</h4>
                                 <p class="text-sm text-gray-500 flex items-center">
                                     <i class="fas fa-bone mr-1 text-xs"></i>
                                     Orthopedics • 42 bookings
@@ -913,10 +890,6 @@ export function dashboardPage(c: Context): string {
                             </div>
                             <div class="text-right">
                                 <p class="font-bold text-green-600 text-lg">€19,200</p>
-                                <div class="flex items-center justify-end text-sm">
-                                    <i class="fas fa-star text-yellow-400 mr-1"></i>
-                                    <span class="text-gray-600">4.88</span>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -949,7 +922,7 @@ export function dashboardPage(c: Context): string {
                             </div>
                             <div class="flex-1">
                                 <p class="text-navy font-medium">New consultation booked</p>
-                                <p class="text-sm text-gray-500">Dr. Schmidt • Gastric Sleeve • 12 min ago</p>
+                                <p class="text-sm text-gray-500">Doctor A • Gastric Sleeve • 12 min ago</p>
                             </div>
                         </div>
                         
@@ -960,16 +933,6 @@ export function dashboardPage(c: Context): string {
                             <div class="flex-1">
                                 <p class="text-navy font-medium">New patient registered</p>
                                 <p class="text-sm text-gray-500">From Germany • Weight Loss Program • 23 min ago</p>
-                            </div>
-                        </div>
-                        
-                        <div class="activity-item">
-                            <div class="activity-icon bg-gradient-to-br from-yellow-400 to-amber-500 text-white">
-                                <i class="fas fa-star"></i>
-                            </div>
-                            <div class="flex-1">
-                                <p class="text-navy font-medium">5-star review received</p>
-                                <p class="text-sm text-gray-500">Prof. Dr. Richter • "Excellent care!" • 45 min ago</p>
                             </div>
                         </div>
                         
@@ -989,7 +952,7 @@ export function dashboardPage(c: Context): string {
                             </div>
                             <div class="flex-1">
                                 <p class="text-navy font-medium">Video consultation completed</p>
-                                <p class="text-sm text-gray-500">Dr. Becker • Follow-up • 2h ago</p>
+                                <p class="text-sm text-gray-500">Doctor D • Follow-up • 2h ago</p>
                             </div>
                         </div>
                     </div>
@@ -1100,7 +1063,7 @@ export function dashboardPage(c: Context): string {
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="p-4 rounded-2xl bg-gradient-to-r from-navy to-navy-light text-white relative overflow-hidden group cursor-pointer" onclick="window.location.href='/services'">
                             <div class="absolute top-0 right-0 p-2">
-                                <span class="px-2 py-1 bg-gold text-navy text-xs font-bold rounded-full">MOST POPULAR</span>
+                                <span class="px-2 py-1 bg-gold text-navy text-xs font-bold rounded-full">RECOMMENDED</span>
                             </div>
                             <div class="pt-4">
                                 <h4 class="font-bold text-lg">Gastric Sleeve</h4>
@@ -1130,30 +1093,10 @@ export function dashboardPage(c: Context): string {
                                         <p class="text-gray-400 text-xs">5-Star Red Sea Resort</p>
                                     </div>
                                     <span class="px-3 py-1 bg-green-100 text-green-600 text-sm font-semibold rounded-full">
-                                        Best Value
+                                        Premium
                                     </span>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Package Stats -->
-                    <div class="mt-4 pt-4 border-t border-gray-100 grid grid-cols-4 gap-4 text-center">
-                        <div>
-                            <p class="text-2xl font-bold text-navy">487</p>
-                            <p class="text-xs text-gray-500">Bookings</p>
-                        </div>
-                        <div>
-                            <p class="text-2xl font-bold text-green-600">4.9</p>
-                            <p class="text-xs text-gray-500">Avg Rating</p>
-                        </div>
-                        <div>
-                            <p class="text-2xl font-bold text-navy">75%</p>
-                            <p class="text-xs text-gray-500">Avg Savings</p>
-                        </div>
-                        <div>
-                            <p class="text-2xl font-bold text-gold">98%</p>
-                            <p class="text-xs text-gray-500">Satisfaction</p>
                         </div>
                     </div>
                 </div>
@@ -1417,24 +1360,6 @@ export function dashboardPage(c: Context): string {
             sidebar.classList.toggle('open');
         }
         
-        // Real-time data fetch
-        async function fetchDashboardData() {
-            try {
-                const response = await fetch('/api/analytics/realtime');
-                const data = await response.json();
-                if (data.success) {
-                    console.log('Real-time data:', data.data);
-                    // Update UI with new data
-                }
-            } catch (error) {
-                console.log('Using cached data');
-            }
-        }
-        
-        // Auto-refresh every 30 seconds
-        setInterval(fetchDashboardData, 30000);
-        fetchDashboardData();
-        
         // Add live activity simulation
         function addActivity(type, message, time) {
             const feed = document.getElementById('activity-feed');
@@ -1468,7 +1393,6 @@ export function dashboardPage(c: Context): string {
             { type: 'payment', message: 'Payment received <span class="text-green-600 font-bold">€5,500</span>', time: 'Gastric Sleeve • Just now' },
             { type: 'booking', message: 'New consultation booked', time: 'Dr. Weber • Plastic Surgery • Just now' },
             { type: 'patient', message: 'New patient inquiry', time: 'From UK • Knee Replacement • Just now' },
-            { type: 'review', message: '5-star review received', time: 'Dr. Schmidt • "Life changing!" • Just now' }
         ];
         
         let activityIndex = 0;

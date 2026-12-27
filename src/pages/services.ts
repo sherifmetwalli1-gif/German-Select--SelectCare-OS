@@ -42,12 +42,12 @@ export const JOURNEY_STEPS = [
     title: 'Red Sea Surgery & Recovery',
     duration: '1-4 Weeks',
     location: 'Hurghada, Egypt',
-    description: 'World-class surgery with luxury Red Sea recovery experience',
+    description: 'Surgery and recovery at the Red Sea',
     features: [
-      'VIP airport transfer (2 min from airport!)',
+      'VIP airport transfer',
       'German MD surgery in hospital',
       '5-star Red Sea resort (beach view)',
-      'Dedicated care coordinator 24/7',
+      'Dedicated care coordinator',
       'Daily wellness activities',
       'Physiotherapy & rehabilitation'
     ],
@@ -65,7 +65,7 @@ export const JOURNEY_STEPS = [
       'Monthly telemedicine check-ins',
       'IoT health monitoring (continuous)',
       'AI nutrition & exercise plans',
-      'German team 24/7 support',
+      'Support from the German team',
       'SelectCareOS™ premium access',
       'Unlimited AI health concierge'
     ],
@@ -76,42 +76,18 @@ export const JOURNEY_STEPS = [
 ];
 
 export const RED_SEA_BENEFITS = [
-  {
-    title: 'Perfect Healing Climate',
-    icon: 'sun',
-    description: 'Year-round sunshine (300+ days), 24-28°C ideal healing temperature, low humidity perfect for recovery',
-    stat: '300+',
-    statLabel: 'Sunny Days/Year'
-  },
-  {
-    title: 'Therapeutic Waters',
-    icon: 'water',
-    description: 'Red Sea salt water (35% salinity) accelerates wound healing, reduces inflammation, natural minerals boost recovery',
-    stat: '35%',
-    statLabel: 'Salinity Level'
-  },
-  {
-    title: 'Stress-Free Environment',
-    icon: 'spa',
-    description: 'Proven: reduced cortisol levels in beach environments enhance surgical recovery by up to 40%',
-    stat: '40%',
-    statLabel: 'Faster Recovery'
-  },
-  {
-    title: 'German Medical Excellence',
-    icon: 'user-md',
-    description: 'All surgeons are German board-certified (Facharzt) with 15-25+ years of experience',
-    stat: '100%',
-    statLabel: 'German Certified'
-  }
+  { title: 'Sun and Mild Climate', icon: 'sun', description: 'Sunny weather for most of the year, so you can spend time outdoors while you recover' },
+  { title: 'By the Sea', icon: 'water', description: 'Partner resorts directly at the Red Sea. Your doctor tells you when you may go into the water' },
+  { title: 'Calm Surroundings', icon: 'spa', description: 'Time to rest away from everyday life, together with family if you like' },
+  { title: 'German-Trained Surgeons', icon: 'user-md', description: 'Specialists with German qualifications. Each profile shows training and experience' }
 ];
 
 export const RECOVERY_ACTIVITIES = [
   {
     name: 'Snorkeling & Diving',
-    description: "World's best coral reefs (1,200+ species). Post-recovery activity available from Week 3+",
+    description: "Coral reefs of the Red Sea. For later in your stay, once your doctor has cleared you",
     icon: 'water',
-    timing: 'Week 3+'
+    timing: 'After medical clearance'
   },
   {
     name: 'Luxury Spa Treatments',
@@ -164,7 +140,7 @@ export const CARE_PACKAGES_DETAILED = [
       { text: 'Airport Transfers (shared shuttle)', included: true },
       { text: '1-Year Digital Follow-up', included: true },
       { text: 'SelectCareOS™ Basic Access', included: true },
-      { text: '24/7 Support Line', included: true },
+      { text: 'Support Line', included: true },
       { text: 'VIP Private Transfers', included: false },
       { text: 'Dedicated Case Manager', included: false },
       { text: 'Daily Spa Treatments', included: false },
@@ -184,7 +160,7 @@ export const CARE_PACKAGES_DETAILED = [
     savingsVsGermany: 24100,
     turkeyComparison: 5800,
     popular: true,
-    badge: 'MOST POPULAR',
+    badge: 'RECOMMENDED',
     features: [
       { text: 'German Board-Certified Surgeon', included: true },
       { text: 'Hospital stay (5 nights)', included: true },
@@ -192,7 +168,7 @@ export const CARE_PACKAGES_DETAILED = [
       { text: 'VIP Private Transfers (luxury sedan)', included: true },
       { text: '2-Year Digital Follow-up', included: true },
       { text: 'SelectCareOS™ Plus Access', included: true },
-      { text: 'Dedicated Case Manager 24/7', included: true },
+      { text: 'Dedicated Case Manager', included: true },
       { text: 'Daily Spa Treatments', included: true },
       { text: 'Family Room (spouse + 2 kids free)', included: true },
       { text: 'Red Sea Excursions (snorkeling, safari)', included: true },
@@ -220,7 +196,7 @@ export const CARE_PACKAGES_DETAILED = [
       { text: 'Helicopter Transfer Option', included: true },
       { text: 'Lifetime Digital Follow-up', included: true },
       { text: 'SelectCareOS™ Elite Access', included: true },
-      { text: 'Personal Care Manager 24/7', included: true },
+      { text: 'Personal Care Manager', included: true },
       { text: 'Unlimited Spa & Wellness', included: true },
       { text: 'Family Suite (up to 4 guests)', included: true },
       { text: 'Private Chef (German cuisine available)', included: true },
@@ -231,47 +207,6 @@ export const CARE_PACKAGES_DETAILED = [
     duration: 28,
     recovery: 21,
     accommodation: 'Private Beachfront Villa'
-  }
-];
-
-export const TESTIMONIALS = [
-  {
-    name: 'Sarah M.',
-    location: 'Munich, Germany',
-    procedure: 'Gastric Sleeve',
-    quote: 'The Red Sea recovery was magical. Swimming with dolphins just 3 weeks post-op was surreal. German quality + Egyptian hospitality = perfection!',
-    rating: 5,
-    weightLoss: 45,
-    avatar: 'SM',
-    verified: true
-  },
-  {
-    name: 'Thomas K.',
-    location: 'London, UK',
-    procedure: 'Gastric Bypass',
-    quote: "Saved €15,000 vs London prices. The resort was incredible - my wife called it our 'second honeymoon'. Prof. Metwalli is world-class.",
-    rating: 5,
-    weightLoss: 52,
-    avatar: 'TK',
-    verified: true
-  },
-  {
-    name: 'Anna B.',
-    location: 'Vienna, Austria',
-    procedure: 'Body Contouring',
-    quote: 'Best decision ever. The IoT monitoring kept my German doctor connected throughout. Red Sea therapeutic waters really do speed healing!',
-    rating: 5,
-    avatar: 'AB',
-    verified: true
-  },
-  {
-    name: 'Michael H.',
-    location: 'Zurich, Switzerland',
-    procedure: 'Knee Replacement',
-    quote: 'After my knee replacement, I was walking on the beach within 2 weeks. The physiotherapy team was exceptional. Zero complications!',
-    rating: 5,
-    avatar: 'MH',
-    verified: true
   }
 ];
 
@@ -549,33 +484,6 @@ export const servicesPage = () => `<!DOCTYPE html>
             z-index: 5;
         }
         
-        .testimonial-card {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(253, 251, 247, 0.95) 100%);
-            border-radius: var(--radius-xl);
-            padding: 24px;
-            box-shadow: var(--shadow-md);
-            border: 1px solid rgba(212, 168, 67, 0.08);
-            position: relative;
-            transition: all var(--transition-spring);
-        }
-        
-        .testimonial-card:hover {
-            transform: translateY(-4px);
-            box-shadow: var(--shadow-xl), var(--shadow-glow);
-            border-color: rgba(212, 168, 67, 0.2);
-        }
-        
-        .testimonial-card::before {
-            content: '"';
-            position: absolute;
-            top: 15px;
-            left: 20px;
-            font-size: 60px;
-            color: var(--gold);
-            opacity: 0.3;
-            font-family: Georgia, serif;
-            line-height: 1;
-        }
         
         .price-tag {
             background: linear-gradient(135deg, var(--navy), var(--navy-light));
@@ -631,15 +539,6 @@ export const servicesPage = () => `<!DOCTYPE html>
             border-bottom: none;
         }
         
-        .floating-cta {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
         
         @keyframes pulse-gold {
             0%, 100% { box-shadow: 0 0 0 0 rgba(201, 162, 39, 0.4); }
@@ -691,15 +590,16 @@ export const servicesPage = () => `<!DOCTYPE html>
         /* Responsive adjustments */
         @media (max-width: 768px) {
             .step-line { display: none; }
-            .floating-cta { bottom: 80px; right: 10px; }
             .hero-stats { grid-template-columns: 1fr !important; }
             .btn-gold, .btn-outline-white { width: 100%; text-align: center; }
         }
         
         /* Bottom nav and emergency button are now provided by UNIFIED_CSS */
+        .floating-emergency-label { display: none; }
         
         footer { padding-bottom: 100px; }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body class="bg-cream">
     <!-- Navigation -->
@@ -761,24 +661,24 @@ export const servicesPage = () => `<!DOCTYPE html>
                     </p>
                     
                     <!-- Value Props -->
-                    <div class="grid grid-cols-3 gap-4 mb-8">
-                        <div class="bg-white/10 backdrop-blur rounded-xl p-4 text-center">
-                            <p class="text-3xl font-bold text-gold">€8,500</p>
+                    <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-8">
+                        <div class="bg-white/10 backdrop-blur rounded-xl p-2 sm:p-4 text-center">
+                            <p class="text-xl sm:text-3xl font-bold text-gold">€8,500</p>
                             <p class="text-sm text-white/70">vs €22,000 Germany</p>
                         </div>
-                        <div class="bg-white/10 backdrop-blur rounded-xl p-4 text-center">
-                            <p class="text-3xl font-bold text-gold">5-Star</p>
+                        <div class="bg-white/10 backdrop-blur rounded-xl p-2 sm:p-4 text-center">
+                            <p class="text-xl sm:text-3xl font-bold text-gold">5-Star</p>
                             <p class="text-sm text-white/70">Red Sea Resorts</p>
                         </div>
-                        <div class="bg-white/10 backdrop-blur rounded-xl p-4 text-center">
-                            <p class="text-3xl font-bold text-gold">12+</p>
+                        <div class="bg-white/10 backdrop-blur rounded-xl p-2 sm:p-4 text-center">
+                            <p class="text-xl sm:text-3xl font-bold text-gold">12+</p>
                             <p class="text-sm text-white/70">Months Follow-Up</p>
                         </div>
                     </div>
                     
                     <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                         <a href="/booking" class="btn-gold text-center">
-                            <i class="fas fa-calendar-check mr-2"></i>Book Free Consultation
+                            <i class="fas fa-calendar-check mr-2"></i>Book a consultation
                         </a>
                         <a href="#packages" class="btn-outline-white text-center">
                             <i class="fas fa-box-open mr-2"></i>View Packages
@@ -792,39 +692,11 @@ export const servicesPage = () => `<!DOCTYPE html>
                         <div class="bg-gradient-to-br from-blue-400 to-blue-600 rounded-2xl aspect-video flex items-center justify-center overflow-hidden shadow-2xl">
                             <div class="absolute inset-0 bg-gradient-to-br from-cyan-400/30 to-blue-600/50"></div>
                             <div class="relative z-10 text-center p-8">
-                                <i class="fas fa-play-circle text-white text-6xl mb-4 opacity-80"></i>
-                                <p class="text-white font-semibold">Watch Patient Stories</p>
+                                <i class="fas fa-umbrella-beach text-white text-6xl mb-4 opacity-80"></i>
+                                <p class="text-white font-semibold">Recovery at the Red Sea</p>
                             </div>
                             <!-- Simulated Red Sea view -->
                             <div class="absolute bottom-0 left-0 right-0 h-1/3 bg-gradient-to-t from-amber-600/30 to-transparent"></div>
-                        </div>
-                        
-                        <!-- Floating stats card -->
-                        <div class="absolute -bottom-6 -left-6 bg-white rounded-xl p-4 shadow-xl">
-                            <div class="flex items-center gap-3">
-                                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-check-circle text-green-600 text-xl"></i>
-                                </div>
-                                <div>
-                                    <p class="font-bold text-navy">2,500+ Patients</p>
-                                    <p class="text-sm text-gray-500">Successfully Treated</p>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Rating card -->
-                        <div class="absolute -top-4 -right-4 bg-white rounded-xl p-4 shadow-xl">
-                            <div class="flex items-center gap-2">
-                                <div class="flex text-gold">
-                                    <i class="fas fa-star"></i>
-                                    <i class="fas fa-star"></i>
-                                    <i class="fas fa-star"></i>
-                                    <i class="fas fa-star"></i>
-                                    <i class="fas fa-star"></i>
-                                </div>
-                                <span class="font-bold text-navy">4.9/5</span>
-                            </div>
-                            <p class="text-xs text-gray-500 mt-1">1,200+ Reviews</p>
                         </div>
                     </div>
                 </div>
@@ -832,7 +704,7 @@ export const servicesPage = () => `<!DOCTYPE html>
         </div>
     </section>
 
-    <!-- 24/7 Instant Doctor Access Banner -->
+    <!-- Video consultation banner -->
     <section class="py-8 px-6 bg-gradient-to-r from-green-600 to-emerald-700 relative overflow-hidden">
         <div class="absolute inset-0 opacity-10">
             <div class="absolute top-0 left-0 w-32 h-32 bg-white rounded-full -translate-x-1/2 -translate-y-1/2"></div>
@@ -844,12 +716,8 @@ export const servicesPage = () => `<!DOCTYPE html>
                     <i class="fas fa-video text-white text-2xl"></i>
                 </div>
                 <div class="text-white">
-                    <div class="flex items-center gap-2 mb-1">
-                        <span class="w-2 h-2 bg-green-300 rounded-full animate-pulse"></span>
-                        <span class="text-sm font-semibold text-green-200">24/7 Available</span>
-                    </div>
-                    <h3 class="text-xl md:text-2xl font-bold">Instant Doctor Access</h3>
-                    <p class="text-green-100 text-sm">Connect with a German-certified doctor in under 2 minutes</p>
+                    <h3 class="text-xl md:text-2xl font-bold">Video Consultation</h3>
+                    <p class="text-green-100 text-sm">Talk to a doctor by video. You see the free times before you book</p>
                 </div>
             </div>
             <div class="flex items-center gap-4">
@@ -858,8 +726,8 @@ export const servicesPage = () => `<!DOCTYPE html>
                     <span class="text-sm text-green-200 block">/ 30 min session</span>
                 </div>
                 <a href="/instant-doctor" class="bg-white text-green-700 font-bold px-8 py-4 rounded-xl hover:bg-green-50 transition shadow-lg flex items-center gap-2">
-                    <i class="fas fa-bolt"></i>
-                    Connect Now
+                    <i class="fas fa-video"></i>
+                    See Doctors
                 </a>
             </div>
         </div>
@@ -876,7 +744,7 @@ export const servicesPage = () => `<!DOCTYPE html>
                     Why Recover at the Red Sea?
                 </h2>
                 <p class="text-gray-600 max-w-2xl mx-auto">
-                    The perfect combination of world-class medical care and therapeutic natural environment
+                    Medical care and a calm place to rest
                 </p>
             </div>
             
@@ -887,11 +755,7 @@ export const servicesPage = () => `<!DOCTYPE html>
                             <i class="fas fa-${benefit.icon} text-gold text-2xl"></i>
                         </div>
                         <h3 class="font-bold text-navy text-lg mb-2">${benefit.title}</h3>
-                        <p class="text-sm text-gray-600 mb-4">${benefit.description}</p>
-                        <div class="bg-navy rounded-lg py-3 px-4 inline-block">
-                            <span class="text-2xl font-bold text-gold">${benefit.stat}</span>
-                            <span class="text-xs text-white block">${benefit.statLabel}</span>
-                        </div>
+                        <p class="text-sm text-gray-600">${benefit.description}</p>
                     </div>
                 `).join('')}
             </div>
@@ -1165,34 +1029,27 @@ export const servicesPage = () => `<!DOCTYPE html>
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="serviceGrid">
                 <!-- Instant Doctor Card - Featured -->
                 <div class="card p-6 service-category bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200 relative overflow-hidden" data-category="instant">
-                    <div class="absolute top-0 right-0 bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">
-                        <i class="fas fa-bolt mr-1"></i>INSTANT
-                    </div>
                     <div class="flex items-center gap-4 mb-4">
                         <div class="w-14 h-14 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center shadow-lg">
                             <i class="fas fa-video text-white text-xl"></i>
                         </div>
                         <div>
-                            <h3 class="font-bold text-navy text-lg">24/7 Doctor Access</h3>
-                            <p class="text-xs text-gray-500">Video consultations anytime</p>
+                            <h3 class="font-bold text-navy text-lg">Video Consultation</h3>
+                            <p class="text-xs text-gray-500">By appointment or in the online waiting room</p>
                         </div>
                     </div>
                     
-                    <p class="text-sm text-gray-600 mb-4">Connect with a German-certified doctor instantly via HD video for urgent questions, second opinions, or follow-up care.</p>
+                    <p class="text-sm text-gray-600 mb-4">Talk to a doctor by video about questions, second opinions or follow-up care. In an emergency, call your local emergency number.</p>
                     
                     <div class="space-y-3 mb-4">
                         <div class="p-4 bg-white rounded-xl border border-green-100">
                             <div class="flex items-start justify-between mb-2">
                                 <div class="flex-1">
                                     <div class="flex items-center gap-2 mb-1">
-                                        <p class="font-semibold text-navy text-sm">Instant Video Consultation</p>
+                                        <p class="font-semibold text-navy text-sm">Video Consultation</p>
                                         <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">
                                             <i class="fas fa-video mr-1"></i>Video
                                         </span>
-                                    </div>
-                                    <div class="flex items-center gap-2 text-xs text-green-600">
-                                        <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                                        <span>Doctors online now</span>
                                     </div>
                                 </div>
                                 <div class="text-right">
@@ -1201,7 +1058,6 @@ export const servicesPage = () => `<!DOCTYPE html>
                                 </div>
                             </div>
                             <div class="flex items-center gap-4 text-xs text-gray-500">
-                                <span><i class="fas fa-clock mr-1"></i>&lt; 2 min wait</span>
                                 <span><i class="fas fa-globe mr-1"></i>EN, DE, AR</span>
                             </div>
                         </div>
@@ -1209,7 +1065,7 @@ export const servicesPage = () => `<!DOCTYPE html>
                     
                     <div class="mt-4 pt-4 border-t border-green-200">
                         <a href="/instant-doctor" class="w-full text-center block bg-green-600 text-white font-semibold py-3 rounded-xl hover:bg-green-700 transition">
-                            <i class="fas fa-bolt mr-2"></i>Connect Now
+                            <i class="fas fa-video mr-2"></i>See Doctors
                         </a>
                     </div>
                 </div>
@@ -1359,7 +1215,7 @@ export const servicesPage = () => `<!DOCTYPE html>
                     <div class="grid grid-cols-2 gap-4">
                         <div class="bg-cream rounded-xl p-4">
                             <p class="text-sm text-gray-500 mb-1">Our Price</p>
-                            <p class="text-3xl font-bold text-gold">€\${service.price.toLocaleString()}</p>
+                            <p class="text-xl sm:text-3xl font-bold text-gold">€\${service.price.toLocaleString()}</p>
                         </div>
                         <div class="bg-gray-50 rounded-xl p-4">
                             <p class="text-sm text-gray-500 mb-1">Germany Price</p>
@@ -1411,7 +1267,7 @@ export const servicesPage = () => `<!DOCTYPE html>
                             <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i>Pre-operative Consultation</li>
                             <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i>Post-procedure Follow-up</li>
                             <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i>SelectCareOS™ Digital Support</li>
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i>24/7 Medical Hotline</li>
+                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i>Contact person for your questions</li>
                         </ul>
                     </div>
                 </div>
@@ -1439,65 +1295,11 @@ export const servicesPage = () => `<!DOCTYPE html>
         });
     </script>
 
-    <!-- Patient Testimonials -->
-    <section class="py-20 px-6 bg-cream">
-        <div class="max-w-7xl mx-auto">
-            <div class="text-center mb-12">
-                <span class="bg-gold/10 text-gold px-4 py-2 rounded-full text-sm font-semibold inline-block mb-4">
-                    <i class="fas fa-comments mr-2"></i>Success Stories
-                </span>
-                <h2 class="text-3xl md:text-4xl font-bold text-navy mb-4">
-                    Patient Success Stories
-                </h2>
-                <p class="text-gray-600 max-w-2xl mx-auto">
-                    Hear from our patients about their transformation journey
-                </p>
-            </div>
-            
-            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                ${TESTIMONIALS.map(testimonial => `
-                    <div class="testimonial-card">
-                        <div class="flex items-center gap-3 mb-4">
-                            <div class="w-12 h-12 bg-navy rounded-full flex items-center justify-center text-white font-bold">
-                                ${testimonial.avatar}
-                            </div>
-                            <div>
-                                <p class="font-bold text-navy">${testimonial.name}</p>
-                                <p class="text-xs text-gray-500">${testimonial.location}</p>
-                            </div>
-                        </div>
-                        
-                        <div class="flex text-gold mb-3">
-                            ${Array(testimonial.rating).fill('<i class="fas fa-star"></i>').join('')}
-                        </div>
-                        
-                        <p class="text-sm text-gray-600 italic mb-4">"${testimonial.quote}"</p>
-                        
-                        <div class="flex items-center justify-between pt-4 border-t">
-                            <span class="text-xs bg-gold/10 text-gold px-3 py-1 rounded-full">${testimonial.procedure}</span>
-                            ${testimonial.weightLoss ? `
-                                <span class="text-xs text-green-600 font-semibold">
-                                    <i class="fas fa-arrow-down mr-1"></i>-${testimonial.weightLoss}kg
-                                </span>
-                            ` : ''}
-                        </div>
-                        
-                        ${testimonial.verified ? `
-                            <div class="mt-3 text-xs text-gray-400">
-                                <i class="fas fa-check-circle text-blue-500 mr-1"></i>Verified Patient
-                            </div>
-                        ` : ''}
-                    </div>
-                `).join('')}
-            </div>
-        </div>
-    </section>
-
     <!-- Trust Badges Section -->
     <section class="py-16 px-6 bg-navy">
         <div class="max-w-7xl mx-auto">
             <div class="text-center mb-10">
-                <h2 class="text-2xl font-bold text-white mb-2">Trusted by Patients Worldwide</h2>
+                <h2 class="text-2xl font-bold text-white mb-2">Qualified Doctors</h2>
                 <p class="text-white/70">The qualification of our doctors</p>
             </div>
             
@@ -1527,7 +1329,7 @@ export const servicesPage = () => `<!DOCTYPE html>
             
             <div class="flex flex-col sm:flex-row gap-4 justify-center">
                 <a href="/booking" class="btn-navy pulse-gold">
-                    <i class="fas fa-video mr-2"></i>Book Free Consultation
+                    <i class="fas fa-video mr-2"></i>Book a consultation
                 </a>
                 <a href="tel:+201017531111" class="bg-white text-navy font-semibold px-8 py-4 rounded-xl hover:bg-gray-100 transition inline-block">
                     <i class="fas fa-phone mr-2"></i>Call +20 101 7531111
@@ -1535,7 +1337,7 @@ export const servicesPage = () => `<!DOCTYPE html>
             </div>
             
             <p class="text-sm text-navy/60 mt-6">
-                <i class="fas fa-shield-alt mr-2"></i>No obligation • German medical team • 24/7 support
+                <i class="fas fa-shield-alt mr-2"></i>No obligation • German medical team
             </p>
         </div>
     </section>
@@ -1593,15 +1395,6 @@ export const servicesPage = () => `<!DOCTYPE html>
         </div>
     </footer>
 
-    <!-- Floating CTA -->
-    <div class="floating-cta">
-        <a href="/booking" class="btn-gold pulse-gold shadow-lg">
-            <i class="fas fa-calendar-check mr-2"></i>Book Now
-        </a>
-        <a href="tel:+201017531111" class="bg-white text-navy font-semibold px-6 py-3 rounded-xl shadow-lg hover:bg-gray-100 transition">
-            <i class="fas fa-phone"></i>
-        </a>
-    </div>
 
     <script>
         // Mobile menu toggle
@@ -1641,7 +1434,7 @@ export const servicesPage = () => `<!DOCTYPE html>
             });
         }, observerOptions);
         
-        document.querySelectorAll('.card, .testimonial-card').forEach(el => {
+        document.querySelectorAll('.card').forEach(el => {
             observer.observe(el);
         });
         

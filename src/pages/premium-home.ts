@@ -1,6 +1,6 @@
 /**
  * SelectCareOS™ Premium Home Dashboard
- * World-Class Patient Dashboard with Integrated Monetization
+ * Example of a patient's start page
  * Enhanced for daily life applications, engagement & conversion
  * 
  * Multi-language support: EN, AR, DE, FR
@@ -28,12 +28,9 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SelectCareOS™ - Your Health Command Center</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css">
+    <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+    <script src="/static/vendor/chart.js/chart.umd.min.js"></script>
     <style>
         :root {
             --navy: #001F3F;
@@ -284,12 +281,13 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
         
         .premium-lock.locked { filter: blur(2px); pointer-events: none; }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
     <!-- Premium Header with User Status -->
     <header class="gradient-premium px-5 pt-12 pb-6">
         <!-- Top Bar -->
-        <div class="flex justify-between items-center mb-5">
+        <div class="flex flex-wrap gap-3 justify-between items-center mb-5">
             <div class="flex items-center gap-3">
                 <div class="w-12 h-12 gradient-gold rounded-full flex items-center justify-center text-navy font-bold text-lg">
                     SM
@@ -382,17 +380,6 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
                     </div>
                 </div>
             </div>
-            
-            <!-- Milestone Alert -->
-            <div class="mt-4 bg-white/30 rounded-xl p-3 flex items-center gap-3">
-                <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
-                    <i class="fas fa-check text-white text-sm"></i>
-                </div>
-                <div class="flex-1">
-                    <p class="text-navy text-sm font-medium">${t('premium.milestone', lang)} 25% ${t('premium.fasterThanAvg', lang)}</p>
-                    <p class="text-navy/60 text-xs">+100 ${t('premium.selectPoints', lang)} ${t('premium.earned', lang)}</p>
-                </div>
-            </div>
         </div>
     </header>
     
@@ -414,9 +401,6 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
                     </div>
                     <h4 class="font-bold text-navy text-sm">${t('treatments.bariatric', lang)}</h4>
                     <p class="text-xs text-gray-500 mt-1">${t('treatments.bariatricDesc', lang)}</p>
-                    <div class="flex items-center gap-2 mt-2">
-                        <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">-60% ${t('treatments.cost', lang)}</span>
-                    </div>
                 </a>
                 
                 <!-- Orthopedic -->
@@ -426,9 +410,6 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
                     </div>
                     <h4 class="font-bold text-navy text-sm">${t('treatments.orthopedic', lang)}</h4>
                     <p class="text-xs text-gray-500 mt-1">${t('treatments.orthopedicDesc', lang)}</p>
-                    <div class="flex items-center gap-2 mt-2">
-                        <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">-55% ${t('treatments.cost', lang)}</span>
-                    </div>
                 </a>
                 
                 <!-- Cosmetic Surgery -->
@@ -438,9 +419,6 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
                     </div>
                     <h4 class="font-bold text-navy text-sm">${t('treatments.cosmetic', lang)}</h4>
                     <p class="text-xs text-gray-500 mt-1">${t('treatments.cosmeticDesc', lang)}</p>
-                    <div class="flex items-center gap-2 mt-2">
-                        <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">-50% ${t('treatments.cost', lang)}</span>
-                    </div>
                 </a>
                 
                 <!-- Dental -->
@@ -450,9 +428,6 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
                     </div>
                     <h4 class="font-bold text-navy text-sm">${t('treatments.dental', lang)}</h4>
                     <p class="text-xs text-gray-500 mt-1">${t('treatments.dentalDesc', lang)}</p>
-                    <div class="flex items-center gap-2 mt-2">
-                        <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">-65% ${t('treatments.cost', lang)}</span>
-                    </div>
                 </a>
             </div>
             
@@ -505,10 +480,6 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
                 <h2 class="font-bold text-navy text-lg">
                     <i class="fas fa-heartbeat text-gold mr-2"></i>${t('premium.liveMetrics', lang)}
                 </h2>
-                <span class="text-xs text-green-600 flex items-center gap-1">
-                    <span class="w-2 h-2 bg-green-500 rounded-full pulse-dot"></span>
-                    ${t('premium.synced', lang)} 2m ${t('premium.ago', lang)}
-                </span>
             </div>
             
             <div class="grid grid-cols-3 gap-3">
@@ -576,50 +547,11 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
                 </div>
             </div>
         </div>
-        
-        <!-- AI Health Insight - Premium Modern Design -->
-        <a href="/medisense" class="block card p-5 bg-gradient-to-br from-amber-50/80 via-white to-orange-50/50 border border-gold/20 hover:border-gold/40 hover:shadow-xl transition-all duration-300 group cursor-pointer relative overflow-hidden">
-            <!-- Background decoration -->
-            <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-gold/10 to-amber-200/20 rounded-full -translate-y-1/2 translate-x-1/2 group-hover:scale-150 transition-transform duration-500"></div>
-            <div class="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-orange-100/30 to-transparent rounded-full translate-y-1/2 -translate-x-1/2"></div>
-            
-            <div class="flex items-start gap-4 relative">
-                <div class="relative flex-shrink-0">
-                    <!-- Ultra-modern AI Icon -->
-                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-gold via-amber-400 to-orange-500 flex items-center justify-center shadow-lg shadow-gold/30 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
-                        <svg class="w-7 h-7 text-navy" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- Sparkle/AI Magic Icon -->
-                            <path d="M12 2L13.09 8.26L18 6L14.74 10.91L21 12L14.74 13.09L18 18L13.09 15.74L12 22L10.91 15.74L6 18L9.26 13.09L3 12L9.26 10.91L6 6L10.91 8.26L12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none"/>
-                            <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/>
-                        </svg>
-                    </div>
-                    <!-- Animated pulse ring -->
-                    <div class="absolute inset-0 rounded-2xl border-2 border-gold/50 animate-ping opacity-0 group-hover:opacity-100"></div>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-2 mb-2">
-                        <h3 class="font-bold text-navy text-lg">AI Health Insight</h3>
-                        <span class="px-2 py-0.5 text-xs font-bold bg-gradient-to-r from-gold to-amber-500 text-white rounded-full shadow-sm">
-                            ✨ Daily
-                        </span>
-                    </div>
-                    <p class="text-sm text-gray-700 leading-relaxed">Your recovery is <strong class="text-emerald-600">25% ahead of schedule</strong>. Consider increasing protein intake by <strong class="text-navy">10g</strong> for optimal muscle recovery. Your sleep quality has improved <strong class="text-gold">15%</strong> this week!</p>
-                    <div class="flex items-center gap-4 mt-4">
-                        <div class="flex items-center gap-2 text-gold font-bold text-sm group-hover:text-amber-600 transition-colors">
-                            <span>Explore AI Analysis</span>
-                            <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                            </svg>
-                        </div>
-                        <div class="flex items-center gap-1 text-xs text-gray-400">
-                            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
-                            </svg>
-                            <span>42/50 queries left</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <a href="/medisense" class="block card p-6 border-l-4 border-gold hover:shadow-xl transition-all">
+            <span class="flex items-start space-x-4">
+                <span class="w-12 h-12 rounded-2xl bg-gold flex items-center justify-center flex-shrink-0"><i class="fas fa-brain text-navy text-xl"></i></span>
+                <span><strong class="block text-navy text-lg">Check your symptoms</strong><span class="block text-gray-600 text-sm">This one works: answer a few questions and see how soon you should get help.</span></span>
+            </span>
         </a>
         
         <!-- Today's Appointments -->
@@ -673,7 +605,7 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
                     <p class="text-xs font-medium text-navy">Book</p>
                 </a>
                 
-                <a href="/ai-concierge" class="quick-action">
+                <a href="/medisense" class="quick-action">
                     <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mx-auto mb-2">
                         <i class="fas fa-robot text-purple-600 text-lg"></i>
                     </div>
@@ -749,7 +681,6 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
                 <div class="card flex-shrink-0 w-40 overflow-hidden">
                     <div class="h-28 bg-gradient-to-br from-yellow-100 to-orange-100 flex items-center justify-center relative">
                         <i class="fas fa-sun text-yellow-600 text-4xl"></i>
-                        <span class="absolute top-2 left-2 text-xs bg-gold text-navy px-2 py-0.5 rounded-full font-bold">DR. PICK</span>
                     </div>
                     <div class="p-3">
                         <h4 class="font-bold text-navy text-sm">Vitamin D3+K2</h4>
@@ -806,7 +737,7 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
                     </div>
                     <div class="flex-1">
                         <h4 class="font-bold text-navy">Recovery Essentials Bundle</h4>
-                        <p class="text-xs text-gray-500">All 3 supplements for €79 (Save €8)</p>
+                        <p class="text-xs text-gray-500">All 3 supplements for €79</p>
                         <p class="text-xs text-gold font-bold mt-1">+ Earn 395 SelectPoints</p>
                     </div>
                     <button class="bg-gold text-navy px-4 py-2 rounded-lg font-bold text-sm">Add</button>
@@ -876,13 +807,10 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
             <div class="card bg-gradient-to-r from-navy to-blue-900 p-5 text-white relative overflow-hidden">
                 <div class="absolute top-0 right-0 w-32 h-32 bg-gold/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
                 <div class="relative">
-                    <span class="text-xs bg-gold text-navy px-3 py-1 rounded-full font-bold">EXCLUSIVE</span>
                     <h3 class="text-xl font-bold mt-3">Red Sea Recovery Retreat</h3>
                     <p class="text-white/70 text-sm mt-1">7 days of therapeutic wellness in Hurghada</p>
                     <div class="flex items-center gap-3 mt-3">
                         <span class="text-gold text-2xl font-bold">€2,500</span>
-                        <span class="text-white/50 line-through">€3,200</span>
-                        <span class="text-xs bg-green-500 text-white px-2 py-1 rounded-full">Save 22%</span>
                     </div>
                     <div class="flex items-center gap-2 mt-4">
                         <button class="bg-gold text-navy px-6 py-2 rounded-xl font-bold text-sm">Learn More</button>
@@ -958,7 +886,7 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
     </main>
     
     <!-- Floating AI Button -->
-    <a href="/ai-concierge" class="floating-action">
+    <a href="/medisense" class="floating-action">
         <i class="fas fa-robot"></i>
     </a>
     

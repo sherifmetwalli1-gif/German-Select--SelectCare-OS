@@ -69,12 +69,13 @@ describe('pages', () => {
       if (p.includes(':')) expect((await app.request(p.replace(/:\w+/, encodeURIComponent(attack)), {}, t.env)).status, p).toBe(404)
     }
   })
+  it('internal planning documents are not served', async () => { for (const p of ['/documentation', '/docs', '/api/docs', '/api/docs/mvp-specification']) expect((await app.request(p, {}, t.env)).status, p).toBeGreaterThan(400) })
   it('an unknown language falls back', async () => { expect((await app.request('/instant-doctor?lang=xx', {}, t.env)).headers.get('Location')).toBe('/instant-doctor?lang=en') })
   it('ordinary parameters pass untouched', async () => { expect((await app.request('/booking?doctor=dr-metwalli&symptoms=knee%20pain,hip', {}, t.env)).status).toBe(200) })
-  it.each(['/', '/dashboard', '/patient-dashboard', '/profile', '/doctor-dashboard', '/admin', '/family', '/health-devices', '/consultation/x', '/telemedicine/dashboard', '/dashboard/'])('%s says that it shows examples', async (p) => {
+  it.each(['/dashboard', '/patient-dashboard', '/profile', '/doctor-dashboard', '/admin', '/family', '/health-devices', '/dashboard/'])('%s says that it shows examples', async (p) => {
     const r = await app.request(p, {}, t.env)
     if (r.status === 200) expect((await r.text()).match(/data-sample/g)?.length).toBe(1)
     else expect(r.status).toBe(404)
   })
-  it.each(['/impressum', '/datenschutz', '/booking', '/video', '/instant-doctor', '/account', '/ehr', '/doctors'])('%s is real and carries no such note', async (p) => { expect(await (await app.request(p, {}, t.env)).text()).not.toContain('data-sample') })
+  it.each(['/', '/telemedicine', '/health-analytics', '/impressum', '/datenschutz', '/booking', '/video', '/instant-doctor', '/account', '/ehr', '/doctors'])('%s is real and carries no such note', async (p) => { expect(await (await app.request(p, {}, t.env)).text()).not.toContain('data-sample') })
 })
