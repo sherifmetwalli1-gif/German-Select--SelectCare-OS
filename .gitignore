@@ -35,3 +35,4 @@ backups/
 
 # working copies of agents
 .claude/worktrees/
+dist-node/

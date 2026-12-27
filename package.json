@@ -9,6 +9,8 @@
     "dev:ehr": "npm run build && npm run db:local && wrangler pages dev dist --port 3000 --d1 DB=selectcareos-local",
     "db:local": "wrangler d1 migrations apply selectcareos-local --local --config wrangler.local.jsonc",
     "build": "vite build",
+    "build:node": "npm run build && vite build --config vite.node.config.ts",
+    "start:node": "node dist-node/server.js",
     "preview": "wrangler pages dev dist",
     "deploy": "npm run build && wrangler pages deploy dist --project-name selectcareos-app",
     "deploy:prod": "npm run build && wrangler pages deploy dist --project-name selectcareos-app --branch main",
@@ -31,6 +33,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@hono/node-server": "2.2.0",
     "date-fns": "^4.1.0",
     "hono": "^4.11.1",
     "qrcode-generator": "^2.0.4",
@@ -41,6 +44,7 @@
     "@hono/vite-build": "^1.2.0",
     "@hono/vite-cloudflare-pages": "^0.4.3",
     "@hono/vite-dev-server": "^0.18.2",
+    "@types/node": "^22.20.8",
     "typescript": "^5.4.0",
     "vite": "^6.3.5",
     "vitest": "^3.2.7",
