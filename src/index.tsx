@@ -18,7 +18,7 @@ import { logger } from 'hono/logger'
 import { prettyJSON } from 'hono/pretty-json'
 import { secureHeaders } from 'hono/secure-headers'
 
-import { apiGate, pageGate } from './platform/access'
+import { apiGate, micGate, pageGate } from './platform/access'
 import { DOCTORS } from './platform/doctors'
 import { mailJob } from './platform/mail-job'
 import { patientRoutes } from './platform/patients'
@@ -54,6 +54,7 @@ const app = new Hono<{ Bindings: Bindings; Variables: Variables }>()
 app.use('*', logger((line) => console.log(line.replace(/\?\S*/, ''))))
 app.use('*', prettyJSON())
 app.use('*', secureHeaders())
+app.use('*', micGate)
 app.use('*', pageGate)
 app.use('/api/*', apiGate)
 

@@ -9,6 +9,7 @@ import {
 import { entry, need, openPatient, save, type Ctx, type Env, type Staff } from './context'
 import { complianceRoutes } from './compliance'
 import { messageRoutes } from './messages'
+import { scribeRoutes } from './scribe'
 import { practiceRoutes, starterVisitTypes } from './practice'
 import { toFhir, toHl7, type Hl7Event } from './interop'
 import {
@@ -670,8 +671,8 @@ ehrRoutes.post('/notes/:id/sign', async (c) => {
   // The version check makes sure that the text signed is the text the author saw.
   const [r] = await save(c, access, [
     c.env.DB.prepare("UPDATE ehr_notes SET status = 'signed', signed_at = ?, content_hash = ? WHERE id = ? AND status = 'draft' AND version = ?")
-      .bind(signed_at, await c.get('vault').blind('signed-note', JSON.stringify([n.id, n.author_id, signed_at, await c.get('vault').open('note:' + n.id, n.body)])), n.id, n.version === Number(b.version) ? n.version : -1),
-  ], 'sign', 'note', n.id)
+      .bind(signed_at, await c.get('vault').blind('signed-note', JSON.stringify([n.id, n.author_id, signed_at, await c.get('vault').open('note:' + n.id, n.body), ...(n.aid ? [n.aid] : [])])), n.id, n.version === Number(b.version) ? n.version : -1),
+  ], 'sign', 'note', n.id, n.aid ? `aid: ${n.aid}` : undefined)
   if (!r.meta.changes) throw new ApiError(409, 'changed_elsewhere', 'This note was changed in another window. Reload before signing.')
   return ok(c, { signedAt: signed_at })
 })
@@ -888,3 +889,4 @@ ehrRoutes.get('/audit/verify', async (c) => {
 ehrRoutes.route('/', practiceRoutes)
 ehrRoutes.route('/', complianceRoutes)
 ehrRoutes.route('/', messageRoutes)
+ehrRoutes.route('/', scribeRoutes)

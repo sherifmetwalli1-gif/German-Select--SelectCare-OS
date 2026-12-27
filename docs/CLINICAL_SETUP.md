@@ -139,6 +139,43 @@ The relay sees internet addresses but cannot decrypt the call. Without it, calls
 
 - `KV` (KV namespace binding): keeps a second copy of the access log fingerprint, so that a shortened log is noticed.
 
+## 7. Writing aids for notes
+
+Under **Notes**, clinicians can write freely and have the text sorted into sections. Quick phrases, templates and inserting vital signs, the questionnaire or the last note belong to it. This works by fixed rules in the browser, needs no set-up and sends nothing to anyone. Text that fits nowhere stays visible under "Not assigned".
+
+Migration `0009_note_drafts.sql` must be applied. Unfinished drafts are stored encrypted, are visible only to their author, and are not part of the record until the author takes them over and signs.
+
+### Optional services
+
+Two services can be added separately. **Both are off until you set them up here and an administrator of the clinic switches them on.** There is no preset provider. Each needs all three values (set the keys as secrets):
+
+| Name | Purpose |
+|---|---|
+| `SCRIBE_SPEECH_URL`, `SCRIBE_SPEECH_KEY`, `SCRIBE_SPEECH_MODEL` | Speech to text. Full `https` address of an OpenAI-compatible endpoint, usually ending in `/v1/audio/transcriptions`. It must accept WebM/Opus and MP4 and answer `{"text": "…"}`. |
+| `SCRIBE_TEXT_URL`, `SCRIBE_TEXT_KEY`, `SCRIBE_TEXT_MODEL` | Sorting text. Full `https` address, usually ending in `/v1/chat/completions`. It must support `response_format: json_object` and `temperature: 0`. |
+| `SCRIBE_TIMEOUT_SECONDS` | Optional, 1 to 300. Default: 180 for speech, 90 for text. |
+
+A self-hosted or European service that offers these request forms can be used. The administrator then opens **Hours and visit types**, checks the address shown under "Writing aids for notes", enters the contract and switches the service on. If the address or model changes later, the service stays off until the contract is confirmed again.
+
+### What the clinic must arrange first
+
+Have these points checked by your data protection officer or a lawyer. This list is not legal advice.
+
+1. **Contract:** a data processing agreement with each provider (Art. 28 GDPR), for the place of processing you want, with no use of the data for training and with deletion times. Because of medical confidentiality (§ 203 StGB) the provider must also be bound to secrecy.
+2. **Risk assessment:** check whether a data protection impact assessment (Art. 35 GDPR) is needed, add the processing to your records and to your privacy notice.
+3. **Consent to recording:** recording words not spoken in public without authority is a criminal offence in Germany (§ 201 StGB). Everybody who can be heard must agree **before** the recording starts, including relatives and interpreters. Prepare a short text that says what is recorded, which service receives it, that the sound is not stored in SelectCare OS, how long the provider keeps it, that agreeing is voluntary and can be withdrawn, and that treatment does not depend on it. The doctor ticks a box for each recording. The app stores who ticked it and when, as "verbal" consent. If you need written consent, record that under **Privacy** too.
+4. **Checking by the doctor:** a draft can leave things out, mishear or invent. The app marks numbers, amounts, medicines, negations and statements that differ from the source text, using simple rules that do not find everything. Whoever signs must read the whole note.
+
+**These functions have not been clinically evaluated, and no accuracy is claimed.** Have it checked whether medical device law applies to the way you use them.
+
+### What is sent and stored
+
+- **Speech:** the sound passes through the server's memory to the service. The app never writes it to storage. Longest recording: 30 minutes, 12 MB. The sound can contain names, and they cannot be taken out beforehand.
+- **Text:** names, birth date, ID numbers, record number, phone, email and address from the record are taken out first. Misspelled names, names of other people and rare circumstances can remain. Inserted vital signs, questionnaires and last notes are not sent. "What was sent to the service" shows the exact text.
+- **Never sent:** psychotherapy notes and anything about VIP patients. Recording is blocked during a video consultation.
+- The access log shows consent, sending, answers and taking over, without contents. A signed note names the aids used.
+- Nothing is added to diagnoses, prescriptions or orders. Codes that the source does not contain are removed and listed.
+
 ## Local
 
 Put the three secrets in `.dev.vars` (ignored by git), then run `npm run dev:ehr`.

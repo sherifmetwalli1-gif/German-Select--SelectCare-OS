@@ -797,4 +797,164 @@ Compliance|Nachweise Datenschutz
 Disclosure|Weitergabe an Dritte
 Disclosures|Weitergaben an Dritte
 Nothing recorded yet|Noch nichts eingetragen
+Vital signs ({0}): |Vitalwerte ({0}): 
+Questionnaire ({0}, answered by the patient):|Fragebogen ({0}, vom Patienten ausgefüllt):
+Last note ({0}, {1}):|Letzte Notiz ({0}, {1}):
+Finish the running recording first.|Beenden Sie zuerst die laufende Aufnahme.
+Presenting complaint|Beschwerden
+Medical history|Anamnese
+Current medication|Aktuelle Medikation
+Findings|Befund
+Assessment|Beurteilung
+Plan and follow-up|Procedere
+Subjective|Subjektiv
+Objective|Objektiv
+Indication|Indikation
+Procedure performed|Eingriff
+Team|Team
+Anaesthesia|Anästhesie
+Technique|Operationstechnik
+Implants and batches|Implantate und Chargen
+Blood loss and complications|Blutverlust und Komplikationen
+Post-operative orders|Postoperative Anordnungen
+Situation|Situation
+Observation|Beobachtung
+Care given|Pflegemaßnahmen
+Handover|Übergabe
+Discharge diagnosis|Entlassdiagnose
+Procedure and course|Eingriff und Verlauf
+Medication at discharge|Entlassmedikation
+Wound and activity advice|Wundpflege und Belastung
+Warning signs and who to call|Warnzeichen und Ansprechpartner
+Flight and travel advice|Flug- und Reiseempfehlung
+Aftercare|Nachsorge
+Not assigned|Nicht zugeordnet
+by video only|nur per Video
+A recording is not finished. Sign out and discard it?|Eine Aufnahme ist noch nicht fertig. Abmelden und die Aufnahme verwerfen?
+Not everything could be saved. Sign out anyway?|Es konnte nicht alles gespeichert werden. Trotzdem abmelden?
+Discard this recording?|Diese Aufnahme verwerfen?
+Pause|Pause
+Finish and convert|Beenden und umwandeln
+Consent withdrawn|Zustimmung widerrufen
+Discard|Verwerfen
+Paused|Angehalten
+Continue recording|Weiter aufnehmen
+Try again|Erneut versuchen
+Discard the recording and note that the consent was withdrawn?|Aufnahme verwerfen und den Widerruf der Zustimmung vermerken?
+Recording discarded, withdrawal noted|Aufnahme verworfen, Widerruf vermerkt
+Turning speech into text…|Sprache wird in Text umgewandelt…
+No speech was recognised.|Es wurde keine Sprache erkannt.
+The spoken text was added. Please read it.|Der gesprochene Text wurde eingefügt. Bitte lesen Sie ihn durch.
+The microphone was disconnected. The recording up to that point is used.|Das Mikrofon wurde getrennt. Die Aufnahme bis dahin wird verwendet.
+The longest recording time is reached.|Die längste Aufnahmezeit ist erreicht.
+Your text|Ihr Text
+Not saved yet|Noch nicht gespeichert
+Move this text to the right place or leave it here.|Verschieben Sie diesen Text an die richtige Stelle oder lassen Sie ihn hier.
+Replace the sections on the right? Changes you made there are lost, your own text stays.|Die Abschnitte im Entwurf ersetzen? Ihre Änderungen dort gehen verloren, Ihr eigener Text bleibt.
+Draft from a service. It can be wrong.|Entwurf eines Dienstes. Er kann falsch sein.
+Compare it with your text on the left before you take it over. The marks below are found by simple rules and are not complete.|Vergleichen Sie ihn mit Ihrem Text, bevor Sie ihn übernehmen. Die Hinweise unten stammen aus einfachen Regeln und sind nicht vollständig.
+was not in your text|stand nicht in Ihrem Text
+is in your text but not in the draft|steht in Ihrem Text, aber nicht im Entwurf
+What was sent to the service|Was an den Dienst gesendet wurde
+I have compared the whole draft with my text and what I know of the visit.|Ich habe den ganzen Entwurf mit meinem Text und meiner Kenntnis des Besuchs verglichen.
+Draft ready. Please check it.|Der Entwurf ist fertig. Bitte prüfen Sie ihn.
+Taken over as an unsigned note. Read it below and sign it.|Als nicht unterzeichnete Notiz übernommen. Lesen Sie sie unten und unterzeichnen Sie sie.
+Delete this draft and your text?|Diesen Entwurf und Ihren Text löschen?
+Template for|Vorlage für
+Insert template…|Vorlage einsetzen…
+Insert vital signs|Vitalwerte einsetzen
+Insert questionnaire|Fragebogen einsetzen
+Insert last note|Letzte Notiz einsetzen
+Sort into sections|In Abschnitte sortieren
+The service is working…|Der Dienst arbeitet…
+Sort with the service|Mit dem Dienst sortieren
+Spoken language|Gesprochene Sprache
+Start recording|Aufnahme starten
+Dictate or record the conversation|Diktieren oder Gespräch aufnehmen
+Recording without consent can be a criminal offence (in Germany § 201 StGB). The sound is not stored here. It may contain names: they cannot be taken out of the sound before sending.|Eine Aufnahme ohne Zustimmung kann strafbar sein (in Deutschland § 201 StGB). Der Ton wird hier nicht gespeichert. Er kann Namen enthalten: Sie lassen sich vor dem Senden nicht aus dem Ton entfernen.
+Write as you like. Headings such as "Findings:" or "Plan:" are recognised, everything else is sorted by typical words or stays under "Not assigned". Nothing is left out.|Schreiben Sie, wie Sie möchten. Überschriften wie „Befund:“ oder „Procedere:“ werden erkannt, alles andere wird nach typischen Wörtern sortiert oder bleibt unter „Nicht zugeordnet“. Nichts wird weggelassen.
+Quick phrase: type # and your shortcut, then a space.|Kurztext: # und Ihr Kürzel tippen, dann ein Leerzeichen.
+Note draft|Notizentwurf
+Take over as unsigned note|Als nicht unterzeichnete Notiz übernehmen
+Delete draft|Entwurf löschen
+Write freely|Frei schreiben
+Write freely and sort into sections|Frei schreiben und in Abschnitte sortieren
+Delete this text?|Diesen Text löschen?
+Type of visit|Art des Besuchs
+Save quick phrase|Kurztext speichern
+Save template|Vorlage speichern
+My quick phrases|Meine Kurztexte
+Only for you. If a shortcut exists in both lists, yours is used. Never store patient data here.|Nur für Sie. Gibt es ein Kürzel in beiden Listen, gilt Ihres. Speichern Sie hier nie Patientendaten.
+My templates for notes|Meine Vorlagen für Notizen
+Headings with a colon become the sections of the note.|Überschriften mit Doppelpunkt werden zu Abschnitten der Notiz.
+own template|eigene Vorlage
+Speech to text|Sprache zu Text
+Sorting text with a service|Text mit einem Dienst sortieren
+The recording is sent to this service and comes back as text. The sound can contain names.|Die Aufnahme geht an diesen Dienst und kommt als Text zurück. Der Ton kann Namen enthalten.
+The text is sent without the name, birth date and numbers we hold. Misspelled names and other details in the text can remain.|Der Text wird ohne die hier gespeicherten Namen, Geburtsdaten und Nummern gesendet. Falsch geschriebene Namen und andere Angaben im Text können bleiben.
+Not set up on the server|Auf dem Server nicht eingerichtet
+Switched on|Eingeschaltet
+Switched off|Ausgeschaltet
+The address or model on the server has changed. Confirm the contract again.|Adresse oder Modell auf dem Server haben sich geändert. Bestätigen Sie den Vertrag erneut.
+Address:|Adresse:
+model:|Modell:
+Switch off|Ausschalten
+Contract partner|Vertragspartner
+Date of the contract|Datum des Vertrags
+A data processing contract with this provider is signed, and it covers professional secrecy.|Mit diesem Anbieter ist ein Vertrag zur Auftragsverarbeitung unterschrieben, der auch die Schweigepflicht regelt.
+Switch on|Einschalten
+Writing aids for notes|Schreibhilfen für Notizen
+Optional and off by default. Writing freely, quick phrases and templates work without them. These services have not been clinically evaluated: whoever signs a note checks it.|Freiwillig und zunächst ausgeschaltet. Freies Schreiben, Kurztexte und Vorlagen funktionieren auch ohne. Diese Dienste sind nicht klinisch geprüft: Wer eine Notiz unterzeichnet, prüft sie.
+Places to check ({0} open)|Stellen zum Prüfen ({0} offen)
+not found like this in your text ({0})|so nicht in Ihrem Text gefunden ({0})
+Draft ready. Personal details taken out before sending: {0}|Der Entwurf ist fertig. Vor dem Senden entfernte persönliche Angaben: {0}
+Some words of your text are not in the note: {0}. Take it over anyway?|Einige Wörter Ihres Textes fehlen in der Notiz: {0}. Trotzdem übernehmen?
+The patient and everyone else in the room agreed to this recording and to sending the sound to {0}.|Der Patient und alle anderen im Raum haben dieser Aufnahme und dem Senden des Tons an {0} zugestimmt.
+Draft from {0}|Entwurf vom {0}
+Unfinished note drafts ({0})|Angefangene Notizentwürfe ({0})
+Contract with {0} of {1}, confirmed by {2}, {3}|Vertrag mit {0} vom {1}, bestätigt von {2}, {3}
+Written with a drafting aid: {0}|Mit Schreibhilfe erstellt: {0}
+No recording during a video consultation.|Während einer Videosprechstunde ist keine Aufnahme möglich.
+This browser cannot record sound.|Dieser Browser kann keinen Ton aufnehmen.
+The recording was stopped.|Die Aufnahme wurde beendet.
+Write or dictate something first.|Schreiben oder diktieren Sie zuerst etwas.
+Sort the text first.|Sortieren Sie den Text zuerst.
+Look at every marked place and tick it.|Sehen Sie sich jede markierte Stelle an und haken Sie sie ab.
+Compare the draft with your text and confirm that you did.|Vergleichen Sie den Entwurf mit Ihrem Text und bestätigen Sie das.
+The microphone is blocked. Allow it in your browser, then try again.|Das Mikrofon ist gesperrt. Erlauben Sie es im Browser und versuchen Sie es erneut.
+No microphone was found.|Es wurde kein Mikrofon gefunden.
+The microphone is used by another program.|Das Mikrofon wird von einem anderen Programm benutzt.
+The microphone could not be started.|Das Mikrofon konnte nicht gestartet werden.
+Number|Zahl
+Amount|Menge
+Negation|Verneinung
+Statement|Aussage
+Code removed|Code entfernt
+speech to text|Sprache zu Text
+sorting by a service|Sortieren durch einen Dienst
+sorting by rules|Sortieren nach Regeln
+This service is not set up on the server.|Dieser Dienst ist auf dem Server nicht eingerichtet.
+Confirm the data processing contract first.|Bestätigen Sie zuerst den Vertrag zur Auftragsverarbeitung.
+This service is not switched on.|Dieser Dienst ist nicht eingeschaltet.
+Nothing is sent to a service for VIP patients.|Bei VIP-Patienten wird nichts an einen Dienst gesendet.
+Save the draft first.|Speichern Sie zuerst den Entwurf.
+Too many requests to the service. Please try again later.|Zu viele Anfragen an den Dienst. Bitte versuchen Sie es später erneut.
+The service refused the request. Your text is unchanged.|Der Dienst hat die Anfrage abgelehnt. Ihr Text ist unverändert.
+The service did not answer in time. Your text is unchanged.|Der Dienst hat nicht rechtzeitig geantwortet. Ihr Text ist unverändert.
+The service gave an unusable answer. Your text is unchanged.|Die Antwort des Dienstes ist unbrauchbar. Ihr Text ist unverändert.
+The service cannot be reached. Your text is unchanged.|Der Dienst ist nicht erreichbar. Ihr Text ist unverändert.
+The recording is too large.|Die Aufnahme ist zu groß.
+The draft is not valid.|Der Entwurf ist ungültig.
+Unknown section.|Unbekannter Abschnitt.
+The draft is too long (maximum 200000 characters).|Der Entwurf ist zu lang (höchstens 200000 Zeichen).
+This draft was changed in another window. Copy your text, then reload.|Dieser Entwurf wurde in einem anderen Fenster geändert. Kopieren Sie Ihren Text und laden Sie dann neu.
+Record only after everyone in the room has agreed.|Nehmen Sie erst auf, wenn alle im Raum zugestimmt haben.
+This audio format is not supported.|Dieses Tonformat wird nicht unterstützt.
+The recording is empty or damaged.|Die Aufnahme ist leer oder beschädigt.
+Quick phrase not found.|Kurztext nicht gefunden.
+Speech service|Dienst für Sprache
+Structure service|Dienst zum Sortieren
+Quick phrase|Kurztext
+Note template|Notizvorlage
+Receive|Antwort erhalten
 `.split('\n').filter(Boolean).map((l) => l.replace(/\\n/g, '\n').split('|'))) }
