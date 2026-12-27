@@ -52,7 +52,10 @@ describe('Impressum and claims', () => {
   const page = async (p: string) => (await app.request(p, {}, t.env)).text()
   it('shows the known details and says which are missing', async () => {
     const de = await page('/impressum'); for (const x of [LEGAL.name, ...LEGAL.address, LEGAL.email, ...LEGAL.phones, '§ 5 DDG']) expect(de).toContain(x)
-    expect(de.includes('noch ergänzt')).toBe([LEGAL.legalForm, LEGAL.representative, LEGAL.register, LEGAL.vatId, LEGAL.authority, LEGAL.profession].includes(null)); expect(await page('/impressum?lang=en')).toContain('Legal notice')
+    expect(de.includes('noch ergänzt')).toBe([LEGAL.legalForm, LEGAL.representative, LEGAL.register, LEGAL.vatId, LEGAL.authority, LEGAL.profession].includes(null)); for (const x of ['Urheberrecht', 'Links zu anderen Websites', 'Eigene Inhalte']) expect(de).toContain(x)
+    const en = await page('/impressum?lang=en'); expect(en).toContain('Legal notice'); expect(en).not.toContain('Urheberrecht')
+    // The EU dispute platform closed in July 2025, and details of other companies must never slip in.
+    for (const x of [de, en]) { expect(x).not.toMatch(/ec\.europa\.eu|zollsoft|doctolib|HRB 507075|HRB 175963/i); expect(x.includes('MStV')).toBe(LEGAL.editor !== null) }
   })
   it.each(['/', '/doctors', '/services', '/subscription', '/booking', '/video', '/account', '/ehr', '/instant-doctor', '/patient-dashboard'])('%s links to it once and makes no unproven certification claim', async (p) => {
     const s = await page(p); expect(s.split('href="/impressum"')).toHaveLength(2); expect(s).not.toMatch(/JCI|TEMOS|ISO 13485|HIPAA[ -](Compliant|Ready|konform)/i)

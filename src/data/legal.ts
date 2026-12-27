@@ -21,4 +21,11 @@ export const LEGAL = {
   authority: null as string | null,
   /** Chamber, professional title, country that awarded it, and where the professional rules can be read. */
   profession: null as string | null,
+  // The next three only appear once they are filled in, because not every company needs them.
+  /** Name and address of the person responsible for editorial content such as a blog (§ 18 (2) MStV). Must live in Germany. */
+  editor: null as string | null,
+  /** Whether the company takes part in consumer dispute resolution (§ 36 VSBG). A decision of the company. */
+  disputes: null as string | null,
+  /** Professional liability insurance: insurer, address and where it applies. */
+  insurance: null as string | null,
 }
