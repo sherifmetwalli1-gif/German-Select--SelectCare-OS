@@ -3,7 +3,7 @@
   const { L, E, h, toast, languages, locale, day, copy } = UI
   UI.begin(EHR_TEXTS)
   const root = document.getElementById('app')
-  let me = null, staff = [], tab = 'overview'
+  let me = null, staff = [], tab = 'overview', bills = null
 
   const can = (p) => me.permissions.includes(p)
   const when = (s) => (s ? new Date(s).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' }) : '')
@@ -128,6 +128,7 @@
         h('nav', { class: 'row', 'aria-label': L('Main') },
           nav('work', L('My work'), worklist, can('clinical:read')), nav('patients', L('Patients'), () => patients(), can('patient:read')),
           nav('bookings', L('Calendar'), () => bookings(), can('patient:read')), nav('waitlist', L('Waiting list'), waitlist, can('patient:read')), nav('connect', L('Video'), connect, can('prescribe')),
+          nav('billing', L('Invoices'), () => bills.overview(), can('billing:pay') || can('billing:totals')),
           nav('texts', L('Text modules'), textModules, can('clinical:write')), nav('recall', L('Batch recall'), recall, can('clinical:read')), nav('exchange', L('Exchange'), exchange, can('hie:read') && !!me.hie),
           nav('staff', L('Staff'), staffPage, can('staff:manage')), nav('setup', L('Hours and visit types'), () => setup(), can('patient:write')), nav('audit', me.emergenciesToReview ? L`Access log (${me.emergenciesToReview} to review)` : L('Access log'), () => audit(), can('audit:read')), nav('compliance', L('Data protection'), compliance, can('audit:read'))),
         h('div', { class: 'who' }, me.name, h('br'), `${nice(me.role)}, ${me.facility}`), langs(),
@@ -140,6 +141,7 @@
     if (!me.mfaOn) return setUpMfa()
     watchIdle()
     staff = await api('/staff')
+    bills = createBilling({ me, api, guard, form, table, cells, card, fold, tag, empty, can, shell, patient, newTab: (t) => { tab = t } })
     await (can('clinical:read') ? worklist() : can('patient:read') ? patients() : audit())
   }
 
@@ -205,7 +207,7 @@
       [b.visit, h('div', { class: 'mute' }, `${b.doctor}, ${b.type === 'onsite' ? L('In person') : L('Video')}`)], tag(L(STATE[b.status][0]), STATE[b.status][1]),
       can('patient:write') && h('div', { class: 'row' },
         b.status === 'requested' && btn(L('Confirm'), set(b, 'confirmed'), true), b.status === 'confirmed' && b.date === cal.today && btn(L('Arrived'), set(b, 'arrived'), true), b.status === 'arrived' && btn(L('Done'), set(b, 'done'), true),
-        b.status === 'confirmed' && b.date <= cal.today && btn(L('Did not come'), set(b, 'no_show')), ['done', 'no_show'].includes(b.status) && btn(L('Undo'), set(b, b.status === 'done' ? 'arrived' : 'confirmed')),
+        b.status === 'confirmed' && b.date <= cal.today && btn(L('Did not come'), set(b, 'no_show')), ['arrived', 'done'].includes(b.status) && b.patientId && can('billing:write') && btn(L('Invoice'), guard(() => bills.editor(b.patientId, null, b))), ['done', 'no_show'].includes(b.status) && btn(L('Undo'), set(b, b.status === 'done' ? 'arrived' : 'confirmed')),
         open && btn(L('Move'), show(move)), !b.patientId && b.status !== 'cancelled' && btn(L('Record'), show(link)),
         open && btn(L('Patient link'), guard(async () => { if (!confirm(L('Make a new link for this patient? Earlier links stop working.'))) return; const { code } = await api(`/bookings/${b.id}/link`, 'POST'); await copy(invitation(b, code)) })),
         open && btn(L('Cancel'), (e) => confirm(L('Cancel this appointment? Tell the patient yourself, no message is sent.')) && set(b, 'cancelled')(e))))
@@ -372,7 +374,7 @@
     const withdraw = (path, x) => fold(L('Entered by mistake'), () => form([['reason', L('Reason'), { required: true }]], L('Withdraw entry'), post(`/${path}/${x.id}/withdraw`, L('Entry withdrawn'))))
     const age = Math.floor((Date.now() - new Date(p.birth_date)) / 31556952000)
 
-    const tabs = { overview, ...(d.clinical ? { background, vitals, notes, medication, orders, implants, letters } : {}), privacy, details }
+    const tabs = { overview, ...(d.clinical ? { background, vitals, notes, medication, orders, implants, letters } : {}), ...(can('billing:write') ? { invoices: () => bills.inRecord(id) } : {}), privacy, details }
     if (!tabs[tab]) tab = 'overview'
     const allergy = !d.clinical ? null : p.allergy_status === 'recorded' ? tag(L('Allergies: ') + d.allergies.map((a) => a.substance).join(', '), 'bad') : p.allergy_status === 'none_known' ? tag(L('No known allergies'), 'good') : tag(L('Allergy status not recorded'), 'warn')
 

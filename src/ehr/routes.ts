@@ -8,6 +8,7 @@ import {
 } from './http'
 import { entry, need, openPatient, save, type Ctx, type Env, type Staff } from './context'
 import { complianceRoutes } from './compliance'
+import { billingRoutes } from './billing'
 import { practiceRoutes, starterVisitTypes } from './practice'
 import { toFhir, toHl7, type Hl7Event } from './interop'
 import {
@@ -201,7 +202,7 @@ ehrRoutes.post('/auth/logout', async (c) => {
 
 ehrRoutes.get('/auth/me', async (c) => {
   const s = c.get('staff')
-  const permissions = (['patient:write', 'clinical:read', 'clinical:write', 'prescribe', 'order', 'break_glass', 'staff:manage', 'audit:read', 'audit:review', 'hie:read', 'patient:read'] as const).filter((p) => can(s.role, p))
+  const permissions = (['patient:write', 'clinical:read', 'clinical:write', 'prescribe', 'order', 'break_glass', 'staff:manage', 'audit:read', 'audit:review', 'hie:read', 'patient:read', 'billing:write', 'billing:pay', 'billing:setup', 'billing:totals'] as const).filter((p) => can(s.role, p))
   const open = can(s.role, 'audit:review')
     ? await c.env.DB.prepare('SELECT COUNT(*) AS n FROM ehr_break_glass b JOIN ehr_patients p ON p.id = b.patient_id WHERE p.facility_id = ? AND b.reviewed_at IS NULL').bind(s.facility_id).first<Row>()
     : null
@@ -886,3 +887,4 @@ ehrRoutes.get('/audit/verify', async (c) => {
 
 ehrRoutes.route('/', practiceRoutes)
 ehrRoutes.route('/', complianceRoutes)
+ehrRoutes.route('/', billingRoutes)
