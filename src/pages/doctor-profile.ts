@@ -519,13 +519,13 @@ export function doctorProfilePage(doctorId: string): string {
                         <div class="card p-6">
                             <h3 class="font-bold mb-4">Need Help?</h3>
                             <div class="space-y-3">
-                                <a href="tel:+491234567890" class="flex items-center gap-3 text-gray-600 hover:text-primary transition">
+                                <a href="tel:+201017531111" class="flex items-center gap-3 text-gray-600 hover:text-primary transition">
                                     <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
                                         <i class="fas fa-phone text-primary"></i>
                                     </div>
                                     <div>
                                         <p class="font-medium">Call Us</p>
-                                        <p class="text-sm text-gray-500">+49 123 456 7890</p>
+                                        <p class="text-sm text-gray-500">+20 101 7531111</p>
                                     </div>
                                 </a>
                                 <a href="/ai-concierge" class="flex items-center gap-3 text-gray-600 hover:text-primary transition">

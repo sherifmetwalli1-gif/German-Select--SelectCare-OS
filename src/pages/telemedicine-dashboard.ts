@@ -1029,7 +1029,7 @@ export function telemedicineDashboardPage(c: Context): string {
                             </div>
                             <div class="flex-1 text-${isRtl ? 'right' : 'left'}">
                                 <div class="font-semibold text-red-700">${t.emergencyLine}</div>
-                                <div class="text-sm text-red-600">+49 30 12345678</div>
+                                <div class="text-sm text-red-600">112</div>
                             </div>
                         </button>
                         
@@ -1669,7 +1669,7 @@ export function telemedicineDashboardPage(c: Context): string {
         }
         
         function callEmergency() {
-            window.location.href = 'tel:+493012345678';
+            window.location.href = 'tel:112';
         }
         
         async function connectOnCall() {

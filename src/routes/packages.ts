@@ -45,7 +45,7 @@ const CARE_PACKAGES: CarePackage[] = [
     duration: '14-21 days',
     durationDays: 18,
     location: 'Germany → Egypt (Red Sea Region)',
-    certifications: ['German Medical Standards', 'International Healthcare Accreditation', 'JCI Certified'],
+    certifications: ['German Medical Standards', 'International Healthcare Accreditation'],
     targetAudience: 'International patients seeking German surgical expertise with Egyptian care',
     basePrice: 12500,
     currency: 'EUR',

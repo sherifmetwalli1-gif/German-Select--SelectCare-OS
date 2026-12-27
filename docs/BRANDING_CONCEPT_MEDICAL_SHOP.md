@@ -201,7 +201,6 @@ The **SelectCareOS Medical Shop** transforms healthcare into a premium shopping 
 │                                             │
 │ What's Included:                            │
 │ ✓ German Board-Certified Specialist        │
-│ ✓ JCI-Accredited Hospital Facility         │
 │ ✓ Pre-operative Consultation               │
 │ ✓ Post-procedure Follow-up                 │
 │ ✓ SelectCareOS™ Digital Support            │
@@ -224,7 +223,6 @@ The **SelectCareOS Medical Shop** transforms healthcare into a premium shopping 
 ### German Medical Excellence
 - All specialists are German Board-Certified (Facharzt)
 - 15-25+ years of experience
-- JCI-Accredited hospital facilities
 
 ### SurgeryBridge Platform
 - Germany to Egypt healthcare bridge

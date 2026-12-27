@@ -68,3 +68,9 @@ The relay sees internet addresses but cannot decrypt the call. Without it, calls
 ## Local
 
 Put the three secrets in `.dev.vars` (ignored by git), then run `npm run dev:ehr`.
+
+## Impressum, proofs and backups
+
+- **Impressum:** the company details are in `src/data/legal.ts`. Fill in every field that is `null`. Until then the page `/impressum` says which details are missing. Have a lawyer check it.
+- **Migration 0006** adds the lists "Data given to others" and "Data protection". Run `npx wrangler d1 migrations apply` as usual.
+- **HIPAA and backups:** see [HIPAA_SETUP.md](HIPAA_SETUP.md).

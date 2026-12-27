@@ -45,7 +45,7 @@ export const JOURNEY_STEPS = [
     description: 'World-class surgery with luxury Red Sea recovery experience',
     features: [
       'VIP airport transfer (2 min from airport!)',
-      'German MD surgery at JCI hospital',
+      'German MD surgery in hospital',
       '5-star Red Sea resort (beach view)',
       'Dedicated care coordinator 24/7',
       'Daily wellness activities',
@@ -159,7 +159,7 @@ export const CARE_PACKAGES_DETAILED = [
     popular: false,
     features: [
       { text: 'German Board-Certified Surgeon', included: true },
-      { text: 'JCI-Accredited Hospital (3-night stay)', included: true },
+      { text: 'Hospital stay (3 nights)', included: true },
       { text: '4-Star Beach Resort (7 nights)', included: true },
       { text: 'Airport Transfers (shared shuttle)', included: true },
       { text: '1-Year Digital Follow-up', included: true },
@@ -187,7 +187,7 @@ export const CARE_PACKAGES_DETAILED = [
     badge: 'MOST POPULAR',
     features: [
       { text: 'German Board-Certified Surgeon', included: true },
-      { text: 'JCI-Accredited Hospital (5-night stay)', included: true },
+      { text: 'Hospital stay (5 nights)', included: true },
       { text: '5-Star Red Sea Resort (14 nights)', included: true },
       { text: 'VIP Private Transfers (luxury sedan)', included: true },
       { text: '2-Year Digital Follow-up', included: true },
@@ -215,7 +215,7 @@ export const CARE_PACKAGES_DETAILED = [
     badge: 'ULTIMATE',
     features: [
       { text: 'German Board-Certified Surgeon', included: true },
-      { text: 'JCI-Accredited Hospital (7-night VIP suite)', included: true },
+      { text: 'Hospital stay (7 nights, VIP suite)', included: true },
       { text: 'Private Beachfront Villa (21 nights)', included: true },
       { text: 'Helicopter Transfer Option', included: true },
       { text: 'Lifetime Digital Follow-up', included: true },
@@ -409,7 +409,6 @@ export const TREATMENT_PROCEDURES = [
 ];
 
 export const TRUST_BADGES = [
-  { name: 'JCI Accredited', icon: 'award', description: 'Gold Standard in Healthcare' },
   { name: 'German Board Certified', icon: 'certificate', description: 'Facharzt Qualifications' },
   { name: 'TEMOS Certified', icon: 'globe', description: 'International Patient Standards' },
   { name: 'ISO 13485', icon: 'shield-alt', description: 'Medical Device Quality' },
@@ -421,7 +420,7 @@ export const RECOVERY_ITINERARY = {
   week1: {
     title: 'Week 1: Rest & Gentle Healing',
     days: [
-      { days: '1-2', activity: 'Surgery + hospital stay (JCI facility)', icon: 'hospital' },
+      { days: '1-2', activity: 'Surgery + hospital stay', icon: 'hospital' },
       { days: '3-4', activity: 'Transfer to resort, room rest with sea view', icon: 'hotel' },
       { days: '5-6', activity: 'Gentle beach walks (15 min 2x/day)', icon: 'walking' },
       { days: '7', activity: 'First spa session (light massage)', icon: 'spa' }
@@ -753,9 +752,6 @@ export const servicesPage = () => `<!DOCTYPE html>
                     <div class="flex items-center justify-center lg:justify-start gap-4 mb-6">
                         <span class="bg-gold/20 text-gold px-4 py-2 rounded-full text-sm font-semibold">
                             <i class="fas fa-award mr-2"></i>German Medical Standards
-                        </span>
-                        <span class="bg-white/10 text-white px-4 py-2 rounded-full text-sm font-semibold">
-                            <i class="fas fa-certificate mr-2"></i>JCI Accredited
                         </span>
                     </div>
                     
@@ -1415,7 +1411,7 @@ export const servicesPage = () => `<!DOCTYPE html>
                         <h4 class="font-semibold text-navy">What's Included:</h4>
                         <ul class="grid grid-cols-1 gap-2 text-sm text-gray-600">
                             <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i>German Board-Certified Specialist</li>
-                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i>JCI-Accredited Hospital Facility</li>
+                            <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i>Hospital facility</li>
                             <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i>Pre-operative Consultation</li>
                             <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i>Post-procedure Follow-up</li>
                             <li class="flex items-center gap-2"><i class="fas fa-check text-green-500"></i>SelectCareOS™ Digital Support</li>
@@ -1537,8 +1533,8 @@ export const servicesPage = () => `<!DOCTYPE html>
                 <a href="/booking" class="btn-navy pulse-gold">
                     <i class="fas fa-video mr-2"></i>Book Free Consultation
                 </a>
-                <a href="tel:+4930123456789" class="bg-white text-navy font-semibold px-8 py-4 rounded-xl hover:bg-gray-100 transition inline-block">
-                    <i class="fas fa-phone mr-2"></i>Call +49 30 123 456 789
+                <a href="tel:+201017531111" class="bg-white text-navy font-semibold px-8 py-4 rounded-xl hover:bg-gray-100 transition inline-block">
+                    <i class="fas fa-phone mr-2"></i>Call +20 101 7531111
                 </a>
             </div>
             
@@ -1580,7 +1576,7 @@ export const servicesPage = () => `<!DOCTYPE html>
                 <div>
                     <h4 class="text-gold font-semibold mb-4">Contact</h4>
                     <ul class="space-y-2 text-sm">
-                        <li class="text-white/60"><i class="fas fa-phone mr-2"></i>+49 30 123 456 789</li>
+                        <li class="text-white/60"><i class="fas fa-phone mr-2"></i>+20 101 7531111</li>
                         <li class="text-white/60"><i class="fas fa-envelope mr-2"></i>info@germanselect.org</li>
                         <li class="text-white/60"><i class="fas fa-map-marker-alt mr-2"></i>Hurghada, Egypt</li>
                     </ul>
@@ -1589,7 +1585,7 @@ export const servicesPage = () => `<!DOCTYPE html>
             
             <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center">
                 <p class="text-white/40 text-sm">
-                    © ${new Date().getFullYear()} German Select GmbH. All rights reserved.
+                    © ${new Date().getFullYear()} German Select. All rights reserved.
                 </p>
                 <div class="flex space-x-4 mt-4 md:mt-0">
                     <a href="#" class="text-white/40 hover:text-gold"><i class="fab fa-facebook text-xl"></i></a>
@@ -1606,7 +1602,7 @@ export const servicesPage = () => `<!DOCTYPE html>
         <a href="/booking" class="btn-gold pulse-gold shadow-lg">
             <i class="fas fa-calendar-check mr-2"></i>Book Now
         </a>
-        <a href="tel:+4930123456789" class="bg-white text-navy font-semibold px-6 py-3 rounded-xl shadow-lg hover:bg-gray-100 transition">
+        <a href="tel:+201017531111" class="bg-white text-navy font-semibold px-6 py-3 rounded-xl shadow-lg hover:bg-gray-100 transition">
             <i class="fas fa-phone"></i>
         </a>
     </div>

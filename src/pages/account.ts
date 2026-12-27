@@ -19,7 +19,7 @@ const page = (name: 'account' | 'booking' | 'video', title: string) => (c: Conte
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 ${name === 'booking' ? '' : '<meta name="robots" content="noindex">'}<meta name="referrer" content="no-referrer"><title>${title} | SelectCare OS</title>
 <style nonce="${nonce}">${css}</style>
-</head><body data-page="${name}"><div id="app"></div><div id="toast" role="status" aria-live="polite"></div>
+</head><body data-page="${name}"><div id="app"></div><footer class="legal"><a href="/impressum">Impressum</a></footer><div id="toast" role="status" aria-live="polite"></div>
 <script nonce="${nonce}">${[ui, texts, ...(name === 'video' ? [call] : []), client].join('\n;\n')}</script></body></html>`)
 }
 export const accountPage = page('account', 'Mein Konto')

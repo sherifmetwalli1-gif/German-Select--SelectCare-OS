@@ -376,7 +376,6 @@ export const subscriptionPage = () => `
         <div class="mt-16 text-center">
             <p class="text-gray-500 mb-6">Trusted by leading organizations</p>
             <div class="flex justify-center items-center gap-12 flex-wrap opacity-50">
-                <span class="text-2xl font-bold text-navy">JCI Accredited</span>
                 <span class="text-2xl font-bold text-navy">GDPR Compliant</span>
                 <span class="text-2xl font-bold text-navy">ISO 13485</span>
                 <span class="text-2xl font-bold text-navy">TEMOS Certified</span>

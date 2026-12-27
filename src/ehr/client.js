@@ -129,7 +129,7 @@
           nav('work', L('My work'), worklist, can('clinical:read')), nav('patients', L('Patients'), () => patients(), can('patient:read')),
           nav('bookings', L('Calendar'), () => bookings(), can('patient:read')), nav('waitlist', L('Waiting list'), waitlist, can('patient:read')), nav('connect', L('Video'), connect, can('prescribe')),
           nav('texts', L('Text modules'), textModules, can('clinical:write')), nav('recall', L('Batch recall'), recall, can('clinical:read')), nav('exchange', L('Exchange'), exchange, can('hie:read') && !!me.hie),
-          nav('staff', L('Staff'), staffPage, can('staff:manage')), nav('setup', L('Hours and visit types'), () => setup(), can('patient:write')), nav('audit', me.emergenciesToReview ? L`Access log (${me.emergenciesToReview} to review)` : L('Access log'), () => audit(), can('audit:read'))),
+          nav('staff', L('Staff'), staffPage, can('staff:manage')), nav('setup', L('Hours and visit types'), () => setup(), can('patient:write')), nav('audit', me.emergenciesToReview ? L`Access log (${me.emergenciesToReview} to review)` : L('Access log'), () => audit(), can('audit:read')), nav('compliance', L('Data protection'), compliance, can('audit:read'))),
         h('div', { class: 'who' }, me.name, h('br'), `${nice(me.role)}, ${me.facility}`), langs(),
         h('button', { onclick: guard(async () => { await api('/auth/logout', 'POST'); leave(); login() }) }, L('Sign out'))),
       h('main', {}, content))
@@ -526,8 +526,20 @@
       return h('div', { class: 'two' },
         card(L('Consents'), d.consents.length ? d.consents.map((x) => h('div', { class: 'item' }, h('strong', {}, nice(x.type)), ' ', tag(nice(x.status), x.status === 'granted' ? 'good' : 'bad'), h('div', { class: 'mute' }, `${nice(x.method)}, ${x.recorded_by_name}, ${when(x.recorded_at)}`, x.detail ? `. ${x.detail}` : ''))) : empty(L('No consents recorded.')),
           can('patient:write') && fold(L('Record consent'), () => form([['type', L('For'), { choices: ['treatment', 'procedure', 'telehealth', 'photography', 'recording', 'cross_border_sharing', 'marketing'] }], ['status', L('Decision'), { choices: ['granted', 'withdrawn'] }], ['method', L('How'), { choices: ['written', 'electronic', 'verbal'] }], ['detail', L('Details'), { wide: true }]], L('Record'), post(`/patients/${id}/consents`)))),
-        write && card(L('Access'), form([['restricted', L('Restrict this record to the care team'), { type: 'checkbox', wide: true, checked: !!p.restricted }], ['vip', 'VIP: always restricted, and nothing goes to the health information exchange', { type: 'checkbox', wide: true, checked: !!p.vip }], ['hieOptOut', L('Patient opts out of health information exchange'), { type: 'checkbox', wide: true, checked: !!p.hie_opt_out }]], L('Save'), post(`/patients/${id}/privacy`)),
-          fold(L('Add a colleague to the care team'), () => form([['staffId', L('Colleague'), { choices: staff.filter((s) => ['physician', 'nurse'].includes(s.role)).map((s) => [s.id, s.name]) }]], L('Add'), post(`/patients/${id}/care-team`))))) 
+        write && card(L('Access'), form([['restricted', L('Restrict this record to the care team'), { type: 'checkbox', wide: true, checked: !!p.restricted }], ['vip', L('VIP: always restricted, and nothing goes to the health information exchange'), { type: 'checkbox', wide: true, checked: !!p.vip }], ['hieOptOut', L('Patient opts out of health information exchange'), { type: 'checkbox', wide: true, checked: !!p.hie_opt_out }]], L('Save'), post(`/patients/${id}/privacy`)),
+          fold(L('Add a colleague to the care team'), () => form([['staffId', L('Colleague'), { choices: staff.filter((s) => ['physician', 'nurse'].includes(s.role)).map((s) => [s.id, s.name]) }]], L('Add'), post(`/patients/${id}/care-team`)))), can('clinical:read') && disclosures()) 
+    }
+
+    /** Data given to others outside treatment and billing, for example to an authority. Patients may ask for this list. */
+    function disclosures() {
+      const list = h('div', {})
+      const load = guard(async () => {
+        const rows = await api(`/patients/${id}/disclosures`)
+        list.replaceChildren(rows.length ? table([L('Date'), L('Recipient'), L('What was shared'), L('Purpose')], rows.map((r) => cells(day(r.disclosedOn, { dateStyle: 'medium' }), [r.recipient, h('div', { class: 'mute' }, r.address || '')], r.what, [r.purpose, h('div', { class: 'mute' }, r.by)]))) : empty(L('Nothing recorded in the last six years.')))
+      })
+      return card(L('Data given to others'), h('p', { class: 'mute' }, L('Record here when data leaves the clinic for another reason than treatment, payment or running the clinic, for example to an authority. Entries cannot be changed.')),
+        list, h('button', { class: 'small', onclick: load }, L('Show list')),
+        write && fold(L('Add entry'), () => form([['disclosedOn', L('Date'), { type: 'date', required: true, value: new Date().toISOString().slice(0, 10) }], ['recipient', L('Recipient'), { required: true }], ['address', L('Address')], ['what', L('What was shared'), { required: true, wide: true }], ['purpose', L('Purpose'), { required: true, wide: true }]], L('Save'), async (x) => { await api(`/patients/${id}/disclosures`, 'POST', x); toast(L('Saved')); await load() })))
     }
 
     function details() {
@@ -569,6 +581,26 @@
         !r.reviewed_at && can('audit:review') && fold(L('Review'), () => form([['outcome', L('Result'), { choices: ['justified', 'not_justified'] }], ['note', L('Note'), { required: true, wide: true }]], L('Save review'), async (x) => { await api(`/audit/emergencies/${r.id}/review`, 'POST', x); toast(L('Reviewed')); await audit(f) })))) : empty(L('Emergency access has not been used.'))),
       card(L('All activity'), form([['mrn', L('Record (MRN)'), { value: f.mrn }], ['staffId', L('Staff member'), { choices: [['', L('Everyone')], ...staff.map((s) => [s.id, s.name])], value: f.staffId || '' }], ['only', L('Show'), { choices: [['', L('Everything')], ['emergency', L('Emergency access')], ['sensitive', L('Restricted records')], ['outside_care', L('Charts opened outside the care team')], ['denied', L('Refused access and failed logins')]], value: f.only || '' }]], L('Filter'), async (d) => audit({ ...d, mrn: d.mrn.trim() })),
         table([L('When'), L('Who'), L('Action'), L('Patient'), L('Detail')], rows.map((r) => cells(when(r.at), [r.staff || '', h('div', { class: 'mute' }, nice(r.staff_role))], [`${nice(r.action)}: ${nice(r.resource)} `, r.break_glass ? tag(L('Emergency'), 'bad') : ''], r.mrn || '', r.detail || '')))))
+  }
+
+  // --- Data protection duties ---
+  const DUTY = {
+    security_official: ['Security officer named', 'Write down who is responsible.'], risk_analysis: ['Risk analysis', 'What could happen to patient data, and how likely is it?'], risk_management: ['Measures against the risks', 'What was done about each risk?'],
+    policies: ['Written rules', 'Access, passwords, devices, leaving staff and sanctions.'], training: ['Staff training', 'Who was trained, and on what?'], contracts: ['Contracts with service providers', 'Hosting, email, video relay: is there a signed contract for each?'],
+    log_review: ['Access log checked', 'Look for access without a reason and for failed logins.'], access_review: ['Staff access checked', 'Does everyone still need their account and role?'], backup_test: ['Backup restored as a test', 'Which backup, and was the data complete?'],
+    contingency_plan: ['Emergency plan', 'How does the clinic work when the system is down?'], evaluation: ['Yearly evaluation', 'Do the rules still fit the way you work?'], incident: ['Security incident', 'What happened, who was affected, what was done, who was informed?'],
+  }
+  async function compliance() {
+    const d = await api('/compliance'), k = d.checks, STATES = { done: [L('Done'), 'good'], overdue: [L('Overdue'), 'bad'], missing: [L('Nothing recorded yet'), 'warn'] }, short = (x) => day(x, { dateStyle: 'medium' })
+    const record = (topic) => form([['doneOn', L('Date'), { type: 'date', required: true, value: new Date().toISOString().slice(0, 10) }], ['note', L(DUTY[topic][1]), { type: 'area', required: true, wide: true }]], L('Save'), async (x) => { await api('/compliance', 'POST', { ...x, topic }); toast(L('Saved')); await compliance() })
+    const check = (good, text, more) => h('div', { class: 'item row' }, tag(good ? L('OK') : L('To do'), good ? 'good' : 'bad'), h('span', {}, text, more ? h('div', { class: 'mute' }, more) : ''))
+    shell('compliance', h('h1', {}, L('Data protection')), h('p', { class: 'mute' }, L('Proof of the regular duties under the HIPAA Security Rule. Entries cannot be changed or deleted. This page alone does not make the clinic compliant.')),
+      h('div', { class: 'two' },
+        card(L('Checked by the system'), check(k.logIntact, L('Access log is unchanged')), check(k.secondCopy, L('Access log has a second copy')), check(!k.withoutTwoStep.length, L('Everyone uses two-step login'), k.withoutTwoStep.join(', ')),
+          check(!k.emergenciesToReview, L('All emergency access is reviewed')), check(!k.unused.length, L('No account unused for 90 days'), k.unused.join(', '))),
+        card(L('Security incidents'), d.entries.filter((e) => e.topic === 'incident').map((e) => h('div', { class: 'item' }, h('strong', {}, short(e.doneOn)), h('div', { class: 'pre' }, e.note), h('div', { class: 'mute' }, e.by))), !d.entries.some((e) => e.topic === 'incident') && empty(L('No incidents recorded.')), can('audit:review') && fold(L('Record incident'), () => record('incident')))),
+      card(L('Regular duties'), d.duties.map((x) => { const old = d.entries.filter((e) => e.topic === x.topic); return h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, L(DUTY[x.topic][0])), h('span', { class: 'mute' }, x.last ? L`last on ${short(x.last)}, next by ${short(x.due)}` : L`every ${x.days} days`), h('span', { class: 'push' }, tag(...STATES[x.state]))),
+        old.length ? h('details', {}, h('summary', {}, L`Entries (${old.length})`), old.map((e) => h('div', { class: 'item' }, h('div', { class: 'pre' }, e.note), h('div', { class: 'mute' }, `${short(e.doneOn)}, ${e.by}`)))) : '', can('audit:review') && fold(L('Add entry'), () => record(x.topic))) })))
   }
 
   start().catch((e) => { me = null; login(e.error === 'signed_out' ? '' : E(e.message)) })

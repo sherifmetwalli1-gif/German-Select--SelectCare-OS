@@ -96,6 +96,16 @@ describe('running the day', () => {
   })
 })
 
+describe('the last 24 hours', () => {
+  it('patients are told to call, and the server agrees', async () => {
+    const soon = localAt('DE', Date.now() + 20 * 3600_000).slice(0, 10), b = (await desk.post('/bookings', { ...book({ date: soon, time: '00:05', visitTypeId: control.id, doctorId: 'dr-weber' }) })).data, late = (await desk.post('/bookings', book({ date: monday(8), time: '09:00' }))).data
+    const g = t.patient()
+    for (const [x, tooLate] of [[b, true], [late, false]] as const) {
+      const y = x.booked[0], key = { 'X-Booking-Code': y.code }; expect((await g.get('/bookings/' + y.id, key)).data.tooLate).toBe(tooLate); expect((await g.post(`/bookings/${y.id}/cancel`, {}, key)).status).toBe(tooLate ? 409 : 200)
+    }
+  })
+})
+
 describe('video consultations', () => {
   const ask = (more = {}) => ({ name: 'Berta Test', phone: '+49 1', reason: 'rash after tablets', consent: true, ...more })
   it('without an appointment: only with consent and while a doctor takes requests', async () => {

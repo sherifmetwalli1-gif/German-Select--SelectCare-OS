@@ -171,7 +171,7 @@ Inspired by premium medical tourism sites, the new Services page includes:
 - **Care Packages**: 3 detailed packages with feature comparison
 - **Treatment Procedures**: Pricing comparison with savings
 - **Patient Testimonials**: 4 verified success stories
-- **Trust Badges**: JCI, German Certified, TEMOS, ISO, GDPR, HIPAA
+- **Trust Badges**: German Certified, TEMOS, ISO, GDPR, HIPAA
 - **Mobile Navigation**: Responsive menu with toggle
 
 ### Payment & Subscription System
@@ -647,9 +647,8 @@ npm run deploy
 ## 🔐 Security & Compliance
 
 - **GDPR** compliant data handling
-- **HIPAA** compatible architecture
+- **HIPAA** security functions, see [docs/HIPAA_SETUP.md](docs/HIPAA_SETUP.md). Not a statement of compliance
 - End-to-end encryption for messaging
-- JCI-certified facility standards
 - ISO 13485 medical device compliance
 - TEMOS international patient certification
 

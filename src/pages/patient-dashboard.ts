@@ -2521,7 +2521,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                             <h3 class="font-bold text-navy text-lg">Surgery & Hospital Stay</h3>
                             <span class="px-3 py-1 text-xs font-semibold rounded-full status-pending">Pending</span>
                         </div>
-                        <p class="text-sm text-gray-500">2-7 days • JCI-accredited facility with German surgeon</p>
+                        <p class="text-sm text-gray-500">2-7 days • Hospital stay with German surgeon</p>
                     </div>
                 </div>
                 
@@ -2820,7 +2820,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                             <i class="fas fa-check text-green-500 mr-2"></i>4-Star Beach Resort (7 nights)
                         </li>
                         <li class="flex items-center text-sm text-gray-600">
-                            <i class="fas fa-check text-green-500 mr-2"></i>JCI Hospital Stay (3 nights)
+                            <i class="fas fa-check text-green-500 mr-2"></i>Hospital Stay (3 nights)
                         </li>
                         <li class="flex items-center text-sm text-gray-600">
                             <i class="fas fa-check text-green-500 mr-2"></i>Airport Transfers
@@ -3458,7 +3458,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                 <a href="#" class="hover:text-gold transition">HIPAA Compliance</a>
             </div>
             
-            <p class="text-gray-500 text-xs">© 2024 German Select Healthcare GmbH. All rights reserved.</p>
+            <p class="text-gray-500 text-xs">© 2024 German Select. All rights reserved.</p>
         </div>
     </footer>
     

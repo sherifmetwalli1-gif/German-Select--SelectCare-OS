@@ -76,5 +76,5 @@ describe('pages', () => {
     if (r.status === 200) expect((await r.text()).match(/data-sample/g)?.length).toBe(1)
     else expect(r.status).toBe(404)
   })
-  it.each(['/booking', '/video', '/instant-doctor', '/account', '/ehr', '/doctors'])('%s is real and carries no such note', async (p) => { expect(await (await app.request(p, {}, t.env)).text()).not.toContain('data-sample') })
+  it.each(['/impressum', '/booking', '/video', '/instant-doctor', '/account', '/ehr', '/doctors'])('%s is real and carries no such note', async (p) => { expect(await (await app.request(p, {}, t.env)).text()).not.toContain('data-sample') })
 })

@@ -37,7 +37,7 @@ After conducting a comprehensive audit of the SelectCareOS platform, our world-c
 **Execution Prompt**:
 ```
 Add trust signals to the home page hero section in src/index.tsx:
-1. Add a "Trusted by" banner showing: "✓ JCI Accredited | ✓ German Board Certified | ✓ 2,500+ Successful Surgeries"
+1. Add a "Trusted by" banner showing: "✓ German Board Certified | ✓ 2,500+ Successful Surgeries"
 2. Add a floating testimonial carousel showing 3 recent patient reviews with photos, names (with consent), and star ratings
 3. Add "As Featured In" logos: Medical Tourism Association, German Healthcare Excellence, etc.
 4. Display real-time stats: "4,247 patients treated | 98.7% satisfaction rate | 15+ German surgeons"

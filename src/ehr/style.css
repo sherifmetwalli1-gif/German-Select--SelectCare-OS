@@ -61,3 +61,4 @@ button[aria-pressed=true]{border-color:var(--gold)}dl{margin:0}dt{font-weight:60
 .row input[type=date]{width:auto}select{text-overflow:ellipsis}.grid>*,.field,label,fieldset{min-width:0}
 @media (max-width:640px){.top{gap:6px 10px;padding:8px 12px}.top nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto}.top nav>*{flex:none}.top .lang{margin-left:auto}}
 #manage-link{overflow-wrap:anywhere}
+.legal{text-align:center;padding:8px 12px 24px;font-size:14px}.legal a{color:inherit}@media print{.legal{display:none!important}}

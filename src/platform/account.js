@@ -63,8 +63,8 @@
       b.consultationType === 'telemedicine' && ['confirmed', 'arrived'].includes(b.status) && h('a', { class: 'button main', href: `/video${code ? `#booking=${b.id}.${code}` : `?booking=${b.id}`}` }, L('To the video waiting room')),
       ['requested', 'confirmed', 'arrived'].includes(b.status) && h('button', { class: 'small', onclick: () => more.replaceChildren(...(more.firstChild ? [] : [questionnaire(b, headers, reload)])) }, b.questionnaireAt ? L('Questionnaire: answered, change') : L('Fill in the questionnaire')),
       open && h('button', { class: 'small', onclick: () => calendarFile(b) }, L('Add to calendar')),
-      open && b.visitTypeId && h('button', { class: 'small', onclick: () => move().catch((e) => toast(E(e.message))) }, L('Move')),
-      open && h('button', { class: 'small', onclick: () => confirm(L('Cancel this booking?')) && act('cancel', {}, L('Booking cancelled'))() }, L('Cancel booking'))), more)
+      open && !b.tooLate && b.visitTypeId && h('button', { class: 'small', onclick: () => move().catch((e) => toast(E(e.message))) }, L('Move')),
+      open && !b.tooLate && h('button', { class: 'small', onclick: () => confirm(L('Cancel this booking?')) && act('cancel', {}, L('Booking cancelled'))() }, L('Cancel booking')), open && b.tooLate && h('span', { class: 'mute' }, L('Less than 24 hours are left. Please call us.'))), more)
   }
   function questionnaire(b, headers, reload) {
     const area = (n, t) => [n, t, 'area', 'off', { max: 2000 }], pick = (n, t, c) => [n, t, 'text', 'off', { choices: [['', L('No answer')], ...c] }], yes = [['Ja', L('Yes')], ['Nein', L('No')], ['Weiß nicht', L('I do not know')]]

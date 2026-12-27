@@ -1008,7 +1008,7 @@ export function telemedicineEnhancedPage(c: Context): string {
                             <i class="fas fa-phone-alt"></i>
                         </div>
                         <div class="font-semibold">${t.emergencyLine}</div>
-                        <div class="text-sm opacity-70 mt-1">+49 800 123 4567</div>
+                        <div class="text-sm opacity-70 mt-1">112</div>
                     </div>
                     
                     <div class="quick-connect-card" onclick="connectOnCall()">
@@ -1740,7 +1740,7 @@ export function telemedicineEnhancedPage(c: Context): string {
         }
         
         function callEmergency() {
-            window.location.href = 'tel:+498001234567';
+            window.location.href = 'tel:112';
         }
         
         function openScheduleModal() {

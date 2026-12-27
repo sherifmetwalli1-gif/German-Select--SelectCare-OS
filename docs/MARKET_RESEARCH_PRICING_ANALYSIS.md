@@ -167,7 +167,6 @@ This comprehensive market analysis examines competitive pricing across **WhatCli
 | Component | Turkey Standard | German Select Advantage |
 |-----------|-----------------|-------------------------|
 | Surgeon | Local experienced | **German Board-Certified (Facharzt)** |
-| Hospital | JCI/local | **JCI-Accredited** |
 | Accommodation | 3-7 nights hotel | **7-21 nights resort/villa** |
 | Transfers | Shuttle/taxi | **VIP private/helicopter option** |
 | Follow-up | 1 online consult | **12+ months IoT monitoring + telemedicine** |
@@ -230,7 +229,7 @@ This comprehensive market analysis examines competitive pricing across **WhatCli
 | Turkish Competitor Claim | German Select Counter |
 |--------------------------|----------------------|
 | "Cheapest prices" | "German surgeons at 50% of German prices" |
-| "JCI hospitals" | "JCI + German board certification" |
+| "JCI hospitals" | "German board certification" |
 | "All-inclusive" | "Luxury all-inclusive + 12-month digital follow-up" |
 | "Quick turnaround" | "Extended recovery in therapeutic Red Sea environment" |
 

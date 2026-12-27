@@ -926,14 +926,13 @@ export function getBrandFooter(): string {
          '<h4 class="font-semibold mb-4">Contact</h4>' +
          '<ul class="space-y-2 text-sm text-white/60">' +
          '<li><i class="fas fa-envelope text-gold mr-2"></i>info@germanselect.org</li>' +
-         '<li><i class="fas fa-phone text-gold mr-2"></i>+49 123 456 789</li>' +
+         '<li><i class="fas fa-phone text-gold mr-2"></i>+20 101 7531111</li>' +
          '</ul>' +
          '</div>' +
          '</div>' +
          '<div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">' +
          '<p class="text-sm text-white/40">© ' + year + ' German Select. All rights reserved.</p>' +
          '<div class="flex items-center gap-4">' +
-         '<span class="badge badge-gold text-xs">JCI Accredited</span>' +
          '<span class="badge badge-gold text-xs">German Board Certified</span>' +
          '<span class="badge badge-gold text-xs">GDPR Compliant</span>' +
          '</div>' +

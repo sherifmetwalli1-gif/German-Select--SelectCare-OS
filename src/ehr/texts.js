@@ -709,4 +709,59 @@ minutes must be a whole number from 5 to 480.|Die Dauer muss eine ganze Zahl von
 nationality must be a two-letter country code.|Die Staatsangehörigkeit besteht aus zwei Buchstaben.
 price must be a whole number of euros.|Der Preis muss ein ganzer Eurobetrag sein.
 validTo is before validFrom.|„Gültig bis“ liegt vor „Gültig ab“.
+VIP: always restricted, and nothing goes to the health information exchange|VIP: immer eingeschränkt, und nichts geht in den elektronischen Datenaustausch
+Data protection|Datenschutz
+Data given to others|Weitergabe an Dritte
+Record here when data leaves the clinic for another reason than treatment, payment or running the clinic, for example to an authority. Entries cannot be changed.|Tragen Sie hier ein, wenn Daten aus einem anderen Grund als Behandlung, Abrechnung oder Praxisbetrieb weitergegeben werden, zum Beispiel an eine Behörde. Einträge können nicht geändert werden.
+Nothing recorded in the last six years.|In den letzten sechs Jahren nichts eingetragen.
+Recipient|Empfänger
+What was shared|Was wurde weitergegeben
+Purpose|Zweck
+Show list|Liste anzeigen
+Add entry|Eintrag hinzufügen
+Overdue|Überfällig
+OK|In Ordnung
+To do|Offen
+Proof of the regular duties under the HIPAA Security Rule. Entries cannot be changed or deleted. This page alone does not make the clinic compliant.|Nachweise der regelmäßigen Pflichten nach der HIPAA Security Rule. Einträge können nicht geändert oder gelöscht werden. Diese Seite allein macht die Praxis nicht konform.
+Checked by the system|Vom System geprüft
+Access log is unchanged|Zugriffsprotokoll ist unverändert
+Access log has a second copy|Zugriffsprotokoll hat eine zweite Kopie
+Everyone uses two-step login|Alle nutzen die Zwei-Schritt-Anmeldung
+All emergency access is reviewed|Alle Notfallzugriffe sind geprüft
+No account unused for 90 days|Kein Konto seit 90 Tagen ungenutzt
+Security incidents|Sicherheitsvorfälle
+No incidents recorded.|Keine Vorfälle eingetragen.
+Record incident|Vorfall eintragen
+Regular duties|Regelmäßige Pflichten
+last on {0}, next by {1}|zuletzt am {0}, wieder bis {1}
+every {0} days|alle {0} Tage
+Entries ({0})|Einträge ({0})
+Security officer named|Verantwortliche Person benannt
+Write down who is responsible.|Halten Sie fest, wer verantwortlich ist.
+Risk analysis|Risikoanalyse
+What could happen to patient data, and how likely is it?|Was könnte mit Patientendaten passieren, und wie wahrscheinlich ist das?
+Measures against the risks|Maßnahmen gegen die Risiken
+What was done about each risk?|Was wurde gegen jedes Risiko getan?
+Written rules|Schriftliche Regeln
+Access, passwords, devices, leaving staff and sanctions.|Zugriff, Passwörter, Geräte, ausscheidende Mitarbeitende und Konsequenzen.
+Staff training|Schulung des Teams
+Who was trained, and on what?|Wer wurde wozu geschult?
+Contracts with service providers|Verträge mit Dienstleistern
+Hosting, email, video relay: is there a signed contract for each?|Hosting, E-Mail, Video-Relay: Gibt es für jeden einen unterschriebenen Vertrag?
+Access log checked|Zugriffsprotokoll geprüft
+Look for access without a reason and for failed logins.|Achten Sie auf Zugriffe ohne Anlass und auf Fehlanmeldungen.
+Staff access checked|Zugänge des Teams geprüft
+Does everyone still need their account and role?|Brauchen alle noch ihr Konto und ihre Rolle?
+Backup restored as a test|Sicherung testweise zurückgespielt
+Which backup, and was the data complete?|Welche Sicherung, und waren die Daten vollständig?
+Emergency plan|Notfallplan
+How does the clinic work when the system is down?|Wie arbeitet die Praxis, wenn das System ausfällt?
+Yearly evaluation|Jährliche Bewertung
+Do the rules still fit the way you work?|Passen die Regeln noch zur Arbeitsweise?
+Security incident|Sicherheitsvorfall
+What happened, who was affected, what was done, who was informed?|Was ist passiert, wer war betroffen, was wurde getan, wer wurde informiert?
+Compliance|Nachweise Datenschutz
+Disclosure|Weitergabe an Dritte
+Disclosures|Weitergaben an Dritte
+Nothing recorded yet|Noch nichts eingetragen
 `.split('\n').filter(Boolean).map((l) => l.replace(/\\n/g, '\n').split('|'))) }

@@ -148,13 +148,15 @@ export function patientRoutes() {
 
   // --- Bookings ---
 
+  /** Patients can move or cancel online until 24 hours before. After that they have to call. */
+  const tooLate = (b: Row, country: string) => `${b.date} ${b.time}` < localAt(country, Date.now() + 24 * HOUR)
   const show = async (c: Ctx, b: Row) => {
     const { name, email, phone, notes } = JSON.parse(await c.get('vault').open('booking:' + b.id, b.details)), d = doctorById(b.doctor_id)
-    const place = b.consultation_type === 'onsite' ? (await clinic(c)).name : ''
+    const f = await clinic(c), place = b.consultation_type === 'onsite' ? f.name : ''
     return {
       id: b.id, doctorId: b.doctor_id, doctorName: b.doctor_name, doctorSpecialization: d?.specialization ?? '', location: place, visitTypeId: b.visit_type_id, visitName: b.visit_name,
       date: b.date, time: b.time, end: b.end_time, duration: lengthOf(b), consultationType: b.consultation_type, price: b.price, currency: b.currency, status: b.status,
-      patientName: name, patientEmail: email, patientPhone: phone, notes, questionnaireAt: b.questionnaire_at ?? null,
+      patientName: name, patientEmail: email, patientPhone: phone, notes, questionnaireAt: b.questionnaire_at ?? null, tooLate: tooLate(b, f.country),
     }
   }
   const visitType = async (c: Ctx, facility: string, id: unknown) => {
@@ -190,7 +192,7 @@ export function patientRoutes() {
   const changeable = (b: Row, country: string) => {
     if (b.status === 'cancelled') throw new ApiError(409, 'cancelled', 'This booking is already cancelled.')
     if (!['requested', 'confirmed'].includes(b.status)) throw new ApiError(409, 'closed', 'This appointment can no longer be changed.')
-    if (`${b.date} ${b.time}` < localAt(country, Date.now() + 24 * HOUR)) throw new ApiError(409, 'too_late', 'Less than 24 hours are left. Please call us.')
+    if (tooLate(b, country)) throw new ApiError(409, 'too_late', 'Less than 24 hours are left. Please call us.')
   }
 
   /** What can be booked: only doctors who have set their hours. */

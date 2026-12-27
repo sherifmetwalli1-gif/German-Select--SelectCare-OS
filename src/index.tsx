@@ -23,6 +23,7 @@ import { DOCTORS } from './platform/doctors'
 import { patientRoutes } from './platform/patients'
 import { freeSlots } from './platform/schedule'
 import { accountPage, bookingPage, videoPage } from './pages/account'
+import { impressumPage } from './pages/impressum'
 
 // Types
 type Bindings = {
@@ -89,7 +90,6 @@ const CARE_PACKAGES = [
     surgeryType: 'bariatric',
     features: [
       'German Board-Certified Surgeon',
-      'JCI-Certified Facility',
       '2 Nights Hospital Stay',
       '3 Nights Resort Recovery',
       '4-Star Accommodation',
@@ -628,7 +628,7 @@ const AESTHETIC_PACKAGES = [
     accommodation: '4-Star Beachfront',
     targetMarket: 'European females 25-45',
     proceduresIncluded: ['Rhinoplasty OR Breast Aug/Lift', 'Post-op care', 'Recovery spa treatments'],
-    features: ['German Board-Certified Surgeon', 'JCI Hospital', '2-3 Nights Hospital Stay', 'Beachfront Recovery', 'Daily Spa', 'Airport VIP Transfer', 'Nutritionist Meals'],
+    features: ['German Board-Certified Surgeon', '2-3 Nights Hospital Stay', 'Beachfront Recovery', 'Daily Spa', 'Airport VIP Transfer', 'Nutritionist Meals'],
     popular: true
   },
   {
@@ -2581,7 +2581,7 @@ app.get('/api/pricing', (c) => {
     success: true, 
     data: categories,
     summary,
-    note: 'Prices in EUR. German Select includes German board-certified surgeons, JCI hospital, Red Sea recovery, and 12+ months digital follow-up.'
+    note: 'Prices in EUR. German Select includes German board-certified surgeons, Red Sea recovery, and 12+ months digital follow-up.'
   })
 })
 
@@ -7014,6 +7014,8 @@ app.route('/api/notifications', notificationsRouter)
 app.route('/api/ehr', ehrRoutes)
 app.get('/ehr', ehrPage)
 app.get('/account', accountPage)
+app.get('/impressum', impressumPage)
+app.get('/imprint', (c) => c.redirect('/impressum?lang=en'))
 
 // Retreats & Hotels Page Routes
 app.get('/retreats', (c) => c.html(retreatsHotelsPage(c)))

@@ -363,10 +363,6 @@ export function doctorsPage(c: Context): string {
                         <i class="fas fa-shield-alt"></i>
                         <span class="font-semibold text-sm">German Medical Standards</span>
                     </div>
-                    <div class="badge-medical backdrop-blur-sm px-5 py-2 rounded-full text-white inline-flex items-center space-x-2">
-                        <i class="fas fa-hospital"></i>
-                        <span class="font-semibold text-sm">JCI Accredited</span>
-                    </div>
                     <div class="badge-premium backdrop-blur-sm px-5 py-2 rounded-full inline-flex items-center space-x-2">
                         <i class="fas fa-star"></i>
                         <span class="font-semibold text-sm">5-Star Care</span>
@@ -494,9 +490,9 @@ export function doctorsPage(c: Context): string {
                 <div>
                     <h4 class="font-bold mb-4 text-white">Contact</h4>
                     <ul class="space-y-2 text-white/70 text-sm">
-                        <li><i class="fas fa-phone mr-2"></i>+49 123 456 789</li>
-                        <li><i class="fas fa-envelope mr-2"></i>info@selectcareos.com</li>
-                        <li><i class="fas fa-map-marker-alt mr-2"></i>Munich, Germany</li>
+                        <li><i class="fas fa-phone mr-2"></i>+20 101 7531111</li>
+                        <li><i class="fas fa-envelope mr-2"></i>info@germanselect.org</li>
+                        <li><i class="fas fa-map-marker-alt mr-2"></i>Hurghada, Egypt</li>
                     </ul>
                 </div>
             </div>

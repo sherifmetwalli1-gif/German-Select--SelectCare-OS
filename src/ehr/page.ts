@@ -18,6 +18,6 @@ export function ehrPage(c: Context<any>) {
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><title>Clinical record | SelectCare OS</title>
 <style nonce="${nonce}">${css}</style>
-</head><body><div id="app"></div><div id="toast" role="status" aria-live="polite"></div>
+</head><body><div id="app"></div><footer class="legal"><a href="/impressum">Impressum</a></footer><div id="toast" role="status" aria-live="polite"></div>
 <script nonce="${nonce}">${[ui, texts, call, client].join('\n;\n')}</script></body></html>`)
 }

@@ -45,7 +45,6 @@ export const CARE_PACKAGES: CarePackage[] = [
     surgeryType: 'bariatric',
     features: [
       'German Board-Certified Surgeon',
-      'JCI-Certified Facility',
       '2 Nights Hospital Stay',
       '3 Nights Resort Recovery',
       '4-Star Accommodation',
@@ -77,7 +76,6 @@ export const CARE_PACKAGES: CarePackage[] = [
     surgeryType: 'aesthetic',
     features: [
       'German Board-Certified Surgeon',
-      'JCI-Certified Facility',
       '2 Nights Hospital Stay',
       '5 Nights Luxury Resort',
       '5-Star Accommodation',
