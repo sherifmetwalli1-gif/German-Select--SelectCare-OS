@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { commit } from './audit'
 import { entry, need, openPatient, save, type Ctx, type Env } from './context'
-import { ApiError, ago, all, bad, dateField, insert, must, now, ok, oneOf, readBody, text, uuid, type Row, type Secrets } from './http'
+import { ApiError, ago, all, bad, dateField, insert, must, now, ok, oneOf, readBody, readLimited, text, uuid, type Row, type Secrets } from './http'
 import { can } from './rules'
 import { NOTE_SECTIONS, OTHER, compare, readAnswer, redact } from './scribe-check'
 
@@ -86,28 +86,13 @@ async function ask(c: Ctx, url: string, key: string, body: BodyInit, json: boole
   try {
     const r = await fetch(url, { method: 'POST', redirect: 'manual', signal: stop.signal, body, headers: { Authorization: `Bearer ${key}`, Accept: 'application/json', ...(json ? { 'Content-Type': 'application/json' } : {}) } })
     if (r.status !== 200 || !r.body) { await r.body?.cancel().catch(() => {}); throw new ApiError(502, 'service_failed', 'The service refused the request. Your text is unchanged.') }
-    return JSON.parse(new TextDecoder().decode(await readLimited(r.body, 1024 * 1024)))
+    return JSON.parse(new TextDecoder().decode(await readLimited(r.body, 1024 * 1024, 'The answer is too large.')))
   } catch (err) {
     if (stop.signal.aborted) throw new ApiError(504, 'service_timeout', 'The service did not answer in time. Your text is unchanged.')
     if (err instanceof ApiError && err.code !== 'too_large') throw err
     if (err instanceof SyntaxError || err instanceof ApiError) throw new ApiError(502, 'service_answer', 'The service gave an unusable answer. Your text is unchanged.')
     throw new ApiError(502, 'service_failed', 'The service cannot be reached. Your text is unchanged.')
   } finally { clearTimeout(timer) }
-}
-async function readLimited(stream: ReadableStream<Uint8Array>, max: number): Promise<Uint8Array> {
-  const reader = stream.getReader(), parts: Uint8Array[] = []
-  let size = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    size += value.byteLength
-    if (size > max) { await reader.cancel().catch(() => {}); throw new ApiError(413, 'too_large', 'The recording is too large.') }
-    parts.push(value)
-  }
-  const out = new Uint8Array(size)
-  let at = 0
-  for (const x of parts) { out.set(x, at); at += x.byteLength }
-  return out
 }
 const used = (c: Ctx, draft: Row, service: Service) => c.env.DB.prepare("UPDATE ehr_note_drafts SET aid = CASE WHEN aid = '' THEN ?1 WHEN instr(aid, ?1) THEN aid ELSE aid || ',' || ?1 END WHERE id = ?2").bind(service, draft.id)
 
@@ -219,7 +204,7 @@ scribeRoutes.post('/patients/:id/scribe/speech', async (c) => {
   const withdrawn = consent && await c.env.DB.prepare("SELECT 1 FROM ehr_consents WHERE patient_id = ? AND type = 'recording' AND status = 'withdrawn' AND recorded_at >= ?").bind(a.p.id, consent.recorded_at).first()
   if (!consent || withdrawn) throw new ApiError(409, 'consent_needed', 'Record only after everyone in the room has agreed.')
   if (Number(c.req.header('Content-Length') ?? 0) > MAX_AUDIO) throw new ApiError(413, 'too_large', 'The recording is too large.')
-  const audio = c.req.raw.body ? await readLimited(c.req.raw.body, MAX_AUDIO) : new Uint8Array()
+  const audio = c.req.raw.body ? await readLimited(c.req.raw.body, MAX_AUDIO, 'The recording is too large.') : new Uint8Array()
   if (audio.byteLength < 200 || !kind.is(audio)) throw bad('The recording is empty or damaged.')
 
   await save(c, a, [], 'send', 'speech_service', draft.id, `${Math.ceil(audio.byteLength / 1024)} KB audio to ${e.host}`)

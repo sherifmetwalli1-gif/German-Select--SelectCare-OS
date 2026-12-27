@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare'
+import type { FileStore } from '../src/ehr/http'
 import app from '../src/index'
 import { codeAt, stepNow } from '../src/ehr/totp'
 
@@ -10,25 +11,25 @@ export const BOOTSTRAP = 'bootstrap-token-for-tests'
 export const PASSWORD = 'correct horse battery'
 
 async function cloudflare() {
-  const mf = new Miniflare(convertV4MiniflareOptions({ modules: true, script: 'export default {}', compatibilityDate: '2024-01-01', d1Databases: ['DB'], kvNamespaces: ['KV'] }))
+  const mf = new Miniflare(convertV4MiniflareOptions({ modules: true, script: 'export default {}', compatibilityDate: '2024-01-01', d1Databases: ['DB'], kvNamespaces: ['KV'], r2Buckets: ['FILES'] }))
   const DB = (await mf.getD1Database('DB')) as unknown as D1Database
   const sql = (readdirSync('migrations') as string[]).filter((f) => /^\d{4}_.*\.sql$/.test(f) && f > '0002').sort().map((f) => readFileSync(`migrations/${f}`, 'utf8')).join('\n').replace(/--.*$/gm, '') as string
   await DB.batch(sql.split(/;\s*\n/).map((s) => s.trim()).filter(Boolean).map((s) => DB.prepare(s)))
 
   const KV = (await mf.getKVNamespace('KV')) as unknown as KVNamespace
-  return { mf, DB, KV }
+  return { mf, DB, KV, FILES: (await mf.getR2Bucket('FILES')) as unknown as FileStore }
 }
 /** The database used on ordinary servers (docs/HOSTINGER.md): TEST_DB=sqlite npm run test:unit */
 async function ownServer() {
-  const { openDatabase, migrate } = await import('../src/server/d1'), { files } = await import('../src/server/node'), db = openDatabase(':memory:')
+  const { openDatabase, migrate } = await import('../src/server/d1'), { files, fileStore } = await import('../src/server/node'), db = openDatabase(':memory:')
   migrate(db, 'migrations', ':memory:')
-  return { mf: { dispose: async () => db.close() }, DB: db.d1, KV: files(mkdtempSync(`${tmpdir()}/selectcare-`)) }
+  return { mf: { dispose: async () => db.close() }, DB: db.d1, KV: files(mkdtempSync(`${tmpdir()}/selectcare-`)), FILES: fileStore(mkdtempSync(`${tmpdir()}/selectcare-`)) }
 }
 
 export async function setup(facility: Record<string, unknown> = {}) {
-  const { mf, DB, KV } = process.env.TEST_DB === 'sqlite' ? await ownServer() : await cloudflare()
+  const { mf, DB, KV, FILES } = process.env.TEST_DB === 'sqlite' ? await ownServer() : await cloudflare()
   // The whole app, so that the tests also pass through its access rules.
-  const env: any = { DB, JWT_SECRET: SECRET, DATA_KEY, EHR_BOOTSTRAP_TOKEN: BOOTSTRAP }
+  const env: any = { DB, JWT_SECRET: SECRET, DATA_KEY, EHR_BOOTSTRAP_TOKEN: BOOTSTRAP, FILES }
 
   /** One signed-in browser. */
   function client(cookie = '', base = '/api/ehr') {
@@ -70,7 +71,7 @@ export async function setup(facility: Record<string, unknown> = {}) {
     await c.post('/auth/login', { email, password: PASSWORD })
     return Object.assign(c, { id: r.data.id as string, email, ...(await enrol(c)) })
   }
-  return { mf, DB, KV, app, env, client, patient, enrol, signIn, admin: Object.assign(admin, adminCodes), member }
+  return { mf, DB, KV, FILES, app, env, client, patient, enrol, signIn, admin: Object.assign(admin, adminCodes), member }
 }
 
 let n = 0

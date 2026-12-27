@@ -1131,4 +1131,77 @@ open {0}|offen {0}
 {0}. Expense|{0}. Auslage
 {0}. GOÄ {1}|{0}. GOÄ {1}
 {0}. Own service|{0}. Eigene Leistung
+Report or letter|Befund oder Arztbrief
+Laboratory report|Laborbefund
+X-ray, CT, MRI, ultrasound|Röntgen, CT, MRT, Ultraschall
+Clinical photo|Klinisches Foto
+Signed consent form|Unterschriebene Einwilligung
+Identity or insurance document|Ausweis- oder Versicherungsdokument
+Other document|Anderes Dokument
+This file cannot be shown. Sign in again or download it.|Diese Datei kann nicht angezeigt werden. Melden Sie sich neu an oder laden Sie sie herunter.
+Smaller|Kleiner
+Larger|Größer
+Rotate|Drehen
+Open in a new window|In neuem Fenster öffnen
+Close|Schließen
+File storage is not set up on this server.|Auf diesem Server ist kein Dateispeicher eingerichtet.
+Download|Herunterladen
+Dated {0}|Datiert {0}
+added by {0}, {1}|hinzugefügt von {0}, {1}
+No files yet.|Noch keine Dateien.
+Title|Titel
+Date of the document|Datum des Dokuments
+Add to the record|Zur Akte hinzufügen
+Choose a file first.|Wählen Sie zuerst eine Datei aus.
+Only PDF, JPEG, PNG, WebP and DICOM files can be stored.|Nur PDF-, JPEG-, PNG-, WebP- und DICOM-Dateien können gespeichert werden.
+The file is too large (maximum 25 MB).|Die Datei ist zu groß (höchstens 25 MB).
+The file is empty, damaged or of another type than its name says.|Die Datei ist leer, beschädigt oder hat einen anderen Typ, als ihr Name sagt.
+The content of this file is missing. Please tell the administrator.|Der Inhalt dieser Datei fehlt. Bitte informieren Sie die Administration.
+{0} of {1} files are stored. The rest is still selected: {2}|{0} von {1} Dateien sind gespeichert. Der Rest ist noch ausgewählt: {2}
+No consent to photographs is recorded. Record it under Privacy first.|Es ist keine Einwilligung in Fotos erfasst. Erfassen Sie sie zuerst unter Datenschutz.
+Files (PDF, JPEG, PNG, WebP, DICOM, up to 25 MB each) *|Dateien (PDF, JPEG, PNG, WebP, DICOM, je höchstens 25 MB) *
+Add files|Dateien hinzufügen
+On a phone or tablet you can take a photo of a document directly.|Am Handy oder Tablet können Sie ein Dokument direkt fotografieren.
+Files|Dateien
+You can add documents. Doctors and nurses can open them.|Sie können Dokumente hinzufügen. Öffnen können sie nur Ärzte und Pflegekräfte.
+Check-up|Kontrolle
+Phone call|Anruf
+Waiting for a result|Befund ausstehend
+Missing document|Fehlendes Dokument
+Whoever has time|Wer Zeit hat
+For whoever has time|Für alle, die Zeit haben
+For {0}|Für {0}
+entered by {0}|eingetragen von {0}
+Result (optional)|Ergebnis (optional)
+Mark as done|Als erledigt markieren
+Due on|Fällig am
+Cancel follow-up|Wiedervorlage absagen
+No follow-ups.|Keine Wiedervorlagen.
+What has to happen|Was zu tun ist
+Repeat|Wiederholen
+Once|Einmal
+Every month|Jeden Monat
+Every 3 months|Alle 3 Monate
+Every 6 months|Alle 6 Monate
+Every year|Jedes Jahr
+How many dates|Anzahl der Termine
+Reception may see and finish it. Write nothing medical here.|Der Empfang darf sie sehen und erledigen. Schreiben Sie hier nichts Medizinisches.
+New follow-up|Neue Wiedervorlage
+Follow-ups|Wiedervorlagen
+Due|Fällig
+Later|Später
+Closed|Abgeschlossen
+New follow-ups are entered in the patient record.|Neue Wiedervorlagen werden in der Patientenakte eingetragen.
+Nothing is due.|Nichts ist fällig.
+No entries.|Keine Einträge.
+Follow-ups due ({0})|Fällige Wiedervorlagen ({0})
+Show all|Alle anzeigen
+Responsible|Zuständig
+NHS number|NHS-Nummer
+This colleague cannot open this follow-up.|Diese Person kann diese Wiedervorlage nicht öffnen.
+The due date is in the past.|Das Fälligkeitsdatum liegt in der Vergangenheit.
+The due date is more than ten years away.|Das Fälligkeitsdatum liegt mehr als zehn Jahre in der Zukunft.
+Repeat at most 12 times, at most 24 months apart.|Höchstens 12 Wiederholungen im Abstand von höchstens 24 Monaten.
+Say how many months lie between the dates.|Geben Sie an, wie viele Monate zwischen den Terminen liegen.
+This follow-up is already closed.|Diese Wiedervorlage ist bereits abgeschlossen.
 `.split('\n').filter(Boolean).map((l) => l.replace(/\\n/g, '\n').split('|'))) }

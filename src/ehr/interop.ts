@@ -28,6 +28,7 @@ const ID_SYSTEMS: Record<string, { code: string; text: string }> = {
   egypt_national_id: { code: 'NI', text: 'Egyptian National ID' },
   passport: { code: 'PPN', text: 'Passport' },
   de_insurance_no: { code: 'SN', text: 'Krankenversichertennummer' },
+  nhs_number: { code: 'NH', text: 'NHS number' },
 }
 const LOINC = 'http://loinc.org'
 const CLASS: Record<string, [string, string]> = {

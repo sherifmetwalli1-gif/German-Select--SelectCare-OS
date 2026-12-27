@@ -26,7 +26,7 @@ export const can = (role: Role, p: Permission): boolean => PERMISSIONS[role]?.in
 
 // --- Identifiers ------------------------------------------------------------
 
-export const IDENTIFIER_TYPES = ['emirates_id', 'passport', 'egypt_national_id', 'de_insurance_no'] as const
+export const IDENTIFIER_TYPES = ['emirates_id', 'passport', 'egypt_national_id', 'de_insurance_no', 'nhs_number'] as const
 export type IdentifierType = (typeof IDENTIFIER_TYPES)[number]
 
 /** Returns the normalised value, or null if the format is wrong. */
@@ -37,8 +37,15 @@ export function normaliseIdentifier(type: IdentifierType, raw: string): string |
     passport: /^[A-Z0-9]{5,15}$/,
     egypt_national_id: /^[23]\d{13}$/,
     de_insurance_no: /^[A-Z]\d{9}$/,
+    nhs_number: /^\d{10}$/,
   }
-  return formats[type].test(v) ? v : null
+  return formats[type].test(v) && (type !== 'nhs_number' || nhsCheckDigit(v)) ? v : null
+}
+
+/** Modulus 11, https://www.datadictionary.nhs.uk/attributes/nhs_number.html */
+function nhsCheckDigit(v: string): boolean {
+  const rest = 11 - ([...v.slice(0, 9)].reduce((sum, d, i) => sum + Number(d) * (10 - i), 0) % 11)
+  return rest !== 10 && (rest === 11 ? 0 : rest) === Number(v[9])
 }
 
 export const isIcd10 = (code: string): boolean => /^[A-Z]\d[0-9A-Z](\.[0-9A-Z]{1,4})?$/.test(code)

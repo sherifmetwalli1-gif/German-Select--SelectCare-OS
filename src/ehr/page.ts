@@ -1,5 +1,6 @@
 import type { Context } from 'hono'
 import billing from './billing-ui.js?raw'
+import care from './care-client.js?raw'
 import client from './client.js?raw'
 import css from './style.css?raw'
 import texts from './texts.js?raw'
@@ -11,7 +12,7 @@ import ui from '../platform/ui.js?raw'
 export function ehrPage(c: Context<any>) {
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))))
   c.header('Content-Security-Policy', [
-    "default-src 'none'", `script-src 'nonce-${nonce}'`, `style-src 'nonce-${nonce}'`, "img-src 'self'", "connect-src 'self'", "media-src 'self' blob: mediastream:",
+    "default-src 'none'", `script-src 'nonce-${nonce}'`, `style-src 'nonce-${nonce}'`, "img-src 'self'", "frame-src 'self'", "connect-src 'self'", "media-src 'self' blob: mediastream:",
     "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
   ].join('; '))
   c.header('Cache-Control', 'no-store')
@@ -21,5 +22,5 @@ export function ehrPage(c: Context<any>) {
 <meta name="robots" content="noindex"><title>Clinical record | SelectCare OS</title>
 <style nonce="${nonce}">${css}</style>
 </head><body><div id="app"></div><footer class="legal"><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a></footer><div id="toast" role="status" aria-live="polite"></div>
-<script nonce="${nonce}">${[ui, texts, call, scribe, billing, client].join('\n;\n')}</script></body></html>`)
+<script nonce="${nonce}">${[ui, texts, call, scribe, billing, care, client].join('\n;\n')}</script></body></html>`)
 }

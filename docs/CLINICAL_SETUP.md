@@ -139,6 +139,7 @@ The relay sees internet addresses but cannot decrypt the call. Without it, calls
 
 ## 9. Optional
 
+- `FILES` (R2 bucket binding): holds the encrypted patient files. Create the bucket with the EU jurisdiction (`npx wrangler r2 bucket create <name> --jurisdiction eu`). Without it the app works, but files cannot be stored. Not needed on a server of your own: there it is the folder `files` in `DATA_DIR`.
 - `KV` (KV namespace binding): keeps a second copy of the access log fingerprint, so that a shortened log is noticed.
 
 ## 7. Writing aids for notes

@@ -8,6 +8,9 @@ export interface Vault {
   /** Encrypts. `place` names the row, so a value copied to another row no longer opens. */
   seal(place: string, plain: string): Promise<string>
   open(place: string, stored: string): Promise<string>
+  /** The same for files: nonce and ciphertext in one piece. */
+  sealBytes(place: string, plain: Uint8Array): Promise<Uint8Array>
+  openBytes(place: string, stored: Uint8Array): Promise<Uint8Array>
   /** Keyed hash for lookups. Same input, same output, but useless without the key. */
   blind(kind: string, plain: string): Promise<string>
 }
@@ -39,6 +42,16 @@ async function build(key: string): Promise<Vault> {
       if (!stored.startsWith(PREFIX)) return stored
       const [, iv, data] = stored.split('.')
       return dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv), additionalData: enc.encode(place) }, aes, unb64(data)))
+    },
+    async sealBytes(place, plain) {
+      const iv = crypto.getRandomValues(new Uint8Array(12))
+      const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(place) }, aes, plain as BufferSource))
+      const out = new Uint8Array(12 + data.length)
+      out.set(iv); out.set(data, 12)
+      return out
+    },
+    async openBytes(place, stored) {
+      return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: stored.slice(0, 12), additionalData: enc.encode(place) }, aes, stored.slice(12)))
     },
     async blind(kind, plain) {
       return b64(new Uint8Array(await crypto.subtle.sign('HMAC', mac, enc.encode(kind + '\0' + plain))))

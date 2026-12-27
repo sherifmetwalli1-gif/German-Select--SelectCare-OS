@@ -3,7 +3,7 @@ import { DOCTORS } from './doctors'
 
 /** The calendar. All dates and times are the clinic's local ones, kept as text ("2027-03-28", "09:30"). */
 
-const ZONES: Record<string, string> = { DE: 'Europe/Berlin', AE: 'Asia/Dubai', EG: 'Africa/Cairo' }
+const ZONES: Record<string, string> = { DE: 'Europe/Berlin', AE: 'Asia/Dubai', EG: 'Africa/Cairo', GB: 'Europe/London' }
 /** "2027-03-28 09:30" at the clinic. Comparing these as text gets summer time right without any arithmetic. */
 export const localAt = (country: string, at = Date.now()) =>
   new Intl.DateTimeFormat('sv-SE', { timeZone: ZONES[country] ?? ZONES.DE, dateStyle: 'short', timeStyle: 'short' }).format(at)

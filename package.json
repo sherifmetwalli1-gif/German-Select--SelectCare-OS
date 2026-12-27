@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "npm run build:css && vite",
     "dev:sandbox": "wrangler pages dev dist --ip 0.0.0.0 --port 3000",
-    "dev:ehr": "npm run build && npm run db:local && wrangler pages dev dist --port 3000 --d1 DB=selectcareos-local",
+    "dev:ehr": "npm run build && npm run db:local && wrangler pages dev dist --port 3000 --d1 DB=selectcareos-local --r2 FILES",
     "db:local": "wrangler d1 migrations apply selectcareos-local --local --config wrangler.local.jsonc",
     "build:node": "npm run build && vite build --config vite.node.config.ts",
     "start:node": "node dist-node/server.js",

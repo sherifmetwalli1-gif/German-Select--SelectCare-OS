@@ -35,6 +35,8 @@ export const LEGAL = {
   privacyOfficer: null as string | null,
   /** Representative in the EU, needed by most companies outside the EU that offer services there (Art. 27). Use '' if not needed. */
   euRepresentative: null as string | null,
+  /** The same for the United Kingdom (Art. 27 UK GDPR). Use '' if not needed. */
+  ukRepresentative: null as string | null,
   /** How long bookings are kept, as decided by the clinic. */
   retention: null as string | null,
 }

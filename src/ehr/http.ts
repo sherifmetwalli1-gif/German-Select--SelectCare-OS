@@ -4,6 +4,12 @@ import { isDate } from './rules'
 
 export type Row = Record<string, any>
 
+export interface FileStore {
+  put(key: string, value: Uint8Array): Promise<unknown>
+  get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null>
+  delete(key: string): Promise<void>
+}
+
 export interface Secrets {
   DB: D1Database
   JWT_SECRET: string
@@ -12,6 +18,8 @@ export interface Secrets {
   EHR_BOOTSTRAP_TOKEN?: string
   /** Second place for the access-log fingerprint. */
   KV?: KVNamespace
+  /** Encrypted patient files: a folder on an own server, R2 on Cloudflare. Without it, files are switched off. */
+  FILES?: FileStore
   /** Relay (coturn) for video calls, e.g. "turn:turn.example.de:3478,turns:turn.example.de:5349". */
   TURN_URLS?: string
   TURN_SECRET?: string
@@ -55,8 +63,25 @@ export function requireSetup(env: Partial<Secrets> | undefined) {
 export function requireJson(c: Context<any>) {
   // A recording. Like JSON, other sites cannot send audio types without permission.
   if (/\/ehr\/patients\/[^/]+\/scribe\/speech$/.test(c.req.path) && c.req.header('Content-Type')?.startsWith('audio/')) return
+  if (/\/ehr\/patients\/[^/]+\/files$/.test(c.req.path) && /^(application\/(pdf|dicom)|image\/(jpeg|png|webp))$/.test(c.req.header('Content-Type') ?? '')) return
   // Other sites cannot send JSON here without permission, so this also stops forged form posts.
   if (c.req.method !== 'GET' && !c.req.header('Content-Type')?.startsWith('application/json')) throw new ApiError(415, 'json_required', 'Send JSON.')
+}
+
+export async function readLimited(stream: ReadableStream<Uint8Array>, max: number, message: string): Promise<Uint8Array> {
+  const reader = stream.getReader(), parts: Uint8Array[] = []
+  let size = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > max) { await reader.cancel().catch(() => {}); throw new ApiError(413, 'too_large', message) }
+    parts.push(value)
+  }
+  const out = new Uint8Array(size)
+  let at = 0
+  for (const x of parts) { out.set(x, at); at += x.byteLength }
+  return out
 }
 
 export async function readBody(c: Context<any>): Promise<Row> {

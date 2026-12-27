@@ -3,7 +3,7 @@
   const { L, E, h, toast, languages, locale, day, copy } = UI
   UI.begin(EHR_TEXTS)
   const root = document.getElementById('app')
-  let me = null, staff = [], tab = 'overview', bills = null
+  let me = null, staff = [], tab = 'overview', bills = null, care = null
 
   const can = (p) => me.permissions.includes(p)
   const when = (s) => (s ? new Date(s).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' }) : '')
@@ -126,7 +126,7 @@
       h('header', { class: 'top' },
         h('img', { src: '/static/images/brand/german-select-emblem.png', alt: 'German Select' }),
         h('nav', { class: 'row', 'aria-label': L('Main') },
-          nav('work', L('My work'), worklist, can('clinical:read')), nav('patients', L('Patients'), () => patients(), can('patient:read')),
+          nav('work', L('My work'), worklist, can('clinical:read')), nav('patients', L('Patients'), () => patients(), can('patient:read')), nav('followups', L('Follow-ups'), () => care.page(), can('patient:read')),
           nav('bookings', L('Calendar'), () => bookings(), can('patient:read')), nav('waitlist', L('Waiting list'), waitlist, can('patient:read')), nav('connect', L('Video'), connect, can('prescribe')),
           nav('billing', L('Invoices'), () => bills.overview(), can('billing:pay') || can('billing:totals')),
           nav('texts', L('Text modules'), textModules, can('clinical:write')), nav('recall', L('Batch recall'), recall, can('clinical:read')), nav('exchange', L('Exchange'), exchange, can('hie:read') && !!me.hie),
@@ -143,6 +143,7 @@
     staff = await api('/staff')
     await SCRIBE.begin({ api, guard, form, card, tag, when, nice, can, expand, inCall: () => !!live }, me.id)
     bills = createBilling({ me, api, guard, form, table, cells, card, fold, tag, empty, can, shell, patient, newTab: (t) => { tab = t } })
+    care = createCare({ api, guard, form, card, fold, tag, empty, can, when, shell, patient, staff: () => staff, newTab: (t) => { tab = t } })
     await (can('clinical:read') ? worklist() : can('patient:read') ? patients() : audit())
   }
 
@@ -152,6 +153,7 @@
     const w = await api('/worklist'), unfinished = can('clinical:write') && await SCRIBE.waiting((r) => open(r, 'notes'))
     shell('work', h('h1', {}, L('My work')), h('p', { class: 'mute' }, L('Everything here is waiting for you.')),
       card(L`Results to review (${w.results.length})`, w.results.length ? table([L('Patient'), L('Order'), L('Received'), '', ''], w.results.map((r) => cells(fullName(r), r.description, when(r.resulted_at), r.has_critical ? tag(L('Critical'), 'bad') : '', open(r, 'orders')))) : empty(L('No results waiting.'))),
+      care.dueCard(w.followUps),
       card(L`Open visits (${w.visits.length})`, w.visits.length ? table([L('Patient'), L('Visit'), L('Reason'), L('Started'), ''], w.visits.map((r) => cells(fullName(r), nice(r.type), r.reason, when(r.started_at), open(r, 'overview')))) : empty(L('No open visits.'))),
       card(L`Unsigned notes (${w.notes.length})`, w.notes.length ? table([L('Patient'), L('Note'), L('Last saved'), ''], w.notes.map((r) => cells(fullName(r), nice(r.type), when(r.updated_at), open(r, 'notes')))) : empty(L('All notes are signed.'))), unfinished)
   }
@@ -340,7 +342,7 @@
         rows.length ? table([L('Name'), 'MRN', L('Born'), L('Sex'), L('Phone'), ''], rows.map((p) => cells([fullName(p), ' ', p.vip ? tag('VIP', 'bad') : p.restricted ? tag(L('Restricted'), 'warn') : ''], p.mrn, p.birth_date, nice(p.sex), p.phone || '', h('button', { class: 'small', onclick: guard(() => { tab = 'overview'; return patient(p.id) }) }, L('Open'))))) : empty(q ? L('No patient matches this search.') : L('No patients yet.'))))
     if (q) root.querySelector('input[type=search]').focus()
   }
-  const ID_LABEL = { emirates_id: L('Emirates ID'), passport: L('Passport'), egypt_national_id: L('Egyptian national ID'), de_insurance_no: L('German insurance number') }
+  const ID_LABEL = { emirates_id: L('Emirates ID'), passport: L('Passport'), egypt_national_id: L('Egyptian national ID'), de_insurance_no: L('German insurance number'), nhs_number: L('NHS number') }
   const patientFields = (p = {}, ids = []) => [
     ['givenName', L('Given name'), { required: true, value: p.given_name }], ['middleName', L('Middle or father\'s name'), { value: p.middle_name }], ['familyName', L('Family name'), { required: true, value: p.family_name }],
     ['birthDate', L('Birth date'), { type: 'date', required: true, value: p.birth_date }], ['sex', L('Sex'), { choices: ['female', 'male', 'other', 'unknown'], value: p.sex || 'unknown' }],
@@ -385,7 +387,7 @@
     const withdraw = (path, x) => fold(L('Entered by mistake'), () => form([['reason', L('Reason'), { required: true }]], L('Withdraw entry'), post(`/${path}/${x.id}/withdraw`, L('Entry withdrawn'))))
     const age = Math.floor((Date.now() - new Date(p.birth_date)) / 31556952000)
 
-    const tabs = { overview, ...(d.clinical ? { background, vitals, notes, medication, orders, implants, letters } : {}), ...(can('billing:write') ? { invoices: () => bills.inRecord(id) } : {}), privacy, details }
+    const tabs = { overview, ...(d.clinical ? { background, vitals, notes, medication, orders, files: () => care.files(id), implants, letters } : can('patient:write') ? { files: () => care.files(id) } : {}), 'follow-ups': () => care.inRecord(id), ...(can('billing:write') ? { invoices: () => bills.inRecord(id) } : {}), privacy, details }
     if (!tabs[tab]) tab = 'overview'
     const allergy = !d.clinical ? null : p.allergy_status === 'recorded' ? tag(L('Allergies: ') + d.allergies.map((a) => a.substance).join(', '), 'bad') : p.allergy_status === 'none_known' ? tag(L('No known allergies'), 'good') : tag(L('Allergy status not recorded'), 'warn')
 

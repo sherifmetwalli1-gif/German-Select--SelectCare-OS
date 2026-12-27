@@ -7,7 +7,7 @@ Not tried at Hostinger yet. The same package was tested on an ordinary Linux mac
 ## 1. What is needed
 
 - A Hostinger plan that runs Node.js web apps, with Node.js **22.13 or newer**.
-- A server location that suits health data, and a signed data processing agreement with Hostinger. A lawyer or data protection officer decides whether shared hosting is good enough for patient records. A server of your own (VPS) runs the same package.
+- A server location that suits health data, and a signed data processing agreement with Hostinger. See [PATIENT_DATA_DE_EU_UK.md](PATIENT_DATA_DE_EU_UK.md). A lawyer or data protection officer decides whether shared hosting is good enough for patient records. A server of your own (VPS) runs the same package.
 
 ## 2. Create the app
 
@@ -36,7 +36,7 @@ Enter them in hPanel, never in the repository. Create secrets with `openssl rand
 | `EHR_BOOTSTRAP_TOKEN` | Creates the first administrator. Remove it afterwards. |
 | `BACKUP_KEY` | Encrypts the daily backups. Keep a copy in a safe. Without it no backups are made. |
 | `DATA_DIR` | Folder for the database, for example `/home/<user>/selectcare-data`. It must be outside the app and outside `public_html`. Default: `selectcare-data` in the home folder. |
-| `BACKUP_DIR` | Optional. Default: `backups` in `DATA_DIR`. |
+| `BACKUP_DIR` | Optional, best on another disk. Default: `backups` in `DATA_DIR`. If it is set, each patient file is also stored there at once, in `files`. |
 | `PROXY_HOPS` | How many of Hostinger's own servers pass a request on, see 5. |
 | `SITE_URL` | `https://app.germanselect.org` |
 | `MAIL_URL`, `MAIL_KEY`, `MAIL_FROM` | Optional, see [CLINICAL_SETUP.md](CLINICAL_SETUP.md), 5. |
@@ -56,7 +56,7 @@ Repeat this check whenever a CDN is switched on or off.
 
 ## 6. Backups
 
-Every 24 hours the app writes an encrypted copy, reads it back as a test, and keeps the newest 14. They are on the same server, so **copy them to another place regularly**. Look for `Backup written` in the app's log; `BACKUP FAILED` needs attention at once.
+Every 24 hours the app writes an encrypted copy, reads it back as a test, and keeps the newest 14. They hold the database. **Patient files (scans, reports, pictures) are not in them:** they lie encrypted in `files` in `DATA_DIR`, one file per document, and never change. Both are on the same server, so **copy both, `backups` and `files`, to another place regularly**. Look for `Backup written` in the app's log; `BACKUP FAILED` needs attention at once.
 
 Restore, with `BACKUP_KEY` set:
 
@@ -64,7 +64,7 @@ Restore, with `BACKUP_KEY` set:
 node dist-node/server.js restore /path/selectcare-<date>.scb /path/new.db
 ```
 
-Stop the app. Move `selectcare.db`, `selectcare.db-wal` and `selectcare.db-shm` out of `DATA_DIR`, put `new.db` there as `selectcare.db`, and start the app. Practise this before the first patient.
+Stop the app. Move `selectcare.db`, `selectcare.db-wal` and `selectcare.db-shm` out of `DATA_DIR`, put `new.db` there as `selectcare.db`, make sure that `files` is there too, and start the app. The files open only with the same `DATA_KEY`. Practise this before the first patient.
 
 ## 7. After each deployment
 

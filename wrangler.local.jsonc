@@ -2,5 +2,6 @@
 {
   "name": "selectcareos-local",
   "compatibility_date": "2024-01-01",
-  "d1_databases": [{ "binding": "DB", "database_name": "selectcareos-local", "database_id": "selectcareos-local", "migrations_dir": "migrations" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "selectcareos-local", "database_id": "selectcareos-local", "migrations_dir": "migrations" }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "selectcareos-files-local" }]
 }

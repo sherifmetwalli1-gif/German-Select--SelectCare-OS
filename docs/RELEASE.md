@@ -15,7 +15,8 @@ Enter who checked it and when, for example `Dr. Example, 2027-01-15`.
 | All doctors shown on the website agreed to their profile and prices |  |
 | An Arabic speaker has read the patient texts |  |
 | A tax adviser and a GOÄ billing expert have checked sample invoices (only if invoices are used) |  |
-| A backup was made and restored as a test |  |
+| A backup was made and restored as a test, including one patient file |  |
+| The list in [PATIENT_DATA_DE_EU_UK.md](PATIENT_DATA_DE_EU_UK.md) is done |  |
 
 ## Each release
 

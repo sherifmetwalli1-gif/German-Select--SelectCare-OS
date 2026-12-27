@@ -1,10 +1,12 @@
 import { randomBytes } from 'node:crypto'
 import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { serve } from '@hono/node-server'
 import app from '../index'
+import type { FileStore } from '../ehr/http'
 import { backup, newest } from './backup'
 import { migrate, openDatabase } from './d1'
 
@@ -53,6 +55,27 @@ export function files(folder: string) {
   } as unknown as KVNamespace
 }
 
+/** Encrypted patient files. `copies` is an optional second folder, best on another disk; a file is only confirmed once both have it. */
+export function fileStore(folder: string, copies?: string): FileStore {
+  const NAME = /^[0-9a-f-]{36}$/, at = (root: string, key: string) => { if (!NAME.test(key)) throw new Error('Bad file name'); return join(root, key.slice(0, 2), key + '.bin') }
+  const write = async (root: string, key: string, value: Uint8Array) => {
+    const to = at(root, key), tmp = `${to}.${randomBytes(4).toString('hex')}`
+    await mkdir(dirname(to), { recursive: true, mode: 0o700 })
+    try { await writeFile(tmp, value, { mode: 0o600, flush: true }); await rename(tmp, to) } catch (e) { await rm(tmp, { force: true }); throw e }
+  }
+  const roots = copies ? [folder, copies] : [folder]
+  return {
+    put: async (key, value) => { for (const root of roots) await write(root, key, value) },
+    get: async (key) => {
+      for (const root of roots) {
+        try { const b = await readFile(at(root, key)); return { arrayBuffer: async () => new Uint8Array(b).buffer } } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e }
+      }
+      return null
+    },
+    delete: async (key) => { for (const root of roots) await rm(at(root, key), { force: true }) },
+  }
+}
+
 export function start(settings: NodeJS.ProcessEnv = process.env, base = dirname(fileURLToPath(import.meta.url))) {
   // Outside the app's folder, because every deployment replaces that folder.
   const data = resolve(settings.DATA_DIR || join(homedir(), 'selectcare-data'))
@@ -65,7 +88,7 @@ export function start(settings: NodeJS.ProcessEnv = process.env, base = dirname(
 
   // Only used inside this process, so nobody has to set it.
   const job = settings.JOB_SECRET || randomBytes(32).toString('hex'), hops = Number(settings.PROXY_HOPS) || 0
-  const env = { ...settings, JOB_SECRET: job, DB: db.d1, KV: files(join(data, 'log-copy')) } as any
+  const env = { ...settings, JOB_SECRET: job, DB: db.d1, KV: files(join(data, 'log-copy')), FILES: fileStore(join(data, 'files'), settings.BACKUP_DIR ? join(resolve(settings.BACKUP_DIR), 'files') : undefined) } as any
   const pub = join(base, 'public'), ctx = { waitUntil: (p: Promise<unknown>) => void p.catch((e) => console.error('Background work failed', e?.name)), passThroughOnException() {} } as any
 
   const handle = async (incoming: Request): Promise<Response> => {

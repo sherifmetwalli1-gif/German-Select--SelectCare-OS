@@ -11,6 +11,8 @@ import { complianceRoutes } from './compliance'
 import { messageRoutes } from './messages'
 import { scribeRoutes } from './scribe'
 import { billingRoutes } from './billing'
+import { fileRoutes } from './files'
+import { dueFollowUps, followUpRoutes } from './followups'
 import { practiceRoutes, starterVisitTypes } from './practice'
 import { toFhir, toHl7, type Hl7Event } from './interop'
 import {
@@ -280,7 +282,7 @@ ehrRoutes.get('/patients', async (c) => {
   const rows = q
     ? await all(c, `SELECT ${PATIENT_LIST} FROM ehr_patients p WHERE facility_id = ?1 AND (
          mrn LIKE ?2 ESCAPE '\\' OR given_name || ' ' || family_name LIKE ?2 ESCAPE '\\' OR family_name || ' ' || given_name LIKE ?2 ESCAPE '\\'
-         OR birth_date = ?3 OR EXISTS (SELECT 1 FROM ehr_identifiers i WHERE i.patient_id = p.id AND i.value_hash IN (?4, ?5, ?6, ?7)))
+         OR birth_date = ?3 OR EXISTS (SELECT 1 FROM ehr_identifiers i WHERE i.patient_id = p.id AND i.value_hash IN (?4, ?5, ?6, ?7, ?8)))
          ORDER BY family_name, given_name LIMIT 50`, f, like, q, ...await Promise.all(IDENTIFIER_TYPES.map((t) => c.get('vault').blind('id:' + t, q.toUpperCase().replace(/[\s-]/g, '')))))
     : await all(c, `SELECT ${PATIENT_LIST} FROM ehr_patients WHERE facility_id = ? ORDER BY updated_at DESC LIMIT 50`, f)
   await commit(c.env.DB, [], entry(c, 'search', 'patient', { detail: `${rows.length} results` }))
@@ -808,13 +810,14 @@ ehrRoutes.get('/devices/recall', async (c) => {
 ehrRoutes.get('/worklist', async (c) => {
   need(c, 'clinical:read')
   const me = c.get('staff').id, who = 'p.id AS patient_id, p.mrn, p.given_name, p.family_name'
-  const [results, notes, visits] = await Promise.all([
+  const [results, notes, visits, followUps] = await Promise.all([
     all(c, `SELECT o.id, o.description, o.has_critical, o.resulted_at, ${who} FROM ehr_orders o JOIN ehr_patients p ON p.id = o.patient_id WHERE o.ordered_by = ? AND o.status = 'resulted' ORDER BY o.has_critical DESC, o.resulted_at`, me),
     all(c, `SELECT n.id, n.type, n.updated_at, ${who} FROM ehr_notes n JOIN ehr_patients p ON p.id = n.patient_id WHERE n.author_id = ? AND n.status = 'draft' ORDER BY n.updated_at`, me),
     all(c, `SELECT e.id, e.type, e.reason, e.started_at, ${who} FROM ehr_encounters e JOIN ehr_patients p ON p.id = e.patient_id WHERE e.clinician_id = ? AND e.status = 'open' ORDER BY e.started_at`, me),
+    dueFollowUps(c),
   ])
   await commit(c.env.DB, [], entry(c, 'view', 'worklist'))
-  return ok(c, { results, notes, visits })
+  return ok(c, { results, notes, visits, followUps })
 })
 
 // --- Exchange and audit -------------------------------------------------------------------------------------
@@ -892,3 +895,5 @@ ehrRoutes.route('/', complianceRoutes)
 ehrRoutes.route('/', messageRoutes)
 ehrRoutes.route('/', scribeRoutes)
 ehrRoutes.route('/', billingRoutes)
+ehrRoutes.route('/', fileRoutes)
+ehrRoutes.route('/', followUpRoutes)
