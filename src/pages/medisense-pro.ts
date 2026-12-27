@@ -597,10 +597,6 @@ medisenseProRouter.get('/', (c) => {
     <!-- Compliance Badges -->
     <div class="flex flex-wrap items-center justify-center gap-4 mt-8 text-xs text-slate-500">
       <div class="flex items-center gap-1">
-        <i class="fas fa-shield-check" style="color: var(--gold-primary);"></i>
-        <span>${t('compliance.hipaa', lang)}</span>
-      </div>
-      <div class="flex items-center gap-1">
         <i class="fas fa-shield-check" style="color: var(--gold-champagne);"></i>
         <span>${t('compliance.gdpr', lang)}</span>
       </div>

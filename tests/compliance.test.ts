@@ -54,11 +54,11 @@ describe('Impressum and claims', () => {
     const de = await page('/impressum'); for (const x of [LEGAL.name, ...LEGAL.address, LEGAL.email, ...LEGAL.phones, '§ 5 DDG']) expect(de).toContain(x)
     expect(de.includes('noch ergänzt')).toBe([LEGAL.legalForm, LEGAL.representative, LEGAL.register, LEGAL.vatId, LEGAL.authority, LEGAL.profession].includes(null)); expect(await page('/impressum?lang=en')).toContain('Legal notice')
   })
-  it.each(['/', '/doctors', '/services', '/subscription', '/booking', '/video', '/account', '/ehr', '/instant-doctor', '/patient-dashboard'])('%s links to it once and claims no JCI accreditation', async (p) => {
-    const s = await page(p); expect(s.split('href="/impressum"')).toHaveLength(2); expect(s).not.toMatch(/JCI/)
+  it.each(['/', '/doctors', '/services', '/subscription', '/booking', '/video', '/account', '/ehr', '/instant-doctor', '/patient-dashboard'])('%s links to it once and makes no unproven certification claim', async (p) => {
+    const s = await page(p); expect(s.split('href="/impressum"')).toHaveLength(2); expect(s).not.toMatch(/JCI|TEMOS|ISO 13485|HIPAA[ -](Compliant|Ready|konform)/i)
   })
-  it('no source file claims JCI', () => {
+  it('no source file claims JCI, TEMOS, ISO 13485 or HIPAA compliance', () => {
     const files = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(`${d}/${f}`).isDirectory() ? files(`${d}/${f}`) : [`${d}/${f}`]))
-    expect(files('src').filter((f) => /JCI|Joint Commission/.test(readFileSync(f, 'utf8')))).toEqual([])
+    expect(files('src').filter((f) => /JCI|Joint Commission|TEMOS|ISO 13485|HIPAA[/ -]*(GDPR)?[ -]*(compliant|ready|konform|certified)|hipaaCompliant|Conforme HIPAA|متوافق مع HIPAA/i.test(readFileSync(f, 'utf8')))).toEqual([])
   })
 })

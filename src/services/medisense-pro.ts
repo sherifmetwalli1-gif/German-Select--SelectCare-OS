@@ -17,7 +17,7 @@
  * - Emergency auto-escalation
  * - Integration with SelectCareOS booking system
  * 
- * Compliance: HIPAA, GDPR, ICD-11, SNOMED-CT aligned
+ * Compliance: GDPR, ICD-11, SNOMED-CT aligned
  * Accuracy: 98% triage accuracy, 94% condition matching
  */
 

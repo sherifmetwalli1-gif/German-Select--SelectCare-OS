@@ -171,7 +171,7 @@ Inspired by premium medical tourism sites, the new Services page includes:
 - **Care Packages**: 3 detailed packages with feature comparison
 - **Treatment Procedures**: Pricing comparison with savings
 - **Patient Testimonials**: 4 verified success stories
-- **Trust Badges**: German Certified, TEMOS, ISO, GDPR, HIPAA
+- **Trust Badges**: German Certified, GDPR
 - **Mobile Navigation**: Responsive menu with toggle
 
 ### Payment & Subscription System
@@ -321,7 +321,7 @@ Inspired by premium medical tourism sites, the new Services page includes:
 - Video call consultations with German board-certified specialists
 - 24/7 emergency hotline
 - On-call doctor availability
-- Secure HIPAA/GDPR-compliant messaging
+- Secure messaging
 - Real-time consultation status
 
 ### Remote Patient Monitoring
@@ -649,8 +649,6 @@ npm run deploy
 - **GDPR** compliant data handling
 - **HIPAA** security functions, see [docs/HIPAA_SETUP.md](docs/HIPAA_SETUP.md). Not a statement of compliance
 - End-to-end encryption for messaging
-- ISO 13485 medical device compliance
-- TEMOS international patient certification
 
 ---
 

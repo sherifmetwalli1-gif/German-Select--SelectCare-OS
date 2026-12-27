@@ -1269,7 +1269,6 @@ export interface AuditLog {
     processingTimeMs: number;
   };
   complianceFlags: {
-    hipaaCompliant: boolean;
     gdprCompliant: boolean;
     dataMinimization: boolean;
   };
@@ -1300,7 +1299,6 @@ export function createAuditLog(
       processingTimeMs
     },
     complianceFlags: {
-      hipaaCompliant: true,
       gdprCompliant: true,
       dataMinimization: true // No PII stored
     }

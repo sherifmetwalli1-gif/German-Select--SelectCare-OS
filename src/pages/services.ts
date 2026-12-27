@@ -410,10 +410,7 @@ export const TREATMENT_PROCEDURES = [
 
 export const TRUST_BADGES = [
   { name: 'German Board Certified', icon: 'certificate', description: 'Facharzt Qualifications' },
-  { name: 'TEMOS Certified', icon: 'globe', description: 'International Patient Standards' },
-  { name: 'ISO 13485', icon: 'shield-alt', description: 'Medical Device Quality' },
-  { name: 'GDPR Compliant', icon: 'lock', description: 'Data Protection' },
-  { name: 'HIPAA Ready', icon: 'user-shield', description: 'Privacy Standards' }
+  { name: 'GDPR Compliant', icon: 'lock', description: 'Data Protection' }
 ];
 
 export const RECOVERY_ITINERARY = {
@@ -1502,10 +1499,10 @@ export const servicesPage = () => `<!DOCTYPE html>
         <div class="max-w-7xl mx-auto">
             <div class="text-center mb-10">
                 <h2 class="text-2xl font-bold text-white mb-2">Trusted by Patients Worldwide</h2>
-                <p class="text-white/70">Certified to the highest international standards</p>
+                <p class="text-white/70">Qualifications and data protection</p>
             </div>
             
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div class="grid grid-cols-2 gap-4 max-w-xl mx-auto">
                 ${TRUST_BADGES.map(badge => `
                     <div class="trust-badge">
                         <div class="w-12 h-12 bg-gold/10 rounded-full flex items-center justify-center mb-3">

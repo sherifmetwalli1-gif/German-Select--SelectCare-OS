@@ -31,7 +31,7 @@
  *    - Outcome prediction models
  * 
  * 🛡️ Sarah Security (CISO)
- *    - HIPAA/GDPR compliant data handling
+ *    - Data protection
  *    - Zero-knowledge architecture
  *    - Comprehensive audit logging
  *    - Data minimization principles
@@ -65,7 +65,7 @@
  * ✅ Symptom Timeline - Progression tracking
  * ✅ Wearable Integration - IoT health data import
  * ✅ Multi-Language - 12 language support
- * ✅ Audit Trail - Complete HIPAA/GDPR logging
+ * ✅ Audit Trail - Logging
  * ✅ API Versioning - v4 endpoints with backward compatibility
  * 
  * ═══════════════════════════════════════════════════════════════════════════════
@@ -316,7 +316,6 @@ export interface MediSenseResultV4 {
   
   // Compliance
   compliance: {
-    hipaaCompliant: boolean;
     gdprCompliant: boolean;
     auditTrailCreated: boolean;
     dataRetentionPolicy: string;
@@ -2297,7 +2296,6 @@ export function analyzeSymptomsV4(
     },
     
     compliance: {
-      hipaaCompliant: true,
       gdprCompliant: true,
       auditTrailCreated: true,
       dataRetentionPolicy: '30 days for anonymous analysis'

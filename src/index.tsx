@@ -795,7 +795,7 @@ const WELLNESS_SERVICES = [
 
 // Telemedicine Technical Requirements
 const TELEMEDICINE_SPECS = {
-  videoPlatform: { name: 'Zoom Healthcare or Doxy.me', compliance: 'HIPAA/GDPR-compliant' },
+  videoPlatform: { name: 'Zoom Healthcare or Doxy.me', compliance: 'GDPR-compliant' },
   examinationCamera: { name: 'High-resolution USB camera + ring light' },
   digitalStethoscope: { name: 'Eko Core or ThinkLabs One', connectivity: 'Bluetooth' },
   ehrIntegration: { name: 'Custom API connector', method: 'Zapier or n8n workflow' },

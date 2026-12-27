@@ -1799,10 +1799,6 @@ const getCalculatorsPage = () => {
                             <i class="fas fa-shield-check"></i>
                             <span>MD Reviewed</span>
                         </div>
-                        <div class="modern-tag bg-blue-500/20 text-blue-400 border border-blue-500/30">
-                            <i class="fas fa-lock"></i>
-                            <span>HIPAA Compliant</span>
-                        </div>
                         <div class="modern-tag bg-purple-500/20 text-purple-400 border border-purple-500/30">
                             <i class="fas fa-bolt"></i>
                             <span>Instant Results</span>

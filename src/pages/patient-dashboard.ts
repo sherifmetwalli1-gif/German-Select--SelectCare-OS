@@ -3455,7 +3455,6 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
             <div class="flex justify-center gap-6 text-xs text-gray-500 mb-4">
                 <a href="#" class="hover:text-gold transition">Privacy Policy</a>
                 <a href="#" class="hover:text-gold transition">Terms of Service</a>
-                <a href="#" class="hover:text-gold transition">HIPAA Compliance</a>
             </div>
             
             <p class="text-gray-500 text-xs">© 2024 German Select. All rights reserved.</p>

@@ -183,7 +183,6 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     'btn.viewDetails': 'View Details',
     
     // Compliance
-    'compliance.hipaa': 'HIPAA Compliant',
     'compliance.gdpr': 'GDPR Compliant',
     'compliance.icd11': 'ICD-11 Aligned',
     'compliance.mdReviewed': 'MD Reviewed',
@@ -329,7 +328,6 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     'btn.viewDetails': 'عرض التفاصيل',
     
     // Compliance
-    'compliance.hipaa': 'متوافق مع HIPAA',
     'compliance.gdpr': 'متوافق مع GDPR',
     'compliance.icd11': 'متوافق مع ICD-11',
     'compliance.mdReviewed': 'مراجع من قبل أطباء',
@@ -475,7 +473,6 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     'btn.viewDetails': 'Details anzeigen',
     
     // Compliance
-    'compliance.hipaa': 'HIPAA-konform',
     'compliance.gdpr': 'DSGVO-konform',
     'compliance.icd11': 'ICD-11 ausgerichtet',
     'compliance.mdReviewed': 'Von Ärzten geprüft',
@@ -621,7 +618,6 @@ export const TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> = {
     'btn.viewDetails': 'Voir les détails',
     
     // Compliance
-    'compliance.hipaa': 'Conforme HIPAA',
     'compliance.gdpr': 'Conforme RGPD',
     'compliance.icd11': 'Aligné ICD-11',
     'compliance.mdReviewed': 'Revu par des médecins',

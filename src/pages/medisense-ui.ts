@@ -2831,10 +2831,6 @@ export const mediSenseV4Page = (lang: string = 'en') => {
                         German Board-Certified
                     </div>
                     <div class="trust-item">
-                        <i class="fas fa-certificate"></i>
-                        TEMOS Accredited
-                    </div>
-                    <div class="trust-item">
                         <i class="fas fa-shield-alt"></i>
                         Full Insurance Coverage
                     </div>
@@ -3249,7 +3245,7 @@ export const mediSenseV4Page = (lang: string = 'en') => {
                     
                     <div class="flex justify-between items-center mt-6">
                         <div class="text-xs text-gray-400">
-                            <i class="fas fa-lock mr-1"></i> Your data is encrypted and HIPAA compliant
+                            <i class="fas fa-lock mr-1"></i> Your data is sent over an encrypted connection
                         </div>
                         <button onclick="goToStep(2)" class="btn-primary btn-glow">
                             Continue to Symptoms <i class="fas fa-arrow-right ml-2"></i>
@@ -3923,7 +3919,6 @@ export const mediSenseV4Page = (lang: string = 'en') => {
                 <div class="text-xl font-bold mb-2 text-white">MediSense <span style="color: var(--gold)">AI</span>™ v4.0</div>
                 <p class="text-sm mb-4" style="color: var(--gold-soft)">Part of SelectCareOS™ - German Excellence. Red Sea Recovery.</p>
                 <div class="flex justify-center flex-wrap gap-4 md:gap-6 text-xs mb-4" style="color: var(--gold-soft)">
-                    <span><i class="fas fa-shield-alt mr-1" style="color: var(--gold)"></i>HIPAA Ready</span>
                     <span><i class="fas fa-lock mr-1" style="color: var(--gold)"></i>GDPR Compliant</span>
                     <span><i class="fas fa-certificate mr-1" style="color: var(--gold)"></i>ICD-11 Aligned</span>
                     <span><i class="fas fa-user-md mr-1" style="color: var(--gold)"></i>MD Reviewed</span>

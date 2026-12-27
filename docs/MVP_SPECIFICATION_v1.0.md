@@ -796,6 +796,8 @@ Acceptance Criteria:
 
 ### 8.1 HIPAA Compliance Checklist
 
+> Planning document. The status marks below are not verified and are not a statement of compliance. See [HIPAA_SETUP.md](HIPAA_SETUP.md).
+
 | Requirement | Implementation | Status |
 |-------------|----------------|--------|
 | **Administrative Safeguards** | | |

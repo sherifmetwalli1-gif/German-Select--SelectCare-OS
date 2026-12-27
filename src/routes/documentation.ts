@@ -580,7 +580,7 @@ function getMVPSpecContent(): string {
     <h1>3. Core MVP Features</h1>
     
     <h2>3.1 Telemedicine Platform</h2>
-    <p>HIPAA-compliant WebRTC video rooms with in-session tools including screen sharing, virtual backgrounds, consent-based recording, and real-time chat. Features integrated clinical notes with auto-save, secure file uploads with end-to-end encryption, and comprehensive session management.</p>
+    <p>WebRTC video rooms with in-session tools including screen sharing, virtual backgrounds, consent-based recording, and real-time chat. Features integrated clinical notes with auto-save, secure file uploads with end-to-end encryption, and comprehensive session management.</p>
     
     <h2>3.2 Intelligent Multi-Modal Booking</h2>
     <p>Three consultation types (Online, Onsite in Egypt, Hybrid Co-Expert), smart scheduling with Google Calendar/Outlook/iCal integration, automatic time-zone handling for Egypt-Germany, conflict prevention, symptom-based provider matching, insurance verification, and price transparency.</p>
@@ -612,7 +612,6 @@ function getMVPSpecContent(): string {
       <tr><td>Retreat Bookings</td><td>5+</td><td>6 months</td></tr>
       <tr><td>Platform Uptime</td><td>99.5%</td><td>Ongoing</td></tr>
       <tr><td>Page Load Time</td><td><2 seconds</td><td>Ongoing</td></tr>
-      <tr><td>HIPAA Violations</td><td>Zero</td><td>Ongoing</td></tr>
     </table>
   `;
 }
@@ -668,7 +667,7 @@ function getFSDContent(): string {
     
     <h3>2.1 Video Consultation Room</h3>
     <ul>
-      <li>HIPAA-compliant WebRTC video with HD quality</li>
+      <li>WebRTC video with HD quality</li>
       <li>Screen sharing for medical imaging review</li>
       <li>Virtual backgrounds for privacy</li>
       <li>Consent-based session recording</li>
@@ -901,13 +900,12 @@ CREATE TABLE consultations (
       <li>AES-256 encryption at rest</li>
       <li>End-to-end encryption for medical files</li>
       <li>GDPR-compliant data handling</li>
-      <li>HIPAA-compliant PHI storage</li>
+      <li>Health data storage</li>
     </ul>
     
     <h3>4.3 Compliance Standards</h3>
     <table>
       <tr><th>Standard</th><th>Status</th><th>Notes</th></tr>
-      <tr><td>HIPAA</td><td>Compliant</td><td>PHI handling, audit logs</td></tr>
       <tr><td>GDPR</td><td>Compliant</td><td>EU data protection</td></tr>
       <tr><td>ISO 27001</td><td>In Progress</td><td>Information security</td></tr>
       <tr><td>SOC 2</td><td>Planned</td><td>Service organization controls</td></tr>

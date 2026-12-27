@@ -1249,10 +1249,6 @@ export const mediSenseAIPage = () => `<!DOCTYPE html>
                 <div class="card p-4">
                     <div class="grid grid-cols-2 gap-3 text-center text-xs">
                         <div class="p-2 bg-cream rounded-lg">
-                            <i class="fas fa-shield-alt text-gold text-lg mb-1"></i>
-                            <div class="text-navy font-semibold">HIPAA Ready</div>
-                        </div>
-                        <div class="p-2 bg-cream rounded-lg">
                             <i class="fas fa-lock text-gold text-lg mb-1"></i>
                             <div class="text-navy font-semibold">GDPR Compliant</div>
                         </div>

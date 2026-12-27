@@ -139,7 +139,7 @@ export const SUBSCRIPTION_TIERS = {
       'Dedicated Account Team',
       'Custom Reporting & Analytics',
       'White-Label Options',
-      'HIPAA/GDPR Compliance Tools',
+      'GDPR Compliance Tools',
       'Employee Wellness Programs',
       'Bulk Licensing Discounts',
       'On-site Health Events',
@@ -374,11 +374,9 @@ export const subscriptionPage = () => `
         
         <!-- Trust Badges -->
         <div class="mt-16 text-center">
-            <p class="text-gray-500 mb-6">Trusted by leading organizations</p>
+            <p class="text-gray-500 mb-6">Data protection</p>
             <div class="flex justify-center items-center gap-12 flex-wrap opacity-50">
                 <span class="text-2xl font-bold text-navy">GDPR Compliant</span>
-                <span class="text-2xl font-bold text-navy">ISO 13485</span>
-                <span class="text-2xl font-bold text-navy">TEMOS Certified</span>
             </div>
         </div>
         

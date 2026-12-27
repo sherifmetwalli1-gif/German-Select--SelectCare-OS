@@ -650,10 +650,6 @@ export function dashboardPage(c: Context): string {
                     <span class="text-sm text-white font-medium">System Status</span>
                 </div>
                 <p class="text-xs text-gray-400">All systems operational</p>
-                <div class="mt-3 flex items-center text-xs text-gray-400">
-                    <i class="fas fa-shield-alt text-green-400 mr-2"></i>
-                    <span>HIPAA Compliant</span>
-                </div>
             </div>
         </div>
     </aside>

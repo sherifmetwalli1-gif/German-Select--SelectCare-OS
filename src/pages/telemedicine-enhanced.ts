@@ -10,7 +10,6 @@
  * - HD/4K Screen Sharing for Medical Imaging
  * - AI-Powered Connection Optimization
  * - Multi-Language Support (EN/DE/AR)
- * - HIPAA/GDPR Compliant Design
  */
 
 import type { Context } from 'hono';
