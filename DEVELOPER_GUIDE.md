@@ -21,7 +21,7 @@
 - **Build**: Vite 5.x
 - **Database**: Cloudflare D1 (SQLite)
 - **Cache**: Cloudflare KV
-- **Styling**: TailwindCSS (CDN) + Custom CSS Design System
+- **Styling**: Tailwind, built by `npm run build:css`, + Custom CSS Design System
 
 ### Architecture Overview
 ```
@@ -61,17 +61,10 @@ webapp/
 │   ├── renderer.tsx           # JSX renderer configuration
 │   │
 │   ├── data/                  # Static data modules (NEW - Refactored)
-│   │   ├── index.ts           # Central export point for all data
-│   │   ├── doctors.ts         # German Select Medical Team
-│   │   ├── packages.ts        # Care packages (HealBridge, VitaCare, etc.)
-│   │   ├── treatments.ts      # Treatment categories & procedures
-│   │   ├── retreats.ts        # Medical retreats & SELECT hotels
-│   │   ├── accommodations.ts  # Hotels, excursions, wellness services
-│   │   └── aesthetic-packages.ts # Aesthetic tourism packages
+│   │   └── legal.ts           # Details for the Impressum
 │   │
 │   ├── components/            # Reusable UI components
-│   │   ├── bottom-nav.ts      # Unified bottom navigation
-│   │   └── shared-ui.ts       # Shared header, page wrapper
+│   │   └── bottom-nav.ts      # Unified bottom navigation
 │   │
 │   ├── pages/                 # Page components (HTML generators)
 │   │   ├── dashboard.ts       # Legacy dashboard
@@ -167,11 +160,10 @@ const BRAND_COLORS = {
 3. **Import static data from centralized modules**
 ```typescript
 // ✅ Good - Import from data module
-import { DOCTORS, getDoctorById } from '../data'
-import { CARE_PACKAGES, TREATMENT_CATEGORIES } from '../data'
+import { LEGAL } from '../data/legal'
 
 // ❌ Bad - Don't define large data objects inline
-const DOCTORS = [...] // Move to src/data/doctors.ts
+const HOTELS = [...] // Move to src/data/
 ```
 
 3. **Export types alongside implementations**
@@ -218,8 +210,6 @@ import { UNIFIED_CSS, BRAND_COLORS, getUnifiedBottomNav, getUnifiedHeader } from
 | `getUnifiedBottomNav(page)` | brand.ts | Standard bottom navigation |
 | `getUnifiedHeader(title)` | brand.ts | Standard page header |
 | `getBottomNav(page)` | bottom-nav.ts | Alternative bottom nav |
-| `sharedHeader(lang, options)` | shared-ui.ts | i18n header component |
-| `pageWrapper(lang, options)` | shared-ui.ts | Full page wrapper |
 
 ### Usage Example
 
