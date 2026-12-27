@@ -207,9 +207,9 @@ it('the database update keeps every file that is already stored', () => {
   const run = (f: string) => db.exec('BEGIN;' + readFileSync('migrations/' + f, 'utf8') + ';COMMIT'), at = all.findIndex((f) => f.startsWith('0011'))
   db.exec('PRAGMA foreign_keys = OFF'); all.slice(0, at).forEach(run)
   // One row with a different value in every column, within the allowed lists.
-  const columns = db.prepare('PRAGMA table_info(ehr_files)').all().map((c: any) => c.name as string), fixed: Record<string, unknown> = { category: 'report', mime: 'application/pdf', size: 7, document_date: '2026-01-02' }
-  const row = Object.fromEntries(columns.map((c) => [c, fixed[c] ?? 'value of ' + c]))
-  db.prepare(`INSERT INTO ehr_files (${columns}) VALUES (${columns.map(() => '?')})`).run(...Object.values(row) as any[])
+  const columns = db.prepare('PRAGMA table_info(ehr_files)').all().map((x: any) => x.name) as string[], fixed: Record<string, unknown> = { category: 'report', mime: 'application/pdf', size: 7, document_date: '2026-01-02' }
+  const row = Object.fromEntries(columns.map((c: string) => [c, fixed[c] ?? 'value of ' + c]))
+  db.prepare(`INSERT INTO ehr_files (${columns}) VALUES (${columns.map((_: string) => '?')})`).run(...Object.values(row) as any[])
   all.slice(at).forEach(run)
   expect({ ...db.prepare('SELECT * FROM ehr_files').get() }).toMatchObject({ ...row, from_account: null, seen_at: null })
 })
