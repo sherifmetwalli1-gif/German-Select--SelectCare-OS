@@ -2,6 +2,8 @@
 
 Until all of this is in place, `/ehr`, patient accounts, bookings and video requests answer "not set up" (503) and store nothing.
 
+**At Hostinger or on another Node.js server, follow [HOSTINGER.md](HOSTINGER.md) instead of steps 1 and 2.** Those are for Cloudflare.
+
 ## 1. Database
 
 ```bash

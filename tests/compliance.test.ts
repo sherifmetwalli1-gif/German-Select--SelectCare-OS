@@ -68,6 +68,8 @@ describe('Impressum and claims', () => {
     expect(await page('/datenschutz')).not.toContain('E-Mail-Dienst')
     const mail = { ...t.env, MAIL_URL: 'https://mail.example/send', MAIL_KEY: 'x', MAIL_FROM: 'clinic@example.org', SITE_URL: 'https://site.example' }
     expect(await (await app.request('/datenschutz', {}, mail)).text()).toContain('E-Mail-Dienst')
+    expect(await page('/datenschutz')).not.toContain('Schreibhilfe')
+    expect(await (await app.request('/datenschutz', {}, { ...t.env, SCRIBE_TEXT_URL: 'https://notes.example' })).text()).toContain('Schreibhilfe')
     expect((await app.request('/privacy', {}, t.env)).headers.get('Location')).toBe('/datenschutz?lang=en')
   })
   it('no source file claims a certificate, or HIPAA or GDPR compliance', () => {

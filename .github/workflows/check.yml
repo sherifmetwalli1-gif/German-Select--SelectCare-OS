@@ -16,8 +16,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm run build
-      - run: npm run test:unit
+      - run: npm run build:node
+      - name: Tests on both databases
+        run: |
+          npm run test:unit
+          TEST_DB=sqlite npm run test:unit
       - name: Known security problems in shipped packages
         run: npm audit --omit=dev --audit-level=moderate
       - name: Pages and API of the built app
@@ -30,3 +33,10 @@ jobs:
           # A made-up clinic that lives only as long as this test machine.
           curl -sf -o /dev/null localhost:3000/api/ehr/auth/bootstrap -H 'Content-Type: application/json' -d "{\"token\":\"$token\",\"facilityName\":\"Test Clinic\",\"country\":\"DE\",\"name\":\"Test Admin\",\"email\":\"admin@test.example\",\"password\":\"$(openssl rand -hex 16)\"}"
           ./test-api.sh http://localhost:3000 && ./test-pages.sh http://localhost:3000
+      - name: The same with the server for ordinary hosting
+        run: |
+          export JWT_SECRET=$(openssl rand -hex 32) DATA_KEY=$(openssl rand -hex 32) EHR_BOOTSTRAP_TOKEN=$(openssl rand -hex 32) DATA_DIR=$(mktemp -d) PORT=3003
+          node dist-node/server.js > node.log 2>&1 &
+          for i in $(seq 30); do curl -sf -o /dev/null localhost:3003/api/health && break; sleep 1; done
+          curl -sf -o /dev/null localhost:3003/api/ehr/auth/bootstrap -H 'Content-Type: application/json' -d "{\"token\":\"$EHR_BOOTSTRAP_TOKEN\",\"facilityName\":\"Test Clinic\",\"country\":\"DE\",\"name\":\"Test Admin\",\"email\":\"admin@test.example\",\"password\":\"$(openssl rand -hex 16)\"}"
+          ./test-api.sh http://localhost:3003 && ./test-pages.sh http://localhost:3003
