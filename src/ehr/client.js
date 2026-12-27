@@ -22,7 +22,7 @@
   const empty = (t) => h('p', { class: 'mute' }, t)
 
   async function api(path, method = 'GET', body, background) {
-    const r = await fetch('/api/ehr' + path, { method, headers: { ...(background ? { 'X-Background': '1' } : {}), ...(method === 'GET' ? {} : { 'Content-Type': 'application/json' }) }, body: method === 'GET' ? undefined : JSON.stringify(body || {}) })
+    const r = await fetch('/api/ehr' + path, { method, headers: { ...(background ? { 'X-Background': '1' } : {}), ...(method === 'GET' ? {} : { 'Content-Type': body instanceof Blob ? body.type : 'application/json' }) }, body: method === 'GET' ? undefined : body instanceof Blob ? body : JSON.stringify(body || {}) })
     const j = await r.json().catch(() => ({ message: L('The server did not answer properly.') }))
     if (r.ok) return j.data
     if (r.status === 401 && me) { leave(); login(L('Your session has ended. Please sign in again.')) }
@@ -104,13 +104,13 @@
   // typing a long note, warns shortly before, and clears the screen in time.
   let lastInput = 0, lastPing = 0, clock = null, warning = null, connectTimer = null, live = null, connected = false
   for (const e of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(e, () => { lastInput = Date.now() }, { passive: true, capture: true })
-  function leave() { me = null; clearInterval(clock); clearInterval(connectTimer); live?.stop(true); live = null; warning?.remove(); warning = null }
+  function leave() { me = null; clearInterval(clock); clearInterval(connectTimer); live?.stop(true); live = null; warning?.remove(); warning = null; SCRIBE.leave() }
   function watchIdle() {
     clearInterval(clock); lastInput = lastPing = Date.now()
     clock = setInterval(async () => {
       if (!me) return
       let idle = (Date.now() - lastInput) / 1000
-      if (live && connected) { lastInput = Date.now(); idle = 0 } // someone in a running consultation is present
+      if ((live && connected) || SCRIBE.recording()) { lastInput = Date.now(); idle = 0 } // someone in a running consultation is present
       if (idle >= me.idleSeconds) { api('/auth/logout', 'POST', {}, true).catch(() => {}); leave(); return login(L('You were signed out because nothing happened for a while.')) }
       if (idle > me.idleSeconds - 60) { if (!warning) { warning = h('div', { class: 'box warn idle', role: 'alert' }, L('You will be signed out in a minute. Move on to stay signed in.')); document.body.append(warning) } }
       else { warning?.remove(); warning = null }
@@ -131,7 +131,7 @@
           nav('texts', L('Text modules'), textModules, can('clinical:write')), nav('recall', L('Batch recall'), recall, can('clinical:read')), nav('exchange', L('Exchange'), exchange, can('hie:read') && !!me.hie),
           nav('staff', L('Staff'), staffPage, can('staff:manage')), nav('setup', L('Hours and visit types'), () => setup(), can('patient:write')), nav('audit', me.emergenciesToReview ? L`Access log (${me.emergenciesToReview} to review)` : L('Access log'), () => audit(), can('audit:read')), nav('compliance', L('Data protection'), compliance, can('audit:read'))),
         h('div', { class: 'who' }, me.name, h('br'), `${nice(me.role)}, ${me.facility}`), langs(),
-        h('button', { onclick: guard(async () => { await api('/auth/logout', 'POST'); leave(); login() }) }, L('Sign out'))),
+        h('button', { onclick: guard(async () => { if (!(await SCRIBE.flush())) return; await api('/auth/logout', 'POST'); leave(); login() }) }, L('Sign out'))),
       h('main', {}, content))
     window.scrollTo(0, 0)
   }
@@ -140,17 +140,18 @@
     if (!me.mfaOn) return setUpMfa()
     watchIdle()
     staff = await api('/staff')
+    await SCRIBE.begin({ api, guard, form, card, tag, when, nice, can, expand, inCall: () => !!live }, me.id)
     await (can('clinical:read') ? worklist() : can('patient:read') ? patients() : audit())
   }
 
   // --- Work list ---
   async function worklist() {
-    const w = await api('/worklist')
     const open = (r, t) => h('button', { class: 'small', onclick: guard(() => { tab = t; return patient(r.patient_id) }) }, L('Open'))
+    const w = await api('/worklist'), unfinished = can('clinical:write') && await SCRIBE.waiting((r) => open(r, 'notes'))
     shell('work', h('h1', {}, L('My work')), h('p', { class: 'mute' }, L('Everything here is waiting for you.')),
       card(L`Results to review (${w.results.length})`, w.results.length ? table([L('Patient'), L('Order'), L('Received'), '', ''], w.results.map((r) => cells(fullName(r), r.description, when(r.resulted_at), r.has_critical ? tag(L('Critical'), 'bad') : '', open(r, 'orders')))) : empty(L('No results waiting.'))),
       card(L`Open visits (${w.visits.length})`, w.visits.length ? table([L('Patient'), L('Visit'), L('Reason'), L('Started'), ''], w.visits.map((r) => cells(fullName(r), nice(r.type), r.reason, when(r.started_at), open(r, 'overview')))) : empty(L('No open visits.'))),
-      card(L`Unsigned notes (${w.notes.length})`, w.notes.length ? table([L('Patient'), L('Note'), L('Last saved'), ''], w.notes.map((r) => cells(fullName(r), nice(r.type), when(r.updated_at), open(r, 'notes')))) : empty(L('All notes are signed.'))))
+      card(L`Unsigned notes (${w.notes.length})`, w.notes.length ? table([L('Patient'), L('Note'), L('Last saved'), ''], w.notes.map((r) => cells(fullName(r), nice(r.type), when(r.updated_at), open(r, 'notes')))) : empty(L('All notes are signed.'))), unfinished)
   }
 
   // --- Calendar ---
@@ -251,7 +252,7 @@
       ['online', L('Patients can book this online'), { type: 'checkbox', checked: t ? !!t.online : true }], ['active', L('In use'), { type: 'checkbox', checked: t ? !!t.active : true }]], L('Save'), async (x) => { await api('/visit-types' + (t ? '/' + t.id : ''), t ? 'PUT' : 'POST', x); toast(L('Saved')); await setup() })
     shell('setup', h('h1', {}, L('Hours and visit types')), h('br'), h('div', { class: 'two' },
       card(L('Working hours'), h('p', { class: 'mute' }, L('Only doctors with working hours can be booked online, from tomorrow and up to 12 weeks ahead.')), cal.doctors.map((d) => h('details', { open: d.id === open }, h('summary', {}, d.name, ' ', d.hours.length ? tag(L('Bookable'), 'good') : tag(L('No hours'))), hours(d)))),
-      card(L('Visit types'), cal.types.map((t) => h('details', {}, h('summary', {}, typeChoices(true).find(([id]) => id === t.id)[1], ' ', !t.active ? tag(L('Not in use')) : !t.online ? tag(L('Staff only')) : ''), admin ? type(t) : null)), admin ? fold(L('Add visit type'), () => type()) : empty(L('Administrators can change these.')))))
+      card(L('Visit types'), cal.types.map((t) => h('details', {}, h('summary', {}, typeChoices(true).find(([id]) => id === t.id)[1], ' ', !t.active ? tag(L('Not in use')) : !t.online ? tag(L('Staff only')) : ''), admin ? type(t) : null)), admin ? fold(L('Add visit type'), () => type()) : empty(L('Administrators can change these.')))), admin && await SCRIBE.settings(() => setup()))
   }
 
   // --- Video consultations ---
@@ -284,6 +285,7 @@
   }
   let partner = null
   async function call(r) {
+    if (SCRIBE.busy()) throw new Error('Finish the running recording first.')
     // Camera first: nobody should be let in to a doctor who cannot be seen or heard.
     const media = await getMedia()
     if (!media) throw new Error('Allow access to camera and microphone in your browser, then try again.')
@@ -307,13 +309,13 @@
     modules = await api('/text-modules')
     shell('texts', h('h1', {}, L('Text modules')), h('p', { class: 'mute' }, L('Type # and the shortcut in a note or letter, then a space. The text replaces it. Shared by the whole clinic, so never store patient data here.')), h('div', { class: 'two' },
       card(L('Add or replace'), form([['shortcut', L('Shortcut, one word'), { required: true, max: 30 }], ['body', L('Text'), { type: 'area', wide: true, required: true }]], L('Save'), async (x) => { await api('/text-modules', 'POST', { ...x, shortcut: x.shortcut.replace(/^#/, '') }); toast(L('Saved')); await textModules() })),
-      card(null, modules.length ? modules.map((m) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, '#' + m.shortcut), h('button', { class: 'small push', onclick: guard(async () => { if (!confirm(L('Delete this text module?'))) return; await api(`/text-modules/${m.id}/delete`, 'POST'); await textModules() }) }, L('Delete'))), h('p', { class: 'pre' }, m.body))) : empty(L('No text modules yet.')))))
+      card(null, modules.length ? modules.map((m) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, '#' + m.shortcut), h('button', { class: 'small push', onclick: guard(async () => { if (!confirm(L('Delete this text module?'))) return; await api(`/text-modules/${m.id}/delete`, 'POST'); await textModules() }) }, L('Delete'))), h('p', { class: 'pre' }, m.body))) : empty(L('No text modules yet.')))), SCRIBE.phrases(textModules))
   }
   /** Replaces "#word " while typing. */
   function expand(area) {
     if (modules === null) { modules = []; api('/text-modules').then((m) => { modules = m }).catch(() => {}) }
     area.addEventListener('input', () => {
-      const at = area.selectionStart, m = /(^|\s)#([\p{L}\p{N}_-]+)[ \n]$/u.exec(area.value.slice(0, at)), hit = m && modules.find((x) => x.shortcut === m[2].toLowerCase())
+      const at = area.selectionStart, m = /(^|\s)#([\p{L}\p{N}_-]+)[ \n]$/u.exec(area.value.slice(0, at)), hit = m && [...SCRIBE.own(), ...modules].find((x) => x.shortcut === m[2].toLowerCase())
       if (hit) area.setRangeText(hit.body, at - m[2].length - 2, at, 'end')
     })
   }
@@ -463,8 +465,16 @@
         f.inputs.type.addEventListener('change', () => { const t = f.inputs.body; if (!t.value.trim() || Object.values(templates).includes(t.value)) t.value = templates[f.inputs.type.value] })
         return f
       }
-      return card(L('Notes'), write && fold(L('New note'), newNote), d.notes.filter((n) => !n.parent_id).map((n) => h('div', { class: 'item' },
-        h('div', { class: 'row' }, h('h3', {}, nice(n.type)), tag(nice(n.status), n.status === 'signed' ? 'good' : 'warn'), h('span', { class: 'mute push' }, `${n.author}, ${when(n.signed_at || n.updated_at)}`)),
+      const last = d.notes.find((n) => n.status === 'signed' && !n.parent_id && n.body && n.type !== 'psychotherapy'), signs = d.observations.filter((x) => x.category === 'vital'), form1 = d.questionnaires[0]
+      const lines = (t) => t.replace(/\n\s*\n/g, '\n').trim()
+      const free = write && SCRIBE.panel({
+        id, name: fullName(p), vip: !!p.vip, visit, visits: [...visits.map((e) => [e.id, `${nice(e.type)}, ${when(e.started_at)}`]), ['', L('No visit')]], reload,
+        vitals: signs.length && (() => L`Vital signs (${when(signs[0].recorded_at)}): ` + signs.filter((x) => x.set_id === signs[0].set_id).map((o) => `${L(o.label)} ${L(o.value)}${o.unit ? ' ' + o.unit.replace('mm[Hg]', 'mmHg').replace('Cel', '°C').replace('{score}', '') : ''}`).join(', ')),
+        questionnaire: form1 && (() => L`Questionnaire (${when(form1.at)}, answered by the patient):` + '\n' + Object.keys(QUESTION).filter((k) => form1.answers[k]).map((k) => `- ${L(QUESTION[k])}: ${lines(String(form1.answers[k]))}`).join('\n')),
+        lastNote: last && (() => L`Last note (${when(last.signed_at)}, ${last.author}):` + '\n' + lines(last.body)),
+      })
+      return h('div', {}, free, card(L('Notes'), write && fold(L('New note'), newNote), d.notes.filter((n) => !n.parent_id).map((n) => h('div', { class: 'item' },
+        h('div', { class: 'row' }, h('h3', {}, nice(n.type)), tag(nice(n.status), n.status === 'signed' ? 'good' : 'warn'), h('span', { class: 'mute push' }, `${n.author}, ${when(n.signed_at || n.updated_at)}`)), n.aid && h('p', { class: 'mute' }, SCRIBE.aidText(n.aid)),
         n.status === 'draft' && n.author_id === me.id
           ? (() => {
               let version = n.version
@@ -475,7 +485,7 @@
             })()
           : body(n),
         d.notes.filter((x) => x.parent_id === n.id).reverse().map((x) => h('div', { class: 'box warn' }, h('div', { class: 'mute' }, L`Addendum, ${x.author}, ${when(x.signed_at)}`), body(x))),
-        n.status === 'signed' && n.body !== null && write && fold(L('Add addendum'), () => form([['body', L('Addendum (signed when saved)'), { type: 'area', wide: true }]], L('Sign addendum'), post(`/notes/${n.id}/addendum`, L('Addendum signed')))))), !d.notes.length && empty(L('No notes yet.')))
+        n.status === 'signed' && n.body !== null && write && fold(L('Add addendum'), () => form([['body', L('Addendum (signed when saved)'), { type: 'area', wide: true }]], L('Sign addendum'), post(`/notes/${n.id}/addendum`, L('Addendum signed')))))), !d.notes.length && empty(L('No notes yet.'))))
     }
 
     function medication() {

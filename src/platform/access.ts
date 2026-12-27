@@ -95,3 +95,11 @@ export async function pageGate(c: Context<any>, next: Next) {
     c.res = new Response(html.replace(/<body[^>]*>/, (tag) => tag + note), { status, headers })
   }
 }
+
+/** Camera and microphone only on pages that hold a conversation. The old example screens embed another service and keep their own rules. */
+export async function micGate(c: Context<any>, next: Next) {
+  await next()
+  if (/^\/(telemedicine|consultation|call)/.test(c.req.path)) return
+  const own = /^\/(ehr|video)\/?$/.test(c.req.path) ? '(self)' : '()'
+  c.header('Permissions-Policy', `microphone=${own}, camera=${own}, display-capture=${own}`)
+}

@@ -15,6 +15,14 @@ export interface Secrets {
   /** Relay (coturn) for video calls, e.g. "turn:turn.example.de:3478,turns:turn.example.de:5349". */
   TURN_URLS?: string
   TURN_SECRET?: string
+  /** Optional writing services for notes, OpenAI-compatible: full https address, key and model. See docs/CLINICAL_SETUP.md. */
+  SCRIBE_SPEECH_URL?: string
+  SCRIBE_SPEECH_KEY?: string
+  SCRIBE_SPEECH_MODEL?: string
+  SCRIBE_TEXT_URL?: string
+  SCRIBE_TEXT_KEY?: string
+  SCRIBE_TEXT_MODEL?: string
+  SCRIBE_TIMEOUT_SECONDS?: string
 }
 
 export class ApiError extends Error {
@@ -37,6 +45,8 @@ export function requireSetup(env: Partial<Secrets> | undefined) {
   }
 }
 export function requireJson(c: Context<any>) {
+  // A recording. Like JSON, other sites cannot send audio types without permission.
+  if (/\/ehr\/patients\/[^/]+\/scribe\/speech$/.test(c.req.path) && c.req.header('Content-Type')?.startsWith('audio/')) return
   // Other sites cannot send JSON here without permission, so this also stops forged form posts.
   if (c.req.method !== 'GET' && !c.req.header('Content-Type')?.startsWith('application/json')) throw new ApiError(415, 'json_required', 'Send JSON.')
 }

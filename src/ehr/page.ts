@@ -3,6 +3,7 @@ import client from './client.js?raw'
 import css from './style.css?raw'
 import texts from './texts.js?raw'
 import call from '../platform/call.js?raw'
+import scribe from './scribe-client.js?raw'
 import ui from '../platform/ui.js?raw'
 
 /** Staff workspace. A strict CSP and textContent-only rendering keep record text from running as code. */
@@ -19,5 +20,5 @@ export function ehrPage(c: Context<any>) {
 <meta name="robots" content="noindex"><title>Clinical record | SelectCare OS</title>
 <style nonce="${nonce}">${css}</style>
 </head><body><div id="app"></div><footer class="legal"><a href="/impressum">Impressum</a></footer><div id="toast" role="status" aria-live="polite"></div>
-<script nonce="${nonce}">${[ui, texts, call, client].join('\n;\n')}</script></body></html>`)
+<script nonce="${nonce}">${[ui, texts, call, scribe, client].join('\n;\n')}</script></body></html>`)
 }
