@@ -33,11 +33,11 @@ A server in the EU can hold the records of all three groups. The location alone 
 
 - [ ] Processing agreement with the host signed (Hostinger's: https://www.hostinger.com/legal/dpa). Ask in writing: may health data be stored on this plan, in which country, is the disk encrypted, which subcontractors, which attestations (ISO 27001, C5)? No answer to these was found in public search results.
 - [ ] A server used by nobody else (VPS or dedicated) rather than shared hosting, as our recommendation for patient records
-- [ ] Data protection impact assessment (Art. 35, in both laws)
+- [ ] Data protection impact assessment (Art. 35, in both laws). Draft: [CONTROLLER_PACK.md](CONTROLLER_PACK.md), 2
 - [ ] Data protection officer: check whether one is needed
 - [ ] Representatives in the EU and the UK named, then enter them in `src/data/legal.ts`
 - [ ] Contracts and assessment for access from Egypt
 - [ ] Confidentiality agreement for everybody who can reach patient data, also technicians (section 203 StGB)
-- [ ] Record of processing activities, and a plan for data breaches (72 hours to the authority, in both laws)
+- [ ] Record of processing activities, and a plan for data breaches (72 hours to the authority, in both laws). Drafts: CONTROLLER_PACK.md, 1 and 3
 - [ ] How long each kind of data is kept, decided and written down
 - [ ] Penetration test by an outside company

@@ -1,6 +1,7 @@
 import { Hono, type Context } from 'hono'
 import { commit } from '../ehr/audit'
 import { deliver, receive } from '../ehr/files'
+import { GUESSES } from '../ehr/portal'
 import { ApiError, ago, all, dateField, insert, must, now, ok, readBody, type Row, type Secrets } from '../ehr/http'
 import type { Vault } from '../ehr/vault'
 import { plainCode } from './account-mail'
@@ -13,7 +14,7 @@ type Env = { Bindings: Secrets; Variables: { vault: Vault; account: Row | null; 
 type C = Context<any>
 export const recordRoutes = new Hono<Env>()
 
-const PER_DAY = 30, GUESSES = 5
+const PER_DAY = 30
 const signedIn = (c: C): Row => { const a = c.get('account'); if (!a) throw new ApiError(401, 'signed_out', 'Please sign in.'); return a }
 
 /** The action of a patient in the clinic's log. */

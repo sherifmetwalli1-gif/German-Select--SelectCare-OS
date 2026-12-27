@@ -8,15 +8,17 @@ import { accountMail, later, work } from '../platform/mail'
 /** What a patient sees online: only what is shared here. The patient's side is in src/platform/records.ts. */
 export const portalRoutes = new Hono<Env>()
 
-export const CODE_DAYS = 7
+export const CODE_DAYS = 7, GUESSES = 5
 const accountOf = (c: Ctx, patientId: string) => c.env.DB.prepare('SELECT a.*, l.created_at AS linked_at FROM portal_links l JOIN patient_accounts a ON a.id = l.account_id WHERE l.patient_id = ?').bind(patientId).first<Row>()
 
 portalRoutes.get('/patients/:id/portal', async (c) => {
   const a = await openPatient(c, c.req.param('id'), 'patient:write')
-  const [account, code] = await Promise.all([accountOf(c, a.p.id), c.env.DB.prepare('SELECT expires_at FROM portal_codes WHERE patient_id = ? AND expires_at > ?').bind(a.p.id, now()).first<Row>()])
+  const [account, code] = await Promise.all([accountOf(c, a.p.id), c.env.DB.prepare('SELECT expires_at FROM portal_codes WHERE patient_id = ? AND expires_at > ? AND attempts < ?').bind(a.p.id, now(), GUESSES).first<Row>()])
   await save(c, a, [], 'view', 'online_access', a.p.id)
   const d = account && JSON.parse(await c.get('vault').open('account:' + account.id, account.details))
-  return ok(c, { account: account ? { name: d.name, email: d.email, since: account.linked_at } : null, codeUntil: code?.expires_at ?? null })
+  // Shows staff if an account may belong to somebody else. null: the record has no email to compare with.
+  const sameEmail = account && a.p.email ? String(a.p.email).trim().toLowerCase() === String(d.email).trim().toLowerCase() : null
+  return ok(c, { account: account ? { name: d.name, email: d.email, since: account.linked_at, sameEmail } : null, codeUntil: code?.expires_at ?? null })
 })
 
 /** Whoever has this code sees what is shared, so staff first check who the person is and say so. */
