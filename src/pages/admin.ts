@@ -12,12 +12,9 @@ export const adminPage = (c: Context) => {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - German Select Enterprise Platform</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css">
+    <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+    <script src="/static/vendor/chart.js/chart.umd.min.js"></script>
     <style>
         :root {
             --navy: #001F3F;
@@ -71,6 +68,7 @@ export const adminPage = (c: Context) => {
             .bottom-nav { left: 0; }
         }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body class="bg-gray-50 min-h-screen">
     <div class="flex">
@@ -138,7 +136,7 @@ export const adminPage = (c: Context) => {
                         <span class="bg-red-500 text-white text-xs rounded-full px-2 py-0.5">5</span>
                     </button>
                     <div class="flex items-center space-x-3 bg-white px-4 py-2 rounded-lg border">
-                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=admin" alt="Admin" class="w-8 h-8 rounded-full">
+                        <span class="w-8 h-8 rounded-full bg-gray-200 text-gray-500 inline-flex items-center justify-center flex-shrink-0" aria-hidden="true"><i class="fas fa-user"></i></span>
                         <span class="font-medium">Admin User</span>
                     </div>
                 </div>
@@ -483,7 +481,7 @@ export const adminPage = (c: Context) => {
                 <tr class="border-b">
                     <td class="py-3">
                         <div class="flex items-center space-x-3">
-                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=\${b.patient_id}" class="w-8 h-8 rounded-full">
+                            <span class="w-8 h-8 rounded-full bg-gray-200 text-gray-500 inline-flex items-center justify-center flex-shrink-0" aria-hidden="true"><i class="fas fa-user"></i></span>
                             <span class="font-medium">\${b.patient_name || 'Patient'}</span>
                         </div>
                     </td>
@@ -507,7 +505,7 @@ export const adminPage = (c: Context) => {
             list.innerHTML = doctors.slice(0, 5).map(d => \`
                 <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                     <div class="flex items-center space-x-3">
-                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=\${d.id}" class="w-10 h-10 rounded-full">
+                        <span class="w-10 h-10 rounded-full bg-gray-200 text-gray-500 inline-flex items-center justify-center flex-shrink-0" aria-hidden="true"><i class="fas fa-user"></i></span>
                         <div>
                             <p class="font-medium">\${d.name}</p>
                             <p class="text-sm text-gray-500">\${d.specialization}</p>

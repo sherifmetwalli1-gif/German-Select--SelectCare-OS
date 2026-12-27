@@ -395,12 +395,9 @@ export function doctorDashboardPage(c: Context): string {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${t.title} - SelectCareOS™</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css">
+    <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+    <script src="/static/vendor/chart.js/chart.umd.min.js"></script>
     
     <style>
         :root {
@@ -1710,6 +1707,7 @@ export function doctorDashboardPage(c: Context): string {
             }
         }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
     <!-- Mobile Menu Toggle -->
@@ -1720,7 +1718,7 @@ export function doctorDashboardPage(c: Context): string {
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-logo">
-            <img src="https://www.germanselect.org/favicon.ico" alt="SelectCareOS">
+            <img src="/static/images/brand/german-select-emblem.png" alt="German Select" style="width:64px;height:auto;border-radius:0">
             <span>SelectCareOS™</span>
         </div>
         
@@ -2423,11 +2421,6 @@ export function doctorDashboardPage(c: Context): string {
     
     <!-- Toast Container -->
     <div class="toast-container" id="toast-container"></div>
-    
-    <!-- Notification Sound -->
-    <audio id="notification-sound">
-        <source src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" type="audio/mpeg">
-    </audio>
 
     <script>
         // ============================================

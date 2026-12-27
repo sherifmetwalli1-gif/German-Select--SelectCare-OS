@@ -286,11 +286,8 @@ export function instantDoctorPage(c: Context): string {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${tr.title} - SelectCareOS™</title>
     <meta name="description" content="${tr.subtitle}">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css">
+    <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <style>
         :root {
             --navy: #001F3F;
@@ -570,6 +567,7 @@ export function instantDoctorPage(c: Context): string {
             40% { transform: scale(1); }
         }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body class="bg-cream">
     <!-- Navigation -->

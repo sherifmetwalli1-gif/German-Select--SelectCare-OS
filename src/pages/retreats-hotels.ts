@@ -20,11 +20,8 @@ export function retreatsHotelsPage(c: Context): string {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Medical Retreats & Hotels - SelectCareOS™</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css">
+    <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <style>
         :root {
             --navy: #001F3F;
@@ -256,6 +253,7 @@ export function retreatsHotelsPage(c: Context): string {
             .floating-emergency { bottom: 24px; right: 24px; width: 64px; height: 64px; font-size: 26px; }
         }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
     <!-- Header -->
@@ -469,7 +467,7 @@ export function retreatsHotelsPage(c: Context): string {
             grid.innerHTML = retreats.map(retreat => \`
                 <div class="card overflow-hidden cursor-pointer" onclick="showRetreatDetail('\${retreat.id}')">
                     <div class="h-48 bg-gradient-to-br from-navy/20 to-gold/20 relative">
-                        <img src="\${retreat.image}" alt="\${retreat.name}" class="w-full h-full object-cover" onerror="this.style.display='none'">
+                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-spa text-6xl" style="color:rgba(201,162,39,.4)"></i></div>
                         <div class="absolute top-4 left-4">
                             <span class="category-pill category-\${retreat.category}">\${formatCategory(retreat.category)}</span>
                         </div>
@@ -537,7 +535,7 @@ export function retreatsHotelsPage(c: Context): string {
             grid.innerHTML = hotels.map(hotel => \`
                 <div class="card overflow-hidden cursor-pointer" onclick="showHotelDetail('\${hotel.id}')">
                     <div class="h-48 bg-gradient-to-br from-navy/20 to-gold/20 relative">
-                        <img src="\${hotel.image}" alt="\${hotel.name}" class="w-full h-full object-cover" onerror="this.style.display='none'">
+                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-hotel text-6xl" style="color:rgba(201,162,39,.4)"></i></div>
                         <div class="absolute top-4 left-4">
                             <span class="category-pill hotel-category-\${hotel.category}">\${formatCategory(hotel.category)}</span>
                         </div>
@@ -660,7 +658,7 @@ export function retreatsHotelsPage(c: Context): string {
             content.innerHTML = \`
                 <div class="relative">
                     <div class="h-64 bg-gradient-to-br from-navy to-navy-light relative">
-                        <img src="\${retreat.image}" alt="\${retreat.name}" class="w-full h-full object-cover opacity-60" onerror="this.style.display='none'">
+                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-spa text-6xl" style="color:rgba(201,162,39,.4)"></i></div>
                         <div class="absolute inset-0 bg-gradient-to-t from-navy/80 to-transparent"></div>
                         <button onclick="closeModal('retreat-modal')" class="absolute top-4 right-4 w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center text-white hover:bg-white/30 transition">
                             <i class="fas fa-times"></i>
@@ -758,7 +756,7 @@ export function retreatsHotelsPage(c: Context): string {
             content.innerHTML = \`
                 <div class="relative">
                     <div class="h-64 bg-gradient-to-br from-navy to-navy-light relative">
-                        <img src="\${hotel.image}" alt="\${hotel.name}" class="w-full h-full object-cover opacity-60" onerror="this.style.display='none'">
+                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-hotel text-6xl" style="color:rgba(201,162,39,.4)"></i></div>
                         <div class="absolute inset-0 bg-gradient-to-t from-navy/80 to-transparent"></div>
                         <button onclick="closeModal('hotel-modal')" class="absolute top-4 right-4 w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center text-white hover:bg-white/30 transition">
                             <i class="fas fa-times"></i>

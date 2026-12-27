@@ -793,15 +793,6 @@ const WELLNESS_SERVICES = [
   }
 ]
 
-// Telemedicine Technical Requirements
-const TELEMEDICINE_SPECS = {
-  videoPlatform: { name: 'Zoom Healthcare or Doxy.me' },
-  examinationCamera: { name: 'High-resolution USB camera + ring light' },
-  digitalStethoscope: { name: 'Eko Core or ThinkLabs One', connectivity: 'Bluetooth' },
-  ehrIntegration: { name: 'Custom API connector', method: 'Zapier or n8n workflow' },
-  cloudVps: { specs: '4 vCPU, 8GB RAM, 100GB SSD', cost: '€80-€120/month' }
-}
-
 const ACCOMMODATIONS = [
   {
     id: 'standard-hotel',
@@ -876,8 +867,7 @@ const MEDICAL_RETREATS = [
     accommodation: 'Steigenberger Pure Lifestyle or equivalent 5-star',
     rating: 4.9,
     reviewCount: 127,
-    popular: true,
-    image: 'https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=800'
+    popular: true
   },
   {
     id: 'weight-loss-transformation',
@@ -909,8 +899,7 @@ const MEDICAL_RETREATS = [
     accommodation: 'Baron Palace Sahl Hasheesh or equivalent 5-star',
     rating: 4.8,
     reviewCount: 89,
-    popular: true,
-    image: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800'
+    popular: true
   },
   {
     id: 'post-surgery-recovery',
@@ -941,8 +930,7 @@ const MEDICAL_RETREATS = [
     accommodation: 'Medical-adjacent luxury suite',
     rating: 4.9,
     reviewCount: 156,
-    popular: true,
-    image: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=800'
+    popular: true
   },
   {
     id: 'stress-burnout-recovery',
@@ -975,8 +963,7 @@ const MEDICAL_RETREATS = [
     accommodation: 'Oberoi Sahl Hasheesh or equivalent 5-star',
     rating: 4.7,
     reviewCount: 64,
-    popular: false,
-    image: 'https://images.unsplash.com/photo-1545205597-3d9d02c29597?w=800'
+    popular: false
   },
   {
     id: 'detox-cleanse',
@@ -1008,8 +995,7 @@ const MEDICAL_RETREATS = [
     accommodation: 'Wellness-focused 5-star resort',
     rating: 4.6,
     reviewCount: 78,
-    popular: false,
-    image: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=800'
+    popular: false
   },
   {
     id: 'fertility-wellness',
@@ -1041,8 +1027,7 @@ const MEDICAL_RETREATS = [
     accommodation: 'Romantic 5-star resort suite',
     rating: 4.8,
     reviewCount: 42,
-    popular: false,
-    image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800'
+    popular: false
   }
 ]
 
@@ -1081,7 +1066,6 @@ const SELECT_HOTELS = [
     ],
     rating: 4.8,
     reviewCount: 1247,
-    image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800',
     popular: true
   },
   {
@@ -1118,7 +1102,6 @@ const SELECT_HOTELS = [
     ],
     rating: 4.9,
     reviewCount: 892,
-    image: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800',
     popular: true
   },
   {
@@ -1155,7 +1138,6 @@ const SELECT_HOTELS = [
     ],
     rating: 4.6,
     reviewCount: 2134,
-    image: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800',
     popular: true
   },
   {
@@ -1192,7 +1174,6 @@ const SELECT_HOTELS = [
     ],
     rating: 4.7,
     reviewCount: 756,
-    image: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=800',
     popular: false
   },
   {
@@ -1229,7 +1210,6 @@ const SELECT_HOTELS = [
     ],
     rating: 4.4,
     reviewCount: 1876,
-    image: 'https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=800',
     popular: false
   },
   {
@@ -1266,7 +1246,6 @@ const SELECT_HOTELS = [
     ],
     rating: 5.0,
     reviewCount: 47,
-    image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800',
     popular: true
   }
 ]
@@ -1329,303 +1308,6 @@ app.get('/api/health', (c) => {
 
 // Patient accounts, bookings and video requests
 app.route('/api', patientRoutes())
-
-// ════════════════════════════════════════════════════════════════════════════════
-// ZERO-COST TELEMEDICINE API - HD Video & Screen Sharing
-// SelectCareOS™ Enterprise Telemedicine Platform
-// ════════════════════════════════════════════════════════════════════════════════
-
-/**
- * Create HD Video Consultation Room
- * Zero-cost solution using Jitsi Meet with HD quality settings
- * Supports up to 4K screen sharing for medical imaging
- */
-app.post('/api/telemedicine/room/create', async (c) => {
-  try {
-    const body = await c.req.json().catch(() => ({}));
-    const { 
-      patientName = 'Patient', 
-      doctorName = 'Doctor',
-      doctorId,
-      specialty,
-      quality = 'hd', // 'sd' | 'hd' | 'fullhd' | '4k'
-      enableScreenShare = true,
-      enableChat = true,
-      enableRecording = false,
-      expiresInMinutes = 120
-    } = body;
-    
-    // Generate unique room ID
-    // Unguessable: the room name is what keeps strangers out.
-    const roomId = `scos-${crypto.randomUUID().replace(/-/g, '')}`;
-    
-    // Quality presets
-    const qualitySettings: Record<string, { resolution: number; frameRate: number; bitrate: string }> = {
-      sd: { resolution: 480, frameRate: 15, bitrate: '500kbps' },
-      hd: { resolution: 720, frameRate: 24, bitrate: '1.5Mbps' },
-      fullhd: { resolution: 1080, frameRate: 30, bitrate: '3Mbps' },
-      '4k': { resolution: 2160, frameRate: 30, bitrate: '8Mbps' }
-    };
-    
-    const selectedQuality = qualitySettings[quality] || qualitySettings.hd;
-    
-    // Build Jitsi URLs with HD configuration
-    const jitsiDomain = 'meet.jit.si';
-    const baseUrl = `https://${jitsiDomain}/${roomId}`;
-    
-    const buildUrl = (displayName: string, role: 'patient' | 'doctor') => {
-      const params = new URLSearchParams({
-        'userInfo.displayName': displayName,
-        'config.startWithAudioMuted': 'false',
-        'config.startWithVideoMuted': 'false',
-        'config.prejoinPageEnabled': 'true',
-        'config.resolution': String(selectedQuality.resolution),
-        'config.disableDeepLinking': 'true',
-        'config.p2p.enabled': 'true',
-        'interfaceConfig.SHOW_JITSI_WATERMARK': 'false',
-        'interfaceConfig.SHOW_WATERMARK_FOR_GUESTS': 'false',
-      });
-      return `${baseUrl}#${params.toString()}`;
-    };
-    
-    const patientUrl = buildUrl(patientName, 'patient');
-    const doctorUrl = buildUrl(doctorName, 'doctor');
-    
-    const now = new Date();
-    const expiresAt = new Date(now.getTime() + expiresInMinutes * 60 * 1000);
-    
-    return c.json({
-      success: true,
-      data: {
-        roomId,
-        provider: 'jitsi',
-        cost: '€0 (Free)',
-        
-        // URLs
-        roomUrl: baseUrl,
-        patientUrl,
-        doctorUrl,
-        
-        // Embed code for integration
-        embedUrl: `${baseUrl}#config.prejoinPageEnabled=false`,
-        
-        // Quality settings
-        quality: {
-          preset: quality,
-          resolution: `${selectedQuality.resolution}p`,
-          frameRate: `${selectedQuality.frameRate}fps`,
-          estimatedBitrate: selectedQuality.bitrate
-        },
-        
-        // Features
-        features: {
-          hdVideo: true,
-          screenSharing: enableScreenShare,
-          screenShareResolution: 'Up to 4K',
-          chat: enableChat,
-          recording: enableRecording,
-          p2pEnabled: true,
-          noiseSupression: true,
-          echoCancellation: true
-        },
-        
-        // Timing
-        createdAt: now.toISOString(),
-        expiresAt: expiresAt.toISOString(),
-        durationMinutes: expiresInMinutes,
-        
-        // Participants
-        participants: {
-          patient: { name: patientName, url: patientUrl },
-          doctor: { name: doctorName, url: doctorUrl, id: doctorId, specialty }
-        },
-        
-        // Instructions
-        instructions: {
-          patient: 'Click your link to join the video consultation. Allow camera and microphone access when prompted.',
-          doctor: 'Click your link to start the consultation. You can share your screen to show medical images or documents.',
-          technical: 'For best quality, use Chrome/Firefox on desktop with a stable internet connection (5+ Mbps recommended).'
-        }
-      }
-    });
-  } catch (error) {
-    return c.json({ success: false, error: 'Failed to create telemedicine room' }, 500);
-  }
-});
-
-/**
- * Get Telemedicine Configuration & Capabilities
- */
-app.get('/api/telemedicine/config', (c) => {
-  return c.json({
-    success: true,
-    data: {
-      provider: {
-        name: 'Jitsi Meet',
-        type: 'Open Source WebRTC',
-        cost: 'Free (Zero Cost)',
-        website: 'https://jitsi.org',
-        compliance: ['WebRTC Standard']
-      },
-      
-      videoQuality: {
-        supported: ['480p SD', '720p HD', '1080p Full HD'],
-        default: '720p HD',
-        maxResolution: '1080p',
-        frameRates: ['15fps', '24fps', '30fps'],
-        codecs: ['VP8', 'VP9', 'H.264']
-      },
-      
-      screenSharing: {
-        supported: true,
-        maxResolution: '4K (3840x2160)',
-        frameRate: '30fps',
-        useCase: 'Medical imaging, X-rays, MRI scans, documents'
-      },
-      
-      features: {
-        videoCall: { available: true, cost: 'Free' },
-        audioCall: { available: true, cost: 'Free' },
-        screenShare: { available: true, cost: 'Free' },
-        chat: { available: true, cost: 'Free' },
-        recording: { available: false, note: 'Requires self-hosted Jitsi or Daily.co' },
-        transcription: { available: false, note: 'Available with premium providers' },
-        virtualBackground: { available: true, cost: 'Free' },
-        noiseSupression: { available: true, cost: 'Free' },
-        endToEndEncryption: { available: true, note: 'P2P calls only' }
-      },
-      
-      limits: {
-        maxParticipants: 75,
-        maxDuration: 'Unlimited',
-        monthlyMinutes: 'Unlimited',
-        concurrentRooms: 'Unlimited'
-      },
-      
-      requirements: {
-        browser: ['Chrome 72+', 'Firefox 68+', 'Safari 14+', 'Edge 79+'],
-        bandwidth: {
-          minimum: '1 Mbps',
-          recommended: '5 Mbps',
-          hdVideo: '3 Mbps',
-          screenShare: '5 Mbps'
-        },
-        permissions: ['Camera', 'Microphone', 'Screen Share (optional)']
-      },
-      
-      integration: {
-        embedSupport: true,
-        iframeAPI: true,
-        externalAPI: true,
-        webhooks: false,
-        sdk: 'Jitsi Meet External API'
-      }
-    }
-  });
-});
-
-/**
- * Quick Room - Generate instant consultation link
- */
-app.get('/api/telemedicine/quick-room', (c) => {
-  const doctorId = c.req.query('doctor') || 'dr-demo';
-  const patientName = c.req.query('patient') || 'Patient';
-  
-  const roomId = `scos-quick-${crypto.randomUUID().replace(/-/g, '')}`;
-  
-  const baseUrl = `https://meet.jit.si/${roomId}`;
-  
-  return c.json({
-    success: true,
-    data: {
-      roomId,
-      roomUrl: baseUrl,
-      joinUrl: `${baseUrl}#config.prejoinPageEnabled=true&config.resolution=720`,
-      embedCode: `<iframe src="${baseUrl}#config.prejoinPageEnabled=false" style="width:100%;height:100%;border:0;" allow="camera;microphone;display-capture"></iframe>`,
-      qrCodeUrl: `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(baseUrl)}`,
-      expiresIn: '24 hours',
-      cost: '€0'
-    }
-  });
-});
-
-/**
- * Pre-Call Device Check - Verify user's camera/mic/network before call
- */
-app.post('/api/telemedicine/pre-call-check', async (c) => {
-  try {
-    const body = await c.req.json().catch(() => ({}));
-    const { 
-      cameraResolution,
-      microphoneActive,
-      speakerActive,
-      networkLatency,
-      networkBandwidth
-    } = body;
-    
-    // Analyze device readiness
-    const checks = {
-      camera: {
-        status: cameraResolution ? 'passed' : 'not_tested',
-        resolution: cameraResolution || null,
-        recommendation: !cameraResolution 
-          ? 'Please allow camera access for video consultation'
-          : cameraResolution.height >= 720 
-            ? 'HD quality available' 
-            : 'Consider improving lighting for better quality'
-      },
-      microphone: {
-        status: microphoneActive ? 'passed' : 'not_tested',
-        recommendation: !microphoneActive
-          ? 'Please allow microphone access'
-          : 'Microphone ready'
-      },
-      speaker: {
-        status: speakerActive ? 'passed' : 'not_tested',
-        recommendation: !speakerActive
-          ? 'Please test your speakers'
-          : 'Audio output ready'
-      },
-      network: {
-        status: networkLatency !== undefined ? 'tested' : 'not_tested',
-        latency: networkLatency,
-        bandwidth: networkBandwidth,
-        quality: networkLatency === undefined ? 'unknown'
-          : networkLatency < 50 ? 'excellent'
-          : networkLatency < 100 ? 'good'
-          : networkLatency < 200 ? 'fair'
-          : 'poor',
-        recommendation: networkLatency === undefined
-          ? 'Network test not performed'
-          : networkLatency < 100
-            ? 'Network quality is good for HD video'
-            : 'Consider using a wired connection for better quality'
-      }
-    };
-    
-    const allPassed = checks.camera.status === 'passed' && 
-                      checks.microphone.status === 'passed' &&
-                      checks.speaker.status === 'passed' &&
-                      checks.network.quality !== 'poor';
-    
-    return c.json({
-      success: true,
-      data: {
-        ready: allPassed,
-        checks,
-        overallStatus: allPassed ? 'ready' : 'issues_detected',
-        recommendations: Object.values(checks)
-          .map(c => c.recommendation)
-          .filter(r => r && !r.includes('ready')),
-        suggestedQuality: checks.network.quality === 'excellent' ? '1080p'
-          : checks.network.quality === 'good' ? '720p'
-          : '480p'
-      }
-    });
-  } catch (error) {
-    return c.json({ success: false, error: 'Pre-call check failed' }, 500);
-  }
-});
 
 // API info
 app.get('/api', (c) => {
@@ -2551,11 +2233,6 @@ app.get('/api/accommodations', (c) => {
   })
 })
 
-// Telemedicine Specifications API
-app.get('/api/telemedicine/specs', (c) => {
-  return c.json({ success: true, data: TELEMEDICINE_SPECS })
-})
-
 // Comprehensive Pricing API - All procedures with comparisons
 app.get('/api/pricing', (c) => {
   const category = c.req.query('category')
@@ -3014,9 +2691,8 @@ const appShell = (content: string, title: string, activeNav: string = 'home') =>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>${title} - SelectCareOS™</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+    <script src="/static/vendor/chart.js/chart.umd.min.js"></script>
     <style>
         :root {
             --navy: #001F3F;
@@ -3561,6 +3237,7 @@ const appShell = (content: string, title: string, activeNav: string = 'home') =>
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body class="bg-cream">
     ${content}
@@ -3850,7 +3527,7 @@ app.get('/', (c) => {
             </h4>
             
             <div class="grid grid-cols-3 gap-3">
-                <a href="/telemedicine/dashboard" class="card p-3 text-center hover:shadow-lg transition-all">
+                <a href="/video" class="card p-3 text-center hover:shadow-lg transition-all">
                     <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
                         <i class="fas fa-video text-blue-600"></i>
                     </div>
@@ -4415,32 +4092,8 @@ app.get('/telemedicine', (c) => {
   return c.html(appShell(content, 'Telemedicine', 'home'))
 })
 
-// Enhanced Telemedicine Hub - Full-Featured Video Consultation Platform
-app.get('/telemedicine-hub', async (c) => {
-  const { telemedicineEnhancedPage } = await import('./pages/telemedicine-enhanced')
-  return c.html(telemedicineEnhancedPage(c))
-})
-
-// Also serve at /telemedicine/enhanced for alternative access
-app.get('/telemedicine/enhanced', async (c) => {
-  const { telemedicineEnhancedPage } = await import('./pages/telemedicine-enhanced')
-  return c.html(telemedicineEnhancedPage(c))
-})
-
-// ============================================================================
-// TELEMEDICINE DASHBOARD - Premium Pre-Call Experience
-// ============================================================================
-// Features: Device testing, Virtual waiting room, Quality selection, Network monitoring
-app.get('/telemedicine/dashboard', async (c) => {
-  const { telemedicineDashboardPage } = await import('./pages/telemedicine-dashboard')
-  return c.html(telemedicineDashboardPage(c))
-})
-
-// Also serve at /telemedicine/prepare for intuitive access
-app.get('/telemedicine/prepare', async (c) => {
-  const { telemedicineDashboardPage } = await import('./pages/telemedicine-dashboard')
-  return c.html(telemedicineDashboardPage(c))
-})
+// Earlier video pages. They used an outside video service; our own video consultation replaces them.
+for (const old of ['/telemedicine-hub', '/telemedicine/enhanced', '/telemedicine/dashboard', '/telemedicine/prepare', '/consultation/:id', '/call/:id']) app.get(old, (c) => c.redirect('/video' + (c.req.query('lang') ? '?lang=' + encodeURIComponent(c.req.query('lang')!) : '')))
 
 // Health Analytics Page
 app.get('/health-analytics', (c) => {
@@ -5522,17 +5175,6 @@ app.get('/emergency', async (c) => {
 app.get('/24-7', async (c) => {
   const { instantDoctorPage } = await import('./pages/instant-doctor')
   return c.html(instantDoctorPage(c))
-})
-
-// Video Consultation Room - Live video call interface
-app.get('/consultation/:id', async (c) => {
-  const { videoConsultationPage } = await import('./pages/video-consultation')
-  return c.html(videoConsultationPage(c))
-})
-
-app.get('/call/:id', async (c) => {
-  const { videoConsultationPage } = await import('./pages/video-consultation')
-  return c.html(videoConsultationPage(c))
 })
 
 // Doctor Dashboard - Telemedicine Control Center with Schedule Management
@@ -6666,8 +6308,7 @@ app.all('*', (c) => {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Page Not Found - SelectCareOS™</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <style>
         :root {
             --navy: #001F3F;
@@ -6681,6 +6322,7 @@ app.all('*', (c) => {
         .text-gold { color: var(--gold); }
         .btn-gold { background: var(--gold); color: var(--navy); }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body class="bg-cream min-h-screen flex items-center justify-center p-4">
     <div class="max-w-md w-full text-center">

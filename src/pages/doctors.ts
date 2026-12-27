@@ -38,8 +38,7 @@ export function doctorsPage(c: Context): string {
         
         /* Hero Background */
         .hero-bg { 
-            background: linear-gradient(135deg, rgba(30,58,95,0.92), rgba(74,144,164,0.85)), 
-                        url('https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?w=1400');
+            background: linear-gradient(135deg, rgba(30,58,95,0.92), rgba(74,144,164,0.85)), #001F3F;
             background-size: cover;
             background-position: center;
         }
@@ -325,6 +324,7 @@ export function doctorsPage(c: Context): string {
         ::-webkit-scrollbar-thumb { background: var(--primary-light); border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
     <!-- Navigation -->

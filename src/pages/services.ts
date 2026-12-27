@@ -700,6 +700,7 @@ export const servicesPage = () => `<!DOCTYPE html>
         
         footer { padding-bottom: 100px; }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body class="bg-cream">
     <!-- Navigation -->

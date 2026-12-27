@@ -7,6 +7,7 @@
  */
 
 import { Hono } from 'hono';
+import { SITE_CSP } from '../platform/access';
 
 const docsRouter = new Hono();
 
@@ -24,7 +25,7 @@ const DOCUMENT_INFO = {
 // Professional PDF Header/Footer template
 const PDF_STYLES = `
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+  @import url('/static/vendor/inter/inter.css');
   
   * {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -473,6 +474,7 @@ docsRouter.get('/:docType/pdf', async (c) => {
   const html = generatePDFDocument(doc.title, doc.subtitle, doc.content);
   
   // Set headers for PDF-like display
+  c.header('Content-Security-Policy', SITE_CSP);
   c.header('Content-Type', 'text/html; charset=utf-8');
   c.header('Content-Disposition', `inline; filename="${docType}.html"`);
   

@@ -16,14 +16,12 @@ const RULES: [Kind, string, RegExp][] = [
   // Catalogue and reference content
   ['public', 'GET', /^\/api(\/health)?$/],
   ['public', 'GET', /^\/api\/(doctors|packages|treatments|surgery-timelines|aesthetic-packages|retreats|hotels|retreat-packages|accommodations|excursions|pricing|services|docs|i18n)(\/|$)/],
-  ['public', 'GET', /^\/api\/telemedicine\/(config|specs|quick-room)$/],
   ['public', 'GET', /^\/api\/(dashboard\/calculators|dashboard\/metrics|subscriptions\/tiers|subscription\/urgency|rewards\/config|marketplace\/products)$/],
   ['public', 'GET', /^\/api\/wellness$/],
   ['public', 'GET', /^\/api\/wellness\/(plans|exercise-programs|nutrition-plans|exercises|nutrition|stats|mappings|condition-mappings)(\/|$)/],
   // Calculators
   ['public', 'POST', /^\/api\/(calculators\/[a-z-]+|booking\/suggest|i18n\/translate|export\/(meal-plan|health-report))$/],
   ['public', 'POST', /^\/api\/wellness\/(recommend|recommendations|plans\/recommend)$/],
-  ['public', 'POST', /^\/api\/telemedicine\/(room\/create|pre-call-check)$/],
 
   // Example data
   ['sample', 'GET', /^\/api\/(vitals\/(current|history)|devices|ai\/analysis|appointments|messages|timeline|dashboard\/journey|user\/stats|tasks\/daily|rewards\/user|marketplace\/cart|family|analytics\/overview)$/],
@@ -51,8 +49,14 @@ export async function apiGate(c: Context<any>, next: Next) {
   }
 }
 
+/** For the website's pages. Their scripts sit in the page itself, so inline code has to stay allowed, but nothing may be loaded from or sent to another server. */
+export const SITE_CSP = [
+  "default-src 'none'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'", "font-src 'self'", "img-src 'self' data: blob:", "connect-src 'self'",
+  "media-src 'self' blob:", "worker-src 'self' blob:", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'self'",
+].join('; ')
+
 /** Screens that show made-up people, appointments or health values. */
-const SAMPLE_PAGES = /^\/(|dashboard|dashboard-v2|patient-dashboard|timeline|care-team|messages|compose|profile|health-analytics|health-devices|onboarding|telemedicine|telemedicine-hub|telemedicine\/\w+|consultation\/[^/]+|call\/[^/]+|doctor-dashboard|doctor\/dashboard|dr|admin|admin\/dashboard|analytics|affiliate|rewards|points|family|family-hub|daily-wellness|wellness-hub|premium|enterprise|enterprise-dashboard)$/
+const SAMPLE_PAGES = /^\/(|dashboard|dashboard-v2|patient-dashboard|timeline|care-team|messages|compose|profile|health-analytics|health-devices|onboarding|telemedicine|doctor-dashboard|doctor\/dashboard|dr|admin|admin\/dashboard|analytics|affiliate|rewards|points|family|family-hub|daily-wellness|wellness-hub|premium|enterprise|enterprise-dashboard)$/
 
 const NOTICE: Record<string, string> = {
   en: 'Example screen. The people, appointments and health values shown here are made up. Nothing you enter is saved.',
@@ -86,6 +90,7 @@ export async function pageGate(c: Context<any>, next: Next) {
   if (c.res.headers.get('Content-Type')?.includes('html') && !c.res.headers.get('Content-Security-Policy')) {
     const { status, headers } = c.res, html = await c.res.text(), end = html.lastIndexOf('</body>')
     const link = '<div data-legal style="background:#1a1a2e;padding:12px 16px 88px;text-align:center;position:relative;font:14px/1.4 system-ui,sans-serif"><a href="/impressum" style="color:#fff;text-decoration:underline">Impressum</a></div>'
+    headers.set('Content-Security-Policy', SITE_CSP)
     c.res = new Response(end < 0 ? html + link : html.slice(0, end) + link + html.slice(end), { status, headers })
   }
 

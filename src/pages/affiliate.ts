@@ -12,12 +12,9 @@ export const affiliatePage = (c: Context) => {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Affiliate Portal - German Select Enterprise Platform</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css">
+    <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+    <script src="/static/vendor/chart.js/chart.umd.min.js"></script>
     <style>
         :root {
             --navy: #001F3F;
@@ -64,6 +61,7 @@ export const affiliatePage = (c: Context) => {
         .nav-item i { font-size: 22px; margin-bottom: 4px; }
         .page-content { padding-bottom: 100px; }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body class="bg-gray-50 min-h-screen">
     <!-- Header -->
@@ -82,7 +80,7 @@ export const affiliatePage = (c: Context) => {
                         <i class="fas fa-home mr-2"></i> Main Site
                     </a>
                     <div class="flex items-center space-x-2 bg-white/10 px-4 py-2 rounded-lg">
-                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=affiliate" class="w-8 h-8 rounded-full">
+                        <span class="w-8 h-8 rounded-full bg-gray-200 text-gray-500 inline-flex items-center justify-center flex-shrink-0" aria-hidden="true"><i class="fas fa-user"></i></span>
                         <span>Partner Account</span>
                     </div>
                 </div>

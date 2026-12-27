@@ -365,11 +365,10 @@ const getCalculatorsPage = () => {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Health Calculators | SelectCareOS™</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="/static/vendor/inter/inter.css">
+    <script src="/static/vendor/chart.js/chart.umd.min.js"></script>
+    <script src="/static/vendor/canvas-confetti/confetti.browser.js"></script>
     <style>
         :root {
             --navy: #001F3F;
@@ -1723,6 +1722,7 @@ const getCalculatorsPage = () => {
             opacity: 1;
         }
     </style>
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body class="bg-cream animated-bg gradient-mesh">
     <!-- Noise Overlay for Premium Feel -->
@@ -1809,10 +1809,7 @@ const getCalculatorsPage = () => {
                 <!-- Hero Visual -->
                 <div class="lg:w-1/2 relative stagger-in stagger-delay-5">
                     <div class="hero-image-container">
-                        <img src="https://www.genspark.ai/api/files/s/Vwshp9ux?cache_control=3600" 
-                             alt="Health Calculators Dashboard" 
-                             class="w-full"
-                             loading="eager">
+                        <div class="h-72 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-calculator text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                         <div class="hero-image-overlay"></div>
                         
                         <!-- Floating Stats on Image -->
@@ -2176,7 +2173,7 @@ const getCalculatorsPage = () => {
                 <div class="category-card-visual spotlight-card cursor-pointer stagger-in stagger-delay-1" onclick="openCalculator('bmi')" data-category="essential" onmousemove="updateSpotlight(event, this)">
                     <div class="popular-badge z-20"><i class="fas fa-crown mr-1"></i> #1</div>
                     <div class="visual-bg">
-                        <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400" alt="BMI Health" loading="lazy">
+                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-weight text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                         <div class="visual-overlay"></div>
                         <div class="absolute bottom-3 left-3 text-white">
                             <div class="text-xs opacity-75">Essential Health</div>
@@ -2207,7 +2204,7 @@ const getCalculatorsPage = () => {
                 <div class="category-card-visual spotlight-card cursor-pointer stagger-in stagger-delay-2" onclick="openCalculator('bariatric-eligibility')" data-category="bariatric" onmousemove="updateSpotlight(event, this)">
                     <div class="popular-badge z-20"><i class="fas fa-medal mr-1"></i> #2</div>
                     <div class="visual-bg">
-                        <img src="https://www.genspark.ai/api/files/s/KglrOtfO?cache_control=3600" alt="Bariatric Surgery" loading="lazy">
+                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-stethoscope text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                         <div class="visual-overlay"></div>
                         <div class="absolute bottom-3 left-3 text-white">
                             <div class="text-xs opacity-75">Bariatric</div>
@@ -2236,7 +2233,7 @@ const getCalculatorsPage = () => {
                 <div class="category-card-visual spotlight-card cursor-pointer stagger-in stagger-delay-3" onclick="openCalculator('weight-loss-projection')" data-category="bariatric" onmousemove="updateSpotlight(event, this)">
                     <div class="popular-badge z-20"><i class="fas fa-award mr-1"></i> #3</div>
                     <div class="visual-bg">
-                        <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400" alt="Weight Loss" loading="lazy">
+                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-chart-line text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                         <div class="visual-overlay"></div>
                         <div class="absolute bottom-3 left-3 text-white">
                             <div class="text-xs opacity-75">Forecast</div>
@@ -2265,7 +2262,7 @@ const getCalculatorsPage = () => {
                 <div class="category-card-visual spotlight-card cursor-pointer stagger-in stagger-delay-4" onclick="openCalculator('cost-comparison')" data-category="financial" onmousemove="updateSpotlight(event, this)">
                     <div class="popular-badge z-20"><i class="fas fa-star mr-1"></i> #4</div>
                     <div class="visual-bg">
-                        <img src="https://www.genspark.ai/api/files/s/EiFgGIrI?cache_control=3600" alt="Cost Savings" loading="lazy">
+                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-euro-sign text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                         <div class="visual-overlay"></div>
                         <div class="absolute bottom-3 left-3 text-white">
                             <div class="text-xs opacity-75">Financial</div>
@@ -2317,7 +2314,7 @@ const getCalculatorsPage = () => {
                     <!-- Category Visual Card -->
                     <div class="md:w-1/3">
                         <div class="relative h-48 rounded-2xl overflow-hidden shadow-lg">
-                            <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=600" alt="Essential Health" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-heart-pulse text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                             <div class="absolute inset-0 bg-gradient-to-t from-red-900/90 via-red-900/50 to-transparent"></div>
                             <div class="absolute bottom-4 left-4 right-4">
                                 <div class="flex items-center gap-3">
@@ -2436,7 +2433,7 @@ const getCalculatorsPage = () => {
                     <!-- Category Visual Card -->
                     <div class="md:w-1/3">
                         <div class="relative h-48 rounded-2xl overflow-hidden shadow-lg">
-                            <img src="https://www.genspark.ai/api/files/s/KglrOtfO?cache_control=3600" alt="Bariatric Surgery" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-stethoscope text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                             <div class="absolute inset-0 bg-gradient-to-t from-purple-900/90 via-purple-900/50 to-transparent"></div>
                             <div class="absolute bottom-4 left-4 right-4">
                                 <div class="flex items-center gap-3">
@@ -2521,7 +2518,7 @@ const getCalculatorsPage = () => {
                     <!-- Category Visual Card -->
                     <div class="md:w-1/3">
                         <div class="relative h-48 rounded-2xl overflow-hidden shadow-lg">
-                            <img src="https://www.genspark.ai/api/files/s/EgXOsjkU?cache_control=3600" alt="Surgical Planning" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-user-doctor text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                             <div class="absolute inset-0 bg-gradient-to-t from-blue-900/90 via-blue-900/50 to-transparent"></div>
                             <div class="absolute bottom-4 left-4 right-4">
                                 <div class="flex items-center gap-3">
@@ -2605,7 +2602,7 @@ const getCalculatorsPage = () => {
                     <!-- Category Visual Card -->
                     <div class="md:w-1/3">
                         <div class="relative h-48 rounded-2xl overflow-hidden shadow-lg">
-                            <img src="https://www.genspark.ai/api/files/s/zRm0Nav1?cache_control=3600" alt="Nutrition Wellness" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-apple-whole text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                             <div class="absolute inset-0 bg-gradient-to-t from-green-900/90 via-green-900/50 to-transparent"></div>
                             <div class="absolute bottom-4 left-4 right-4">
                                 <div class="flex items-center gap-3">
@@ -2688,7 +2685,7 @@ const getCalculatorsPage = () => {
                     <!-- Category Visual Card -->
                     <div class="md:w-1/3">
                         <div class="relative h-48 rounded-2xl overflow-hidden shadow-lg">
-                            <img src="https://www.genspark.ai/api/files/s/AZTf4NnD?cache_control=3600" alt="Wellness Lifestyle" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-spa text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                             <div class="absolute inset-0 bg-gradient-to-t from-pink-900/90 via-pink-900/50 to-transparent"></div>
                             <div class="absolute bottom-4 left-4 right-4">
                                 <div class="flex items-center gap-3">
@@ -2771,7 +2768,7 @@ const getCalculatorsPage = () => {
                     <!-- Category Visual Card -->
                     <div class="md:w-1/3">
                         <div class="relative h-48 rounded-2xl overflow-hidden shadow-lg">
-                            <img src="https://www.genspark.ai/api/files/s/EiFgGIrI?cache_control=3600" alt="Cost Savings" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-euro-sign text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                             <div class="absolute inset-0 bg-gradient-to-t from-yellow-900/90 via-yellow-900/50 to-transparent"></div>
                             <div class="absolute bottom-4 left-4 right-4">
                                 <div class="flex items-center gap-3">
