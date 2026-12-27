@@ -1,6 +1,6 @@
 import { mkdtempSync, readFileSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { Miniflare } from 'miniflare'
+import { Miniflare, convertV4MiniflareOptions } from 'miniflare'
 import app from '../src/index'
 import { codeAt, stepNow } from '../src/ehr/totp'
 
@@ -10,7 +10,7 @@ export const BOOTSTRAP = 'bootstrap-token-for-tests'
 export const PASSWORD = 'correct horse battery'
 
 async function cloudflare() {
-  const mf = new Miniflare({ modules: true, script: 'export default {}', compatibilityDate: '2024-01-01', d1Databases: ['DB'], kvNamespaces: ['KV'] })
+  const mf = new Miniflare(convertV4MiniflareOptions({ modules: true, script: 'export default {}', compatibilityDate: '2024-01-01', d1Databases: ['DB'], kvNamespaces: ['KV'] }))
   const DB = (await mf.getD1Database('DB')) as unknown as D1Database
   const sql = (readdirSync('migrations') as string[]).filter((f) => /^\d{4}_.*\.sql$/.test(f) && f > '0002').sort().map((f) => readFileSync(`migrations/${f}`, 'utf8')).join('\n').replace(/--.*$/gm, '') as string
   await DB.batch(sql.split(/;\s*\n/).map((s) => s.trim()).filter(Boolean).map((s) => DB.prepare(s)))
