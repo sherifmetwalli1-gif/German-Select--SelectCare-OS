@@ -26,7 +26,7 @@ describe('translations', () => {
   it('the staff workspace is complete in German', () => { expect(marked('src/ehr/client.js', 'src/platform/ui.js', 'src/platform/call.js').filter((k) => !staff.de[k])).toEqual([]) })
   it('no placeholder is lost', () => { for (const d of [patient.de, patient.ar, staff.de]) for (const [k, v] of Object.entries(d)) expect(holes(v), k).toBe(holes(k)) })
   it('patients get no English answers from their own routes', () => {
-    const s = ['src/platform/patients.ts', 'src/platform/schedule.ts'].map(read).join('\n')
+    const s = ['src/platform/patients.ts', 'src/platform/schedule.ts', 'src/platform/account-mail.ts'].map(read).join('\n')
     const said = [...s.matchAll(/(?:bad\(|ApiError\(\d+, '\w+', )'((?:[^'\\]|\\.)+)'/g)].map((m) => m[1])
     expect(said.length).toBeGreaterThan(15); expect(said.filter((k) => !patient.de[k] && !k.startsWith('The appointment must end'))).toEqual([])
   })

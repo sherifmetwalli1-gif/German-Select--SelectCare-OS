@@ -63,6 +63,7 @@
       b.consultationType === 'telemedicine' && ['confirmed', 'arrived'].includes(b.status) && h('a', { class: 'button main', href: `/video${code ? `#booking=${b.id}.${code}` : `?booking=${b.id}`}` }, L('To the video waiting room')),
       ['requested', 'confirmed', 'arrived'].includes(b.status) && h('button', { class: 'small', onclick: () => more.replaceChildren(...(more.firstChild ? [] : [questionnaire(b, headers, reload)])) }, b.questionnaireAt ? L('Questionnaire: answered, change') : L('Fill in the questionnaire')),
       open && h('button', { class: 'small', onclick: () => calendarFile(b) }, L('Add to calendar')),
+      open && (b.mail || b.reminder) && h('button', { class: 'small', 'aria-pressed': String(b.reminder), onclick: act('reminder', { on: !b.reminder }, b.reminder ? L('Reminders are off') : L('Reminders are on')) }, b.reminder ? L('Email reminder: on') : L('Email reminder: off')),
       open && !b.tooLate && b.visitTypeId && h('button', { class: 'small', onclick: () => move().catch((e) => toast(E(e.message))) }, L('Move')),
       open && !b.tooLate && h('button', { class: 'small', onclick: () => confirm(L('Cancel this booking?')) && act('cancel', {}, L('Booking cancelled'))() }, L('Cancel booking')), open && b.tooLate && h('span', { class: 'mute' }, L('Less than 24 hours are left. Please call us.'))), more)
   }
@@ -107,17 +108,17 @@
       const { doctor, type } = chosen, picker = await timePicker(doctor, type, (t) => confirmStep(t))
       if (doctor !== chosen.doctor || type !== chosen.type) return
       later.replaceChildren(card('3. ' + L('Choose a time'), picker, h('details', {}, h('summary', {}, L('Nothing suitable? Join the waiting list')), h('p', { class: 'mute' }, L('The clinic calls you when an earlier time becomes free.')),
-        form(person(me, true), L('Join the waiting list'), async (d) => { await api('/bookings/waitlist', 'POST', { ...d, doctorId: chosen.doctor, visitTypeId: chosen.type }); note(L('You are on the waiting list'), L('The clinic calls you when a suitable time becomes free.')) }))))
+        form(person(me, true), L('Join the waiting list'), async (d) => { await api('/bookings/waitlist', 'POST', { ...d, language: UI.lang(), doctorId: chosen.doctor, visitTypeId: chosen.type }); note(L('You are on the waiting list'), L('The clinic calls you when a suitable time becomes free.')) }))))
     }
     const pick = (k, v) => () => { chosen[k] = v; step3().catch((e) => toast(E(e.message))) }
     const person = (me, phone) => [['patientName', L('Full name'), 'text', 'name', { value: me?.name, required: true, max: 120 }], ['patientEmail', L('Email'), 'email', 'email', { value: me?.email, required: true }], ['patientPhone', phone ? L('Phone') : L('Phone (optional)'), 'tel', 'tel', { value: me?.phone, required: phone }],
-      ['notes', L('Message to the clinic (optional)'), 'area', 'off', { max: phone ? 500 : 2000, value: phone ? undefined : summary }]]
+      ['notes', L('Message to the clinic (optional)'), 'area', 'off', { max: phone ? 500 : 2000, value: phone ? undefined : summary }], ...(o.mail ? [['reminder', L('Send me reminders by email: 24 hours before the appointment, and with the link one hour before a video consultation. I can turn this off at any time.'), 'checkbox']] : [])]
     function confirmStep(t) {
       const d = o.doctors.find((x) => x.id === chosen.doctor), v = o.types.find((x) => x.id === chosen.type)
       page(h('h1', {}, L('Confirm your booking')), h('br'), card(null, h('p', {}, h('strong', {}, d.name)), h('p', {}, `${day(t.date)}, ${t.time}–${t.end}`), h('p', { class: 'mute' }, [typeName(v), v.mode === 'onsite' && d.location, v.price !== null && v.price + ' €'].filter(Boolean).join(', ')), h('button', { class: 'small', onclick: () => book() }, L('Choose another time'))),
         card(L('Your details'), form(person(me, false), L('Request this appointment'), async (x) => {
-          const r = await api('/bookings', 'POST', { ...x, doctorId: d.id, visitTypeId: v.id, date: t.date, time: t.time, affiliateCode: query.get('ref') || undefined })
-          booked(r.booking, r.code)
+          const r = await api('/bookings', 'POST', { ...x, language: UI.lang(), doctorId: d.id, visitTypeId: v.id, date: t.date, time: t.time, affiliateCode: query.get('ref') || undefined })
+          booked(r.booking, r.code, r.mailed)
         }), h('p', { class: 'mute' }, L('Your details are stored encrypted and used only for this appointment.'))))
       scrollTo(0, 0)
     }
@@ -126,18 +127,39 @@
       card('2. ' + L('Choose a doctor'), h('div', { role: 'radiogroup' }, o.doctors.map((d) => radio('doctor', d.id, d.id === chosen.doctor, pick('doctor', d.id), h('strong', {}, d.name), h('span', { class: 'mute' }, d.specialization))))), later)
     await step3()
   }
-  function booked(b, code) {
-    const link = `${location.origin}/account#booking=${b.id}.${code}`, reload = async () => booked(await api('/bookings/' + b.id, 'GET', null, { 'X-Booking-Code': code }), code)
+  function booked(b, code, mailed) {
+    const link = `${location.origin}/account#booking=${b.id}.${code}`, reload = async () => booked(await api('/bookings/' + b.id, 'GET', null, { 'X-Booking-Code': code }), code, mailed)
     page(h('h1', {}, L('Thank you. Your request is with the clinic.')), h('br'), card(null, booking(b, { 'X-Booking-Code': code }, code, reload)),
-      card(L('Keep this link'), h('p', {}, L('It opens this appointment again, also for the video consultation. No email is sent.')), h('p', {}, h('a', { href: link, id: 'manage-link' }, link)), h('div', { class: 'row' }, h('button', { class: 'main', onclick: () => copy(link) }, L('Copy link')), h('span', { class: 'mute' }, L('Anyone who has this link can see and cancel this booking.')))))
+      card(L('Keep this link'), h('p', {}, mailed ? L('It opens this appointment again, also for the video consultation. We also send you a link by email.') : L('It opens this appointment again, also for the video consultation. No email is sent.')), h('p', {}, h('a', { href: link, id: 'manage-link' }, link)), h('div', { class: 'row' }, h('button', { class: 'main', onclick: () => copy(link) }, L('Copy link')), h('span', { class: 'mute' }, L('Anyone who has this link can see and cancel this booking.')))))
     scrollTo(0, 0)
   }
 
   // --- Account page ---
   function signIn(message) {
     page(message && h('p', { class: 'box warn' }, message), h('div', { class: 'two' },
-      card(L('Sign in'), form([['email', L('Email'), 'email', 'username'], ['password', L('Password'), 'password', 'current-password']], L('Sign in'), async (d) => { await api('/account/login', 'POST', d); await goOn() })),
-      card(L('Create an account'), form([['name', L('Full name'), 'text', 'name'], ['email', L('Email'), 'email', 'username'], ['phone', L('Phone (optional)'), 'tel', 'tel'], ['password', L('Password (at least 12 characters)'), 'password', 'new-password']], L('Create account'), async (d) => { await api('/account/register', 'POST', d); await goOn() }))))
+      card(L('Sign in'), form([['email', L('Email'), 'email', 'username'], ['password', L('Password'), 'password', 'current-password']], L('Sign in'), async (d) => { await api('/account/login', 'POST', d); await goOn() }), h('button', { class: 'small', onclick: () => forgot() }, L('Forgot your password?'))),
+      card(L('Create an account'), form([['name', L('Full name'), 'text', 'name'], ['email', L('Email'), 'email', 'username'], ['phone', L('Phone (optional)'), 'tel', 'tel'], ['password', L('Password (at least 12 characters)'), 'password', 'new-password']], L('Create account'), async (d) => { await api('/account/register', 'POST', { ...d, language: UI.lang() }); await goOn() }))))
+  }
+  // --- Forgotten password ---
+  const newPassword = () => ['password', L('New password (at least 12 characters)'), 'password', 'new-password', { required: true }]
+  const back = () => h('p', {}, h('button', { class: 'small', onclick: () => signIn() }, L('Back to sign-in')))
+  async function setPassword(d) { await api('/account/reset', 'POST', { ...d, language: UI.lang() }); signIn(L('Your new password is set. Please sign in. All other devices were signed out.')) }
+  async function forgot() {
+    const { mail } = await api('/bookings/options').catch(() => ({}))
+    page(h('h1', {}, L('Forgot your password?')), h('br'), h('div', { class: 'two' },
+      mail && card(L('Get a link by email'), form([['email', L('Email'), 'email', 'username', { required: true }]], L('Send link'), async (d) => {
+        await api('/account/forgot', 'POST', { ...d, language: UI.lang() })
+        note(L('Please check your email'), L('If there is an account with this address, we have sent a link. It works once and for 30 minutes. Look in the spam folder too.'), back())
+      })),
+      card(L('Use a code from the clinic'), h('p', {}, L('Call the clinic or go there. They check who you are and give you a code. It is valid for 30 minutes.')),
+        form([['email', L('Email'), 'email', 'username', { required: true }], ['code', L('Code'), 'text', 'one-time-code', { required: true, max: 40 }], newPassword()], L('Save new password'), setPassword))), back())
+    scrollTo(0, 0)
+  }
+  /** From the emails. The secret is behind the #, so it reaches no server log, and it is taken out of the address at once. */
+  const mailedLink = () => { const m = /^#(reset|confirm)=(\w+)$/.exec(location.hash); if (m) history.replaceState(null, '', location.pathname); return m }
+  async function openLink([, kind, token]) {
+    if (kind === 'reset') return page(card(L('Set a new password'), form([newPassword()], L('Save new password'), (d) => setPassword({ ...d, token }))), back())
+    try { await api('/account/confirm', 'POST', { token }); note(L('Thank you'), L('Your email address is confirmed.'), h('p', {}, h('a', { href: '/account' }, L('My account')))) } catch (e) { note(L('Confirm email address'), E(e.message)) }
   }
   /** A guest opens one booking with the private link. The part after # never reaches a server log. */
   async function guest(id, code) {
@@ -146,14 +168,17 @@
   }
   const secretLink = () => /^#booking=([\w-]+)\.(\w+)$/.exec(location.hash)
   async function account() {
+    const mailed = mailedLink()
+    if (mailed) return openLink(mailed)
     const link = secretLink()
     if (link) return guest(link[1], link[2])
     let me
     try { me = await api('/account/me') } catch (e) { return e.error === 'signed_out' ? signIn() : note(L('Not available'), E(e.message)) }
     page(card(L`Hello ${me.name}`, h('p', { class: 'mute' }, [me.email, me.phone].filter(Boolean).join(', ')),
+      me.mail && !me.emailConfirmed && h('div', { class: 'box plain row' }, L('Your email address is not confirmed yet. You can ask for a link.'), h('button', { class: 'small', onclick: async () => { try { await api('/account/confirm/send', 'POST', { language: UI.lang() }); toast(L('Link sent')) } catch (e) { toast(E(e.message)) } } }, L('Send me a link'))),
       h('button', { onclick: async () => { await api('/account/logout', 'POST').catch(() => {}); signIn(L('You are signed out.')) } }, L('Sign out'))),
     card(L('My bookings'), me.bookings.length ? me.bookings.map((b) => booking(b, {}, null, account)) : h('p', { class: 'mute' }, L('No bookings yet. Bookings you make while signed in appear here.'))),
-    h('div', { class: 'two' }, card(L('Change password'), form([['current', L('Current password'), 'password', 'current-password'], ['next', L('New password (at least 12 characters)'), 'password', 'new-password']], L('Change password'), async (d) => { await api('/account/password', 'POST', d); toast(L('Password changed')); await account() })),
+    h('div', { class: 'two' }, card(L('Change password'), form([['current', L('Current password'), 'password', 'current-password'], ['next', L('New password (at least 12 characters)'), 'password', 'new-password']], L('Change password'), async (d) => { await api('/account/password', 'POST', { ...d, language: UI.lang() }); toast(L('Password changed')); await account() })),
       card(L('My data'), h('p', {}, h('a', { href: '/api/account/export', download: true }, L('Download everything stored in this account'))), h('details', {}, h('summary', {}, L('Delete account')), h('p', {}, L('Your login is deleted and future bookings are cancelled. The clinic keeps past appointments and your medical record as the law requires.')),
         form([['password', L('Password'), 'password', 'current-password']], L('Delete account for good'), async (d) => { await api('/account/delete', 'POST', d); signIn(L('Your account is deleted.')) })))))
   }

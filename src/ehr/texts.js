@@ -294,6 +294,39 @@ Passport|Reisepass
 Password|Passwort
 Patient|Patient/in
 Patient is pregnant (no NEWS2 score)|Schwangerschaft (kein NEWS2-Wert)
+Language of the emails|Sprache der E-Mails
+Email the patient about this appointment|Termin per E-Mail mitteilen
+The patient agrees to reminders by email|Erinnerungen per E-Mail sind mit der Person abgesprochen
+Booked. The patient gets an email.|Eingetragen. Es geht eine E-Mail raus.
+The patient gets an email.|Es geht eine E-Mail raus.
+Moved. The patient gets an email.|Verschoben. Es geht eine E-Mail raus.
+Cancel this appointment? The patient gets an email.|Diesen Termin absagen? Es geht eine E-Mail raus.
+The address cannot be used.|Die Adresse ist nicht verwendbar.
+The mail service refused it.|Der Maildienst hat sie abgelehnt.
+The mail service is not set up correctly.|Der Maildienst ist nicht richtig eingerichtet.
+The mail service did not answer in time.|Der Maildienst hat nicht rechtzeitig geantwortet.
+The mail service could not be reached.|Der Maildienst war nicht erreichbar.
+It took too long.|Es hat zu lange gedauert.
+No email address|Keine E-Mail-Adresse
+Not informed by email|Nicht per E-Mail informiert
+Email sent|E-Mail verschickt
+Email waiting|E-Mail wartet
+Email failed|E-Mail fehlgeschlagen
+Send again|Erneut senden
+The email is on its way.|Die E-Mail ist unterwegs.
+Requests from the website. The patient gets an email when you confirm or cancel.|Anfragen von der Website. Bei Bestätigung oder Absage geht eine E-Mail raus.
+Password code for a patient account|Passwort-Code für ein Patientenkonto
+For patients who forgot their password and cannot use the email link. Check who the person is first: ask for an ID, or call them back on the number you know.|Für alle, die ihr Passwort vergessen haben und den Link per E-Mail nicht nutzen können. Prüfen Sie zuerst, wer die Person ist: Ausweis zeigen lassen oder unter der bekannten Nummer zurückrufen.
+Email of the account|E-Mail-Adresse des Kontos
+I have checked who the person is|Ich habe geprüft, wer die Person ist
+Create code|Code erstellen
+Shown only now. Valid once, for {0} minutes. The patient enters it at {1}/account under "Forgot your password?".|Wird nur jetzt angezeigt. Gilt einmal und {0} Minuten lang. Eingeben unter {1}/account bei „Passwort vergessen?“.
+Email is not set up at this clinic.|E-Mail ist in dieser Praxis nicht eingerichtet.
+There is nothing left to tell about this appointment.|Zu diesem Termin gibt es nichts mehr mitzuteilen.
+There is no email address for this appointment.|Zu diesem Termin gibt es keine E-Mail-Adresse.
+This cannot be sent right now. Check the address, or try again in a minute.|Das lässt sich gerade nicht verschicken. Prüfen Sie die Adresse oder versuchen Sie es in einer Minute noch einmal.
+Check who the person is first.|Prüfen Sie zuerst, wer die Person ist.
+There is no patient account with this email at your clinic.|In Ihrer Praxis gibt es kein Patientenkonto mit dieser E-Mail-Adresse.
 Patient link|Link für Patient/in
 Patient name|Vor- und Nachname
 Patient opted out|Widerspruch liegt vor

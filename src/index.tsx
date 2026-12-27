@@ -20,6 +20,7 @@ import { secureHeaders } from 'hono/secure-headers'
 
 import { apiGate, pageGate } from './platform/access'
 import { DOCTORS } from './platform/doctors'
+import { mailJob } from './platform/mail-job'
 import { patientRoutes } from './platform/patients'
 import { freeSlots } from './platform/schedule'
 import { accountPage, bookingPage, medisensePage, videoPage } from './pages/account'
@@ -1329,6 +1330,7 @@ app.get('/api/health', (c) => {
 
 // Patient accounts, bookings and video requests
 app.route('/api', patientRoutes())
+app.route('/api', mailJob)
 
 // ════════════════════════════════════════════════════════════════════════════════
 // ZERO-COST TELEMEDICINE API - HD Video & Screen Sharing

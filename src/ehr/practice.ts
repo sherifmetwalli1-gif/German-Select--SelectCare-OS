@@ -4,6 +4,8 @@ import { entry, need, openPatient, save, type Ctx, type Env } from './context'
 import { ApiError, ago, all, bad, emailField, insert, must, now, ok, oneOf, readBody, text, uuid, type Row } from './http'
 import { can } from './rules'
 import { DOCTORS } from '../platform/doctors'
+import { bookingMail, mailReady, messageStates } from '../platform/mail'
+import { langOf } from '../platform/mail-texts'
 import { addDays, dayField, doctorById, endOf, insertBooking, lengthOf, localAt, moveBooking, openTimes, slotTaken, timeField } from '../platform/schedule'
 import { iceServers, purgeVideo, readSignals, sendSignal } from '../platform/video'
 
@@ -39,7 +41,7 @@ practiceRoutes.get('/calendar', async (c) => {
     all(c, 'SELECT id, doctor_id FROM ehr_staff WHERE facility_id = ? AND doctor_id IS NOT NULL', f),
   ])
   return ok(c, {
-    today: today(c), types,
+    today: today(c), types, mail: mailReady(c.env),
     doctors: DOCTORS.map((d) => ({
       id: d.id, name: d.name, staffId: links.find((l) => l.doctor_id === d.id)?.id ?? null,
       hours: hours.filter((h) => h.doctor_id === d.id).map((h) => ({ weekday: h.weekday, from: h.from_time, to: h.to_time })), absences: absences.filter((a) => a.doctor_id === d.id),
@@ -123,11 +125,11 @@ practiceRoutes.get('/bookings', async (c) => {
   const from = c.req.query('from') ? dayField({ from: c.req.query('from') }, 'from') : today(c), days = Math.min(Math.max(Number(c.req.query('days')) || 1, 1), 31), fresh = c.req.query('view') === 'new'
   const rows = await all(c, `SELECT b.*, p.mrn FROM bookings b LEFT JOIN ehr_patients p ON p.id = b.patient_id WHERE b.facility_id = ? AND b.date BETWEEN ? AND ?${fresh ? " AND b.status = 'requested'" : ''} ORDER BY b.date, b.time LIMIT 500`,
     facility(c), fresh ? today(c) : from, fresh ? '9999-12-31' : addDays(from, days - 1))
-  const clinical = can(c.get('staff').role, 'clinical:read'), v = c.get('vault')
+  const clinical = can(c.get('staff').role, 'clinical:read'), v = c.get('vault'), told = await messageStates(c.env, facility(c), rows)
   const bookings = await Promise.all(rows.map(async (r) => {
     const { name, email, phone, notes, symptoms } = JSON.parse(await v.open('booking:' + r.id, r.details))
     return {
-      id: r.id, doctorId: r.doctor_id, doctor: r.doctor_name, visit: r.visit_name, date: r.date, time: r.time, end: r.end_time, type: r.consultation_type, status: r.status, patientId: r.patient_id, mrn: r.mrn, name, email, phone,
+      id: r.id, doctorId: r.doctor_id, doctor: r.doctor_name, visit: r.visit_name, date: r.date, time: r.time, end: r.end_time, type: r.consultation_type, status: r.status, patientId: r.patient_id, mrn: r.mrn, name, email, phone, message: told.get(r.id) ?? null,
       // The office needs to know who comes and when. Health details are for clinical staff.
       ...(clinical ? { notes, symptoms, questionnaire: r.questionnaire ? JSON.parse(await v.open('questionnaire:' + r.id, r.questionnaire)) : null } : { hasHealthDetails: !!(notes || symptoms?.length || r.questionnaire) }),
     }
@@ -144,26 +146,26 @@ practiceRoutes.post('/bookings', async (c) => {
   const repeat = Number(b.repeat ?? 1), every = Number(b.everyDays ?? 7)
   if (!Number.isInteger(repeat) || repeat < 1 || repeat > 20 || !Number.isInteger(every) || every < 1 || every > 365) throw bad('A series has 1 to 20 appointments, 1 to 365 days apart.')
   if (first < today(c)) throw bad('The date is in the past.')
-  let plain: Row, patient_id: string | null = null
+  let plain: Row, patient_id: string | null = null, language = langOf(b.language)
   if (b.patientId) {
     const { p } = await openPatient(c, String(b.patientId), 'patient:write')
-    patient_id = p.id; plain = { name: `${p.given_name} ${p.family_name}`, email: p.email, phone: p.phone }
+    patient_id = p.id; if (!b.language) language = p.language === 'fr' ? 'en' : langOf(p.language); plain = { name: `${p.given_name} ${p.family_name}`, email: p.email, phone: p.phone }
   } else plain = { name: must(b, 'patientName', 120), email: b.patientEmail ? emailField(b, 'patientEmail') : null, phone: text(b, 'patientPhone', 40) }
   plain.notes = null
-  const booked = [], taken = []
+  const booked = [], taken = [], rows: Row[] = [], reminder = b.reminder === true && plain.email && mailReady(c.env) ? 1 : 0
   for (let i = 0; i < repeat; i++) {
     const id = uuid(), date = addDays(first, i * every), secret = code()
     const row = {
       id, facility_id: facility(c), patient_id, code_hash: await c.get('vault').blind('booking:' + id, secret), doctor_id: d.id, doctor_name: d.name, visit_type_id: t.id, visit_name: t.name_de, date, time, end_time,
-      consultation_type: t.mode, price: t.price, currency: 'EUR', details: await c.get('vault').seal('booking:' + id, JSON.stringify(plain)), status: 'confirmed', created_by: c.get('staff').id, created_at: now(), updated_at: now(),
+      consultation_type: t.mode, price: t.price, currency: 'EUR', details: await c.get('vault').seal('booking:' + id, JSON.stringify(plain)), status: 'confirmed', language, reminder, created_by: c.get('staff').id, created_at: now(), updated_at: now(),
     }
     const done = await insertBooking(c.env.DB, row).run()
-    if (done.meta.changes) booked.push({ id, date, time, code: secret })
+    if (done.meta.changes) { booked.push({ id, date, time, code: secret }); rows.push(row) }
     else taken.push(date)
   }
   if (!booked.length) throw slotTaken()
   await commit(c.env.DB, [], entry(c, 'create', 'booking', { resourceId: booked[0].id, patientId: patient_id, detail: `${booked.length} booked` }))
-  return ok(c, { booked, taken }, 201)
+  return ok(c, { booked, taken, mailed: b.inform !== false && await bookingMail(c, 'confirmed', rows) }, 201)
 })
 
 const NEXT: Record<string, string[]> = {
@@ -176,7 +178,8 @@ practiceRoutes.post('/bookings/:id/status', async (c) => {
   const [r] = await commit(c.env.DB, [c.env.DB.prepare('UPDATE bookings SET status = ?, updated_at = ? WHERE id = ? AND status = ?').bind(status, now(), b.id, b.status)], entry(c, status, 'booking', { resourceId: b.id, patientId: b.patient_id }))
   if (!r.meta.changes) throw new ApiError(409, 'changed_elsewhere', 'This appointment was changed in the meantime. Please reload.')
   const w = status === 'cancelled' && b.date >= today(c) ? await c.env.DB.prepare('SELECT COUNT(*) AS n FROM waitlist w JOIN visit_types t ON t.id = w.visit_type_id WHERE w.facility_id = ? AND w.doctor_id = ? AND t.minutes <= ?').bind(facility(c), b.doctor_id, lengthOf(b)).first<Row>() : null
-  return ok(c, { waiting: w?.n ?? 0 })
+  const mailed = (status === 'cancelled' || (status === 'confirmed' && b.status === 'requested')) && await bookingMail(c, status, [{ ...b, status }])
+  return ok(c, { waiting: w?.n ?? 0, mailed })
 })
 
 practiceRoutes.post('/bookings/:id/move', async (c) => {
@@ -186,7 +189,7 @@ practiceRoutes.post('/bookings/:id/move', async (c) => {
   if (!['requested', 'confirmed'].includes(b.status)) throw new ApiError(409, 'closed', 'This appointment can no longer be changed.')
   const [r] = await commit(c.env.DB, [moveBooking(c.env.DB, b, date, time, endOf(time, lengthOf(b)), 'confirmed', now())], entry(c, 'move', 'booking', { resourceId: b.id, patientId: b.patient_id, detail: `${date} ${time}` }))
   if (!r.meta.changes) throw slotTaken()
-  return ok(c, null)
+  return ok(c, { mailed: await bookingMail(c, 'moved', [{ ...b, date, time, status: 'confirmed' }]) })
 })
 
 /** A new private link for the patient. The old one stops working. */
@@ -223,14 +226,14 @@ practiceRoutes.post('/waitlist/:id/book', async (c) => {
   need(c, 'patient:write')
   const w = await find(c, 'waitlist', c.req.param('id'), 'Entry'), t = await find(c, 'visit_types', w.visit_type_id, 'Visit type'), x = await readBody(c), date = dayField(x, 'date'), time = timeField(x, 'time'), id = uuid(), secret = code()
   if (date < today(c)) throw bad('The date is in the past.')
-  const { note, ...person } = JSON.parse(await c.get('vault').open('waitlist:' + w.id, w.details))
+  const { note, language, reminder, ...person } = JSON.parse(await c.get('vault').open('waitlist:' + w.id, w.details))
   const row = {
     id, facility_id: facility(c), account_id: w.account_id, code_hash: await c.get('vault').blind('booking:' + id, secret), doctor_id: w.doctor_id, doctor_name: w.doctor_name, visit_type_id: t.id, visit_name: t.name_de, date, time, end_time: endOf(time, t.minutes),
-    consultation_type: t.mode, price: t.price, currency: 'EUR', details: await c.get('vault').seal('booking:' + id, JSON.stringify({ ...person, notes: note })), status: 'confirmed', created_by: c.get('staff').id, created_at: now(), updated_at: now(),
+    consultation_type: t.mode, price: t.price, currency: 'EUR', details: await c.get('vault').seal('booking:' + id, JSON.stringify({ ...person, notes: note })), status: 'confirmed', language: langOf(language), reminder: reminder && mailReady(c.env) ? 1 : 0, created_by: c.get('staff').id, created_at: now(), updated_at: now(),
   }
   const [r] = await commit(c.env.DB, [insertBooking(c.env.DB, row), c.env.DB.prepare('DELETE FROM waitlist WHERE id = ? AND EXISTS (SELECT 1 FROM bookings WHERE id = ?)').bind(w.id, id)], entry(c, 'create', 'booking', { resourceId: id, detail: 'from waiting list' }))
   if (!r.meta.changes) throw slotTaken()
-  return ok(c, { id, code: secret }, 201)
+  return ok(c, { id, code: secret, mailed: await bookingMail(c, 'confirmed', [row]) }, 201)
 })
 practiceRoutes.post('/waitlist/:id/delete', async (c) => {
   need(c, 'patient:write')

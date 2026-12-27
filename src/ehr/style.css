@@ -65,3 +65,4 @@ button[aria-pressed=true]{border-color:var(--gold)}dl{margin:0}dt{font-weight:60
 .narrow{max-width:760px}.narrow h1:focus{outline:none}.flags{margin:0 0 14px;padding-inline-start:20px}.flags li{margin:6px 0}fieldset{border:0;padding:0;margin:12px 0}legend{font-size:13px;font-weight:600;padding:0;margin-bottom:6px}.short{max-width:180px}.short+fieldset{margin-top:16px}
 body[data-page=medisense] button[aria-pressed=true]{background:var(--navy);color:#fff}.hits{margin:12px 0}.chip{min-height:36px}label.check{padding:6px 0}.call-now{background:var(--red);color:#fff!important;border-color:var(--red)!important}
 @media print{.noprint,body[data-page=medisense] .top,body[data-page=medisense] .call-now{display:none!important}body[data-page=medisense]>#app,body[data-page=medisense]>#app>main{display:block!important}}
+.mail{margin-top:6px}.mail .tag,.mail button{white-space:nowrap}.card>form+button{margin-top:12px}.mail .mute{margin:2px 0 4px}

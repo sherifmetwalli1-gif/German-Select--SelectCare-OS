@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { Miniflare } from 'miniflare'
 import app from '../src/index'
 import { codeAt, stepNow } from '../src/ehr/totp'
@@ -11,7 +11,7 @@ export const PASSWORD = 'correct horse battery'
 export async function setup(facility: Record<string, unknown> = {}) {
   const mf = new Miniflare({ modules: true, script: 'export default {}', compatibilityDate: '2024-01-01', d1Databases: ['DB'], kvNamespaces: ['KV'] })
   const DB = (await mf.getD1Database('DB')) as unknown as D1Database
-  const sql = ['0002_ehr_core', '0003_ehr_dataset', '0004_accounts_bookings_connect', '0005_calendar_video_documents', '0006_disclosures_compliance'].map((f) => readFileSync(`migrations/${f}.sql`, 'utf8')).join('\n').replace(/--.*$/gm, '')
+  const sql = (readdirSync('migrations') as string[]).filter((f) => /^\d{4}_.*\.sql$/.test(f) && f > '0002').sort().map((f) => readFileSync(`migrations/${f}`, 'utf8')).join('\n').replace(/--.*$/gm, '') as string
   await DB.batch(sql.split(/;\s*\n/).map((s) => s.trim()).filter(Boolean).map((s) => DB.prepare(s)))
 
   const KV = (await mf.getKVNamespace('KV')) as unknown as KVNamespace

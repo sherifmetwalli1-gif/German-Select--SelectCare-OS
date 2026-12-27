@@ -15,6 +15,14 @@ export interface Secrets {
   /** Relay (coturn) for video calls, e.g. "turn:turn.example.de:3478,turns:turn.example.de:5349". */
   TURN_URLS?: string
   TURN_SECRET?: string
+  /** Emails to patients (src/platform/mail.ts). All four, or no emails. */
+  MAIL_URL?: string
+  MAIL_KEY?: string
+  MAIL_FROM?: string
+  /** Address of this site for links in emails. Never taken from a request. */
+  SITE_URL?: string
+  /** Protects /api/jobs/mail. */
+  JOB_SECRET?: string
 }
 
 export class ApiError extends Error {

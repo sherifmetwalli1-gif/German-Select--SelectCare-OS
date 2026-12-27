@@ -6,7 +6,10 @@ import {
 } from '../ehr/http'
 import { DUMMY_HASH, IDLE_SECONDS, checkPassword, countMiss, createSession, hashPassword, readSession } from '../ehr/security'
 import { vault, type Vault } from '../ehr/vault'
+import { accountMailRoutes, sendConfirmation, tellChanged } from './account-mail'
 import { DOCTORS } from './doctors'
+import { bookingMail, later, mailCode, mailReady, same, work } from './mail'
+import { langOf } from './mail-texts'
 import { addDays, dayField, doctorById, endOf, facilityOf, insertBooking, lengthOf, localAt, moveBooking, openTimes, slotTaken, timeField } from './schedule'
 import { iceServers, purgeVideo, readSignals, sendSignal } from './video'
 
@@ -68,13 +71,14 @@ export function patientRoutes() {
     const ip_hash = await limit(c, 'patient_accounts', 5)
     const row = {
       id, email_hash: await c.get('vault').blind('email', email), password_hash: await hashPassword(password(b, 'password')), ip_hash, created_at: now(),
-      details: await c.get('vault').seal('account:' + id, JSON.stringify({ name: must(b, 'name', 120), email, phone: text(b, 'phone', 40) })),
+      details: await c.get('vault').seal('account:' + id, JSON.stringify({ name: must(b, 'name', 120), email, phone: text(b, 'phone', 40), language: langOf(b.language) })),
     }
     try { await insert(c, 'patient_accounts', row).run() } catch (e) {
       if (String(e).includes('UNIQUE')) throw new ApiError(409, 'exists', 'This email cannot be used for a new account. If it is yours, sign in.')
       throw e
     }
     await startSession(c, { sub: id, v: 1 })
+    await later(c, sendConfirmation(c, row, b.language).then((sent) => (sent ? work(c.env, c.get('vault')) : null)))
     return ok(c, null, 201)
   })
 
@@ -103,30 +107,33 @@ export function patientRoutes() {
     if (!(await checkPassword(String(b.current ?? '').slice(0, 200), a.password_hash))) throw new ApiError(403, 'login_failed', 'The current password is wrong.')
     await c.env.DB.prepare('UPDATE patient_accounts SET password_hash = ?, token_version = token_version + 1 WHERE id = ?').bind(await hashPassword(password(b, 'next')), a.id).run()
     await startSession(c, { sub: a.id, v: a.token_version + 1 })
+    await tellChanged(c, a.id, b.language)
     return ok(c, null)
   })
 
   r.get('/account/me', async (c) => {
     const a = signedIn(c)
     const rows = await all(c, 'SELECT * FROM bookings WHERE account_id = ? ORDER BY date DESC, time DESC LIMIT 100', a.id)
-    return ok(c, { ...(await details(c, a)), bookings: await Promise.all(rows.map((x) => show(c, x))) })
+    return ok(c, { ...(await details(c, a)), mail: mailReady(c.env), emailConfirmed: !!a.email_confirmed_at, bookings: await Promise.all(rows.map((x) => show(c, x))) })
   })
 
   /** Everything this account holds, for the person themselves (Art. 15 and 20 GDPR). */
   r.get('/account/export', async (c) => {
     const a = signedIn(c)
-    const [rows, waiting] = await Promise.all([
+    const [rows, waiting, messages] = await Promise.all([
       all(c, 'SELECT * FROM bookings WHERE account_id = ? ORDER BY date, time', a.id), all(c, 'SELECT * FROM waitlist WHERE account_id = ? ORDER BY created_at', a.id),
+      all(c, 'SELECT kind, status, created_at FROM mail_outbox WHERE account_id = ? ORDER BY created_at', a.id),
     ])
     const v = c.get('vault'), open = async (place: string, x: string | null) => (x ? JSON.parse(await v.open(place, x)) : null)
     c.header('Content-Disposition', 'attachment; filename="selectcare-data.json"')
     return c.json({
       account: { ...(await details(c, a)), createdAt: a.created_at },
       bookings: await Promise.all(rows.map(async (b) => ({
-        doctor: b.doctor_name, visit: b.visit_name, date: b.date, time: b.time, end: b.end_time, type: b.consultation_type, status: b.status, price: b.price, currency: b.currency, createdAt: b.created_at,
+        doctor: b.doctor_name, visit: b.visit_name, date: b.date, time: b.time, end: b.end_time, type: b.consultation_type, status: b.status, price: b.price, currency: b.currency, createdAt: b.created_at, language: b.language, emailReminder: !!b.reminder,
         details: await open('booking:' + b.id, b.details), questionnaire: await open('questionnaire:' + b.id, b.questionnaire),
       }))),
       waitingList: await Promise.all(waiting.map(async (w) => ({ doctor: w.doctor_name, createdAt: w.created_at, details: await open('waitlist:' + w.id, w.details) }))),
+      emails: messages.map((m) => ({ about: m.kind, status: m.status, createdAt: m.created_at })),
       note: 'Your medical record at the clinic is separate. Ask the clinic for a copy.',
     })
   })
@@ -137,8 +144,9 @@ export function patientRoutes() {
     if (!(await checkPassword(String(b.password ?? '').slice(0, 200), a.password_hash))) throw new ApiError(403, 'login_failed', 'The current password is wrong.')
     const today = localAt((await clinic(c)).country).slice(0, 10)
     await c.env.DB.batch([
+      c.env.DB.prepare('DELETE FROM mail_outbox WHERE account_id = ?1 OR booking_id IN (SELECT id FROM bookings WHERE account_id = ?1)').bind(a.id),
       c.env.DB.prepare("UPDATE bookings SET status = 'cancelled', updated_at = ? WHERE account_id = ? AND date > ? AND status IN ('requested','confirmed')").bind(now(), a.id, today),
-      c.env.DB.prepare('UPDATE bookings SET account_id = NULL WHERE account_id = ?').bind(a.id),
+      c.env.DB.prepare('UPDATE bookings SET account_id = NULL, reminder = 0 WHERE account_id = ?').bind(a.id),
       c.env.DB.prepare('DELETE FROM waitlist WHERE account_id = ?').bind(a.id),
       c.env.DB.prepare('DELETE FROM patient_accounts WHERE id = ?').bind(a.id),
     ])
@@ -157,6 +165,7 @@ export function patientRoutes() {
       id: b.id, doctorId: b.doctor_id, doctorName: b.doctor_name, doctorSpecialization: d?.specialization ?? '', location: place, visitTypeId: b.visit_type_id, visitName: b.visit_name,
       date: b.date, time: b.time, end: b.end_time, duration: lengthOf(b), consultationType: b.consultation_type, price: b.price, currency: b.currency, status: b.status,
       patientName: name, patientEmail: email, patientPhone: phone, notes, questionnaireAt: b.questionnaire_at ?? null, tooLate: tooLate(b, f.country),
+      mail: !!email && mailReady(c.env), reminder: !!b.reminder,
     }
   }
   const visitType = async (c: Ctx, facility: string, id: unknown) => {
@@ -184,7 +193,7 @@ export function patientRoutes() {
   async function mine(c: Ctx, id = c.req.param('id')): Promise<Row> {
     const b = await c.env.DB.prepare('SELECT * FROM bookings WHERE id = ?').bind(id ?? '').first<Row>()
     const code = c.req.header('X-Booking-Code'), a = c.get('account')
-    const allowed = b && ((a && b.account_id === a.id) || (code && b.code_hash === (await c.get('vault').blind('booking:' + b.id, code))))
+    const allowed = b && ((a && b.account_id === a.id) || (code && (b.code_hash === (await c.get('vault').blind('booking:' + b.id, code)) || await same(c.get('vault'), code, await mailCode(c.get('vault'), b)))))
     // Same answer for "does not exist" and "not yours".
     if (!allowed) throw new ApiError(404, 'not_found', 'Booking not found.')
     return b
@@ -203,7 +212,7 @@ export function patientRoutes() {
       all(c, 'SELECT id, name_de, name_en, minutes, mode, price FROM visit_types WHERE facility_id = ? AND active = 1 AND online = 1 ORDER BY mode, minutes', f.id),
     ])
     return ok(c, {
-      clinic: f.name, types,
+      clinic: f.name, types, mail: mailReady(c.env),
       doctors: DOCTORS.filter((d) => hours.some((h) => h.doctor_id === d.id)).map(({ id, name, specialization, languages }) => ({ id, name, specialization, location: f.name, languages })),
     })
   })
@@ -223,11 +232,11 @@ export function patientRoutes() {
     const row: Row = {
       id, facility_id: f.id, account_id: c.get('account')?.id, code_hash: await c.get('vault').blind('booking:' + id, code), doctor_id: doctor.id, doctor_name: doctor.name,
       visit_type_id: v.id, visit_name: v.name_de, date, time, end_time: endOf(time, v.minutes), consultation_type: v.mode, price: v.price, currency: 'EUR', affiliate_code: text(b, 'affiliateCode', 40),
-      details: await c.get('vault').seal('booking:' + id, JSON.stringify(plain)), status: 'requested', ip_hash, created_at: now(), updated_at: now(),
+      details: await c.get('vault').seal('booking:' + id, JSON.stringify(plain)), status: 'requested', language: langOf(b.language), reminder: b.reminder === true && mailReady(c.env) ? 1 : 0, ip_hash, created_at: now(), updated_at: now(),
     }
     await claim(insertBooking(c.env.DB, row))
     return ok(c, {
-      booking: await show(c, row),
+      booking: await show(c, row), mailed: await bookingMail(c, 'received', [row]),
       // Shown once. Only its hash is stored.
       code,
     }, 201)
@@ -236,7 +245,7 @@ export function patientRoutes() {
   /** For people who want an earlier time. Staff offer them freed times. */
   r.post('/bookings/waitlist', async (c) => {
     const f = await clinic(c), b = await readBody(c), d = doctorOf(b.doctorId), v = await visitType(c, f.id, b.visitTypeId), id = uuid()
-    const plain = { name: must(b, 'patientName', 120), email: emailField(b, 'patientEmail'), phone: must(b, 'patientPhone', 40), note: text(b, 'notes', 500) }
+    const plain = { name: must(b, 'patientName', 120), email: emailField(b, 'patientEmail'), phone: must(b, 'patientPhone', 40), note: text(b, 'notes', 500), language: langOf(b.language), reminder: b.reminder === true }
     await insert(c, 'waitlist', {
       id, facility_id: f.id, account_id: c.get('account')?.id, doctor_id: d.id, doctor_name: d.name, visit_type_id: v.id,
       details: await c.get('vault').seal('waitlist:' + id, JSON.stringify(plain)), ip_hash: await limit(c, 'waitlist', 3), created_at: now(),
@@ -249,7 +258,9 @@ export function patientRoutes() {
   r.post('/bookings/:id/cancel', async (c) => {
     const b = await mine(c)
     changeable(b, (await clinic(c)).country)
-    await c.env.DB.prepare("UPDATE bookings SET status = 'cancelled', updated_at = ? WHERE id = ?").bind(now(), b.id).run()
+    const r = await c.env.DB.prepare("UPDATE bookings SET status = 'cancelled', updated_at = ? WHERE id = ? AND status IN ('requested','confirmed')").bind(now(), b.id).run()
+    if (!r.meta.changes) throw new ApiError(409, 'cancelled', 'This booking is already cancelled.')
+    await bookingMail(c, 'cancelled', [{ ...b, status: 'cancelled' }])
     return ok(c, { ...(await show(c, b)), status: 'cancelled' })
   })
 
@@ -260,7 +271,18 @@ export function patientRoutes() {
     await offered(c, f.country, b.doctor_id, minutes, date, time)
     // The clinic confirmed the old time, not this one.
     await claim(moveBooking(c.env.DB, b, date, time, end, 'requested', now()))
+    await bookingMail(c, 'moved', [{ ...b, date, time, end_time: end, status: 'requested' }])
     return ok(c, { ...(await show(c, b)), date, time, end, status: 'requested' })
+  })
+
+  /** Agreeing to reminders by email, and taking it back. */
+  r.post('/bookings/:id/reminder', async (c) => {
+    const b = await mine(c), on = (await readBody(c)).on === true
+    if (!['requested', 'confirmed'].includes(b.status)) throw new ApiError(409, 'closed', 'This appointment can no longer be changed.')
+    const view = await show(c, b)
+    if (on && !view.mail) throw new ApiError(409, 'mail_off', 'Email is not set up at this clinic.')
+    await c.env.DB.prepare('UPDATE bookings SET reminder = ? WHERE id = ?').bind(on ? 1 : 0, b.id).run()
+    return ok(c, { ...view, reminder: on })
   })
 
   const QUESTIONS = ['reason', 'conditions', 'medication', 'allergies', 'operations', 'anticoagulants', 'smoking', 'pregnancy', 'other']
@@ -347,5 +369,6 @@ export function patientRoutes() {
     return ok(c, null)
   })
 
+  r.route('/', accountMailRoutes)
   return r
 }
