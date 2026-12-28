@@ -40,6 +40,7 @@ Enter them in hPanel, never in the repository. Create secrets with `openssl rand
 | `PROXY_HOPS` | How many of Hostinger's own servers pass a request on, see 5. |
 | `SITE_URL` | `https://app.germanselect.org` |
 | `MAIL_URL`, `MAIL_KEY`, `MAIL_FROM` | Optional, see [CLINICAL_SETUP.md](CLINICAL_SETUP.md), 5. |
+| `OPENEHR_…`, `FHIR_…` | Optional, see [EXCHANGE.md](EXCHANGE.md). |
 | `TURN_URLS`, `TURN_SECRET` | Optional, see CLINICAL_SETUP.md, 6. |
 
 Never set `DEMO`: it opens example screens with invented data.

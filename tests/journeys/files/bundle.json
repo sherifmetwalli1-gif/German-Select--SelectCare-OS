@@ -1,0 +1,8 @@
+{"resourceType":"Bundle","type":"collection","entry":[
+{"resource":{"resourceType":"Patient","id":"p","name":[{"family":"Beispiel","given":["Greta"]}],"birthDate":"1980-02-01"}},
+{"resource":{"resourceType":"AllergyIntolerance","id":"a","code":{"text":"Latex"},"reaction":[{"severity":"moderate","manifestation":[{"text":"Ausschlag"}]}]}},
+{"resource":{"resourceType":"Condition","id":"c1","code":{"text":"Essentielle Hypertonie","coding":[{"system":"http://fhir.de/CodeSystem/bfarm/icd-10-gm","code":"I10.90"}]},"onsetDateTime":"2015-04-01"}},
+{"resource":{"resourceType":"Condition","id":"c2","code":{"text":"Knieschmerzen links"}}},
+{"resource":{"resourceType":"MedicationStatement","id":"m","status":"active","medicationCodeableConcept":{"text":"Warfarin"},"dosage":[{"text":"5 mg abends"}],"effectivePeriod":{"start":"2023-01-10"}}},
+{"resource":{"resourceType":"Immunization","id":"i","status":"completed","vaccineCode":{"text":"Tetanus"},"occurrenceDateTime":"2024-05-01"}},
+{"resource":{"resourceType":"Procedure","id":"pr","status":"completed","code":{"text":"Appendektomie"},"performedDateTime":"1999"}}]}

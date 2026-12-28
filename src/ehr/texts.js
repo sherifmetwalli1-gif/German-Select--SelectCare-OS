@@ -1352,4 +1352,76 @@ Today|Heute
 Patients and records|Patienten und Akten
 Practice|Praxis
 Administration|Verwaltung
+Other systems|Andere Systeme
+source: {0}|Quelle: {0}
+Taken elsewhere|Andernorts verordnet
+Medicines|Medikamente
+The patient objects to exchange with other systems.|Die Patientin oder der Patient widerspricht dem Austausch mit anderen Systemen.
+Records of VIP patients are never sent.|Akten von VIP-Patienten werden nie gesendet.
+Restricted records are never sent.|Eingeschränkte Akten werden nie gesendet.
+Summary sent|Zusammenfassung gesendet
+Nothing has changed since the last time|Seit dem letzten Mal hat sich nichts geändert
+Summary removed there|Zusammenfassung dort entfernt
+This record is not sent|Diese Akte wird nicht gesendet
+Summary for openEHR|Zusammenfassung für openEHR
+No openEHR server is set up.|Kein openEHR-Server eingerichtet.
+Not sent|Wird nicht gesendet
+Not up to date|Nicht aktuell
+Sent|Gesendet
+Not sent yet|Noch nicht gesendet
+Remove there now|Dort jetzt entfernen
+Send now|Jetzt senden
+Already in the record|Schon in der Akte
+ICD-10 code|ICD-10-Code
+Confirm first that this is the same person.|Bestätigen Sie zuerst, dass es dieselbe Person ist.
+Tick at least one entry.|Wählen Sie mindestens einen Eintrag aus.
+Take over the ticked entries|Ausgewählte Einträge übernehmen
+The file does not say who it is about.|Die Datei nennt keine Person.
+Name or birth date is missing or different. I have checked that this is the same person.|Name oder Geburtsdatum fehlt oder weicht ab. Ich habe geprüft, dass es dieselbe Person ist.
+No entries that can be taken over.|Keine Einträge, die übernommen werden können.
+Measurements and laboratory values are not taken over. Add the report as a file.|Mess- und Laborwerte werden nicht übernommen. Legen Sie den Befund als Datei ab.
+Read the file|Datei einlesen
+FHIR file (JSON) of this patient|FHIR-Datei (JSON) dieser Person
+Show entries|Einträge anzeigen
+Nobody there has this family name and birth date.|Dort hat niemand diesen Nachnamen und dieses Geburtsdatum.
+Take over from another system|Aus einem anderen System übernehmen
+Medicines the patient takes that nobody here prescribed. They count in the safety check.|Medikamente, die niemand hier verordnet hat. Sie zählen bei der Sicherheitsprüfung mit.
+Add medicine|Medikament eintragen
+Dose and times|Dosis und Zeiten
+Who says so, for example the patient or the family doctor|Von wem die Angabe stammt, zum Beispiel Patient oder Hausarztpraxis
+Version {0}, {1}|Version {0}, {1}
+Changes go to {0} by themselves every few minutes: allergies, diagnoses, medicines, vaccinations, procedures, implants, laboratory values and the newest measurements. No name, address or birth date.|Änderungen gehen alle paar Minuten von selbst an {0}: Allergien, Diagnosen, Medikamente, Impfungen, Eingriffe, Implantate, Laborwerte und die neuesten Messwerte. Kein Name, keine Adresse, kein Geburtsdatum.
+{0}: please fill in "{1}" or untick it.|{0}: Bitte „{1}“ ausfüllen oder abwählen.
+{0} entries taken over|{0} Einträge übernommen
+Found in {0}|Gefunden in {0}
+{0} entries are left out because they are finished, refuted or incomplete.|{0} Einträge fehlen hier, weil sie beendet, widerlegt oder unvollständig sind.
+Search in {0}|In {0} suchen
+Asks {0} for this family name and birth date. The search is noted in the access log.|Fragt {0} nach diesem Nachnamen und Geburtsdatum. Die Suche steht im Zugriffsprotokoll.
+openEHR server connected|openEHR-Server verbunden
+Reading from another record system is set up|Lesen aus einem anderen Aktensystem ist eingerichtet
+openEHR: {0} records could not be sent|openEHR: {0} Akten konnten nicht gesendet werden
+{0} records there|{0} Akten dort
+The answer is too large.|Die Antwort ist zu groß.
+The other system did not answer in time.|Das andere System hat nicht rechtzeitig geantwortet.
+The other system cannot be reached.|Das andere System ist nicht erreichbar.
+The openEHR server refused our login.|Der openEHR-Server hat unsere Anmeldung abgelehnt.
+The openEHR server refused the content. Is the template installed there?|Der openEHR-Server hat den Inhalt abgelehnt. Ist die Vorlage dort eingerichtet?
+The openEHR server could not store the summary.|Der openEHR-Server konnte die Zusammenfassung nicht speichern.
+This record belongs to a person with another date of birth. Nothing was taken over.|Diese Akte gehört zu einer Person mit anderem Geburtsdatum. Es wurde nichts übernommen.
+This file cannot be read.|Diese Datei kann nicht gelesen werden.
+The file is too large (at most 5 MB).|Die Datei ist zu groß (höchstens 5 MB).
+This is not a FHIR file in JSON format.|Das ist keine FHIR-Datei im JSON-Format.
+The other system does not say where to sign in.|Das andere System nennt keine Adresse für die Anmeldung.
+FHIR_PRIVATE_KEY is not a valid key.|FHIR_PRIVATE_KEY ist kein gültiger Schlüssel.
+The other system refused our login.|Das andere System hat unsere Anmeldung abgelehnt.
+The other system did not answer the search.|Das andere System hat die Suche nicht beantwortet.
+The other system has too many entries for this patient. Use a file.|Das andere System hat zu viele Einträge zu dieser Person. Nutzen Sie eine Datei.
+No other system is set up.|Kein anderes System eingerichtet.
+This record is not there any more.|Diese Akte gibt es dort nicht mehr.
+Choose at least one entry.|Wählen Sie mindestens einen Eintrag aus.
+The code of a procedure is not valid.|Der Code eines Eingriffs ist ungültig.
+This is not a FHIR bundle.|Das ist kein FHIR-Bundle.
+This file holds several patients. Export one patient only.|Diese Datei enthält mehrere Personen. Exportieren Sie nur eine.
+This file holds more than 300 entries.|Diese Datei enthält mehr als 300 Einträge.
+Unexpected error|Unerwarteter Fehler
 `.split('\n').filter(Boolean).map((l) => l.replace(/\\n/g, '\n').split('|'))) }

@@ -3,7 +3,7 @@
   const { L, E, h, toast, languages, locale, day, copy } = UI
   UI.begin(EHR_TEXTS)
   const root = document.getElementById('app')
-  let me = null, staff = [], tab = 'overview', bills = null, care = null, admin = null
+  let me = null, staff = [], tab = 'overview', bills = null, care = null, links = null, admin = null
 
   const can = (p) => me.permissions.includes(p)
   const when = (s) => (s ? new Date(s).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' }) : '')
@@ -148,6 +148,7 @@
     staff = await api('/staff')
     await SCRIBE.begin({ api, guard, form, card, tag, when, nice, can, expand, inCall: () => !!live }, me.id)
     bills = createBilling({ me, api, guard, form, table, cells, card, fold, tag, empty, can, shell, patient, newTab: (t) => { tab = t } })
+    links = createExchange({ api, guard, form, card, tag, empty, can, when, nice })
     care = createCare({ me, api, guard, form, card, fold, tag, empty, can, when, shell, patient, staff: () => staff, newTab: (t) => { tab = t } })
     await (can('clinical:read') ? worklist() : can('patient:read') ? patients() : audit())
   }
@@ -392,7 +393,7 @@
     const withdraw = (path, x) => fold(L('Entered by mistake'), () => form([['reason', L('Reason'), { required: true }]], L('Withdraw entry'), post(`/${path}/${x.id}/withdraw`, L('Entry withdrawn'))))
     const age = Math.floor((Date.now() - new Date(p.birth_date)) / 31556952000)
 
-    const tabs = { overview, ...(d.clinical ? { background, vitals, notes, medication, orders, files: () => care.files(id), implants, letters } : can('patient:write') ? { files: () => care.files(id) } : {}), 'follow-ups': () => care.inRecord(id), ...(can('patient:write') ? { 'online access': () => care.online(id) } : {}), ...(can('billing:write') ? { invoices: () => bills.inRecord(id) } : {}), privacy, details }
+    const tabs = { overview, ...(d.clinical ? { background, vitals, notes, medication, orders, files: () => care.files(id), implants, letters } : can('patient:write') ? { files: () => care.files(id) } : {}), 'follow-ups': () => care.inRecord(id), ...(can('patient:write') ? { 'online access': () => care.online(id) } : {}), ...(d.clinical ? { 'other systems': () => links.inRecord(id, reload) } : {}), ...(can('billing:write') ? { invoices: () => bills.inRecord(id) } : {}), privacy, details }
     if (!tabs[tab]) tab = 'overview'
     const allergy = !d.clinical ? null : p.allergy_status === 'recorded' ? tag(L('Allergies: ') + d.allergies.map((a) => a.substance).join(', '), 'bad') : p.allergy_status === 'none_known' ? tag(L('No known allergies'), 'good') : tag(L('Allergy status not recorded'), 'warn')
 
@@ -433,10 +434,10 @@
         ),
         d.clinical && h('div', {},
           d.questionnaires.length ? card(L('Questionnaires from the patient'), d.questionnaires.map((x) => h('details', { class: 'item' }, h('summary', {}, L`For ${day(x.date)}, answered ${when(x.at)}`), answers(x.answers)))) : null,
-          card(L('Allergies'), d.allergies.map((a) => h('div', { class: 'item row' }, h('strong', {}, a.substance), a.reaction || '', h('span', { class: 'push' }, tag(nice(a.severity), a.severity === 'severe' ? 'bad' : 'warn')), write && withdraw('allergies', a))),
+          card(L('Allergies'), d.allergies.map((a) => h('div', { class: 'item row' }, h('strong', {}, a.substance), (a.reaction || '') + links.origin(a), h('span', { class: 'push' }, tag(nice(a.severity), a.severity === 'severe' ? 'bad' : 'warn')), write && withdraw('allergies', a))),
             !d.allergies.length && (p.allergy_status === 'none_known' ? empty(L('No known allergies.')) : write ? h('button', { onclick: guard(() => post(`/patients/${id}/allergies`)({ noneKnown: true })) }, L('Confirm: no known allergies')) : empty(L('Not recorded.'))),
             write && fold(L('Add allergy'), () => form([['substance', L('Substance'), { required: true }], ['reaction', L('Reaction')], ['severity', L('Severity'), { choices: ['unknown', 'mild', 'moderate', 'severe'] }]], L('Add'), post(`/patients/${id}/allergies`)))),
-          card(L('Diagnoses'), d.problems.length ? d.problems.map((x) => h('div', { class: 'item' }, h('strong', {}, x.icd10), ' ', x.description, h('div', { class: 'mute' }, (x.onset_date ? L`Since ${x.onset_date}` : when(x.recorded_at)) + (x.status === 'resolved' ? L(', resolved') : '')), write && h('div', { class: 'row' }, x.status === 'active' && h('button', { class: 'small', onclick: guard(() => post(`/problems/${x.id}/resolve`, L('Marked as resolved'))()) }, L('Mark as resolved')), withdraw('problems', x)))) : empty(L('No diagnoses.')),
+          card(L('Diagnoses'), d.problems.length ? d.problems.map((x) => h('div', { class: 'item' }, h('strong', {}, x.icd10), ' ', x.description, h('div', { class: 'mute' }, (x.onset_date ? L`Since ${x.onset_date}` : when(x.recorded_at)) + (x.status === 'resolved' ? L(', resolved') : '') + links.origin(x)), write && h('div', { class: 'row' }, x.status === 'active' && h('button', { class: 'small', onclick: guard(() => post(`/problems/${x.id}/resolve`, L('Marked as resolved'))()) }, L('Mark as resolved')), withdraw('problems', x)))) : empty(L('No diagnoses.')),
             write && fold(L('Add diagnosis'), () => form([['icd10', 'ICD-10 code', { required: true }], ['description', L('Description'), { required: true }], ['onsetDate', L('Since'), { type: 'date' }], visitField], L('Add'), post(`/patients/${id}/problems`))))))
     }
 
@@ -447,9 +448,9 @@
         h('div', {},
           card(L('Family and social history'), list(d.history, 'history', (x) => [h('strong', {}, `${nice(x.kind)}: ${x.topic}`), ' ', x.detail, x.icd10 ? ` (${x.icd10})` : ''], L('Nothing recorded.')),
             write && fold(L('Add history'), () => form([['kind', L('Type'), { choices: ['family', 'social'] }], ['topic', L('Relative, or topic such as tobacco'), { required: true }], ['detail', L('Details'), { required: true, wide: true }], ['icd10', 'ICD-10 code (optional)']], L('Add'), post(`/patients/${id}/history`)))),
-          card(L('Procedures'), list(d.procedures, 'procedures', (x) => [h('strong', {}, x.description), x.code ? ` ${x.code_system.toUpperCase()} ${x.code}` : '', h('div', { class: 'mute' }, [x.performed_on, x.performer].filter(Boolean).join(', '))], L('No procedures recorded.')),
+          card(L('Procedures'), list(d.procedures, 'procedures', (x) => [h('strong', {}, x.description), x.code ? ` ${x.code_system.toUpperCase()} ${x.code}` : '', h('div', { class: 'mute' }, [x.performed_on, x.performer].filter(Boolean).join(', ') + links.origin(x))], L('No procedures recorded.')),
             write && fold(L('Add procedure'), () => form([['description', L('Procedure'), { required: true, wide: true }], ['performedOn', L('Date'), { type: 'date', required: true, value: today }], ['performer', L('Performed by')], ['codeSystem', L('Code system'), { choices: [['none', L('No code')], ['cpt', 'CPT'], ['cdt', L('CDT (dental)')], ['ops', L('OPS (Germany)')]] }], ['code', L('Code')], visitField], L('Add'), post(`/patients/${id}/procedures`))))),
-        card(L('Vaccinations'), list(d.immunizations, 'immunizations', (x) => [h('div', { class: 'row' }, h('strong', {}, x.vaccine), x.status === 'refused' && tag(L('Refused'), 'warn')), h('div', { class: 'mute' }, [x.occurred_on, x.given_here ? L('given here') : L('reported'), x.lot && L`lot ${x.lot}`, x.manufacturer].filter(Boolean).join(', '))], L('No vaccinations recorded.')),
+        card(L('Vaccinations'), list(d.immunizations, 'immunizations', (x) => [h('div', { class: 'row' }, h('strong', {}, x.vaccine), x.status === 'refused' && tag(L('Refused'), 'warn')), h('div', { class: 'mute' }, [x.occurred_on, x.given_here ? L('given here') : L('reported'), x.lot && L`lot ${x.lot}`, x.manufacturer].filter(Boolean).join(', ') + links.origin(x))], L('No vaccinations recorded.')),
           write && fold(L('Add vaccination'), () => form([['vaccine', L('Vaccine'), { required: true }], ['cvx', L('CVX code')], ['status', L('Status'), { choices: ['given', 'refused'] }], ['occurredOn', L('Date'), { type: 'date', required: true, value: today }], ['lot', L('Lot / batch')], ['manufacturer', L('Manufacturer')], ['bodySite', L('Body site')], visitField, ['givenHere', L('Given here (needs the lot number)'), { type: 'checkbox', wide: true }]], L('Add'), post(`/patients/${id}/immunizations`)))))
     }
 
@@ -520,7 +521,8 @@
         card(L('Medication'), d.prescriptions.length ? d.prescriptions.map((m) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('strong', {}, m.drug_name), `${m.dose}, ${nice(m.route)}, ${m.frequency}${m.duration_days ? L`, ${m.duration_days} days` : ''}`, h('span', { class: 'push' }, m.controlled ? tag(L('Controlled'), 'warn') : '', ' ', tag(nice(m.status), m.status === 'active' ? 'good' : ''))),
           h('div', { class: 'mute' }, `${m.prescriber}, ${when(m.prescribed_at)}`, m.instructions ? `. ${m.instructions}` : '', m.stop_reason ? L`. Stopped: ${m.stop_reason}` : ''),
           m.alerts.length ? h('div', { class: 'mute' }, L('At prescribing: '), m.alerts.map((a) => alertText(a.message)).join(' '), m.override_reason ? L` Reason given: ${m.override_reason}` : '') : null,
-          m.status === 'active' && can('prescribe') && fold(L('Stop'), () => form([['reason', L('Reason'), { required: true }]], L('Stop medicine'), post(`/prescriptions/${m.id}/stop`, L('Stopped')))))) : empty(L('No medication.'))))
+          m.status === 'active' && can('prescribe') && fold(L('Stop'), () => form([['reason', L('Reason'), { required: true }]], L('Stop medicine'), post(`/prescriptions/${m.id}/stop`, L('Stopped')))))) : empty(L('No medication.'))),
+        links.outside(d, id, { fold, post, withdraw }))
     }
 
     function orders() {

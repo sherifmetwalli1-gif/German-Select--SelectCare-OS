@@ -1,6 +1,6 @@
 # Handover
 
-For whoever continues: another AI tool on the Mac, or a developer. Last updated 28 December 2026. Keep the section "Where we are" current with every push.
+For whoever continues: GenCode or another AI tool on the Mac, or a developer. If a tool does not find this by itself, tell it: "Read docs/HANDOVER.md and continue." Last updated 28 December 2026. Keep the section "Where we are" current with every push.
 
 ## Start on the Mac
 
@@ -19,7 +19,7 @@ Then open http://localhost:3003 (patients) and http://localhost:3003/ehr (staff)
 
 Two tools on one branch overwrite each other. So:
 
-1. `git pull` first, then work on your own branch: `git checkout -b gemini/<topic>`. Push that branch.
+1. `git pull` first, then work on your own branch: `git checkout -b gencode/<topic>` (or `gemini/<topic>`). Push that branch.
 2. Take a task from the list below that is not marked "Claude", and write your name next to it in this file.
 3. Claude's branch `claude/optimistic-bohr-lfo55d` is changed only by Claude, unless the owner says Claude has stopped. Then continue on it directly.
 4. Migrations are numbered. Take the next free number and never change one that is already pushed.
@@ -41,25 +41,22 @@ One app for German Select: website, booking, video consultation, patient account
 
 Done and tested: calendar with waiting list and arrival; encrypted video calls; questionnaire, letters, text modules; files in the record; follow-ups; messages; invoices; draft notes; access log; backups; German and Arabic for patients, German for staff; branded shell, home page and phone icons.
 
-**In progress (Claude): connection to openEHR and OpenEMR.** The server side is finished and was tried against a real EHRbase and a real OpenEMR with invented data:
+Also done: **connection to openEHR and OpenEMR**, tried in the browser against a real EHRbase and a real OpenEMR with invented data. Set-up: `docs/EXCHANGE.md`.
 
-- `src/ehr/openehr.ts`, `openehr-summary.ts`: each chart's summary goes to an openEHR server, without name or birth date. VIP and restricted records and patients who object are never sent.
-- `src/ehr/fhir-read.ts`, `exchange.ts`: allergies, diagnoses, medicines, vaccinations and procedures from a FHIR file or an OpenEMR server. Staff tick what is taken over.
-- Medicines prescribed elsewhere (`ehr_outside_medicines`) count in the interaction check.
-- `scripts/openehr-template.mjs` prepares the openEHR server.
+- `src/ehr/openehr.ts`, `openehr-summary.ts`: each record's summary goes to an openEHR server, without name or birth date. VIP and restricted records and patients who object are never sent.
+- `src/ehr/fhir-read.ts`, `exchange.ts`, `exchange-client.js`: allergies, diagnoses, medicines, vaccinations and procedures from a FHIR file or an OpenEMR server. Staff tick what is taken over.
+- Medicines prescribed elsewhere count in the safety check.
 
 ## Next steps, in this order
 
-1. **Claude**: screens for the above. New tab in the record (`src/ehr/exchange-client.js`, add it to `page.ts` and `tests/texts.test.ts`): openEHR status with "send now"; file or server import with tick boxes, where a missing ICD-10 code or date is filled in. "Taken elsewhere" on the medication tab and in the printed record. State on the status page.
-2. **Claude**: `scripts/fhir-key.mjs` (makes the key pair for OpenEMR) and `docs/EXCHANGE.md` (set-up).
-3. Enquiries: form on the website, list for staff with owner, next follow-up, stages and reason for closing, then "make a patient or booking of it". Every step in the access log.
-4. Tasks for staff with a person, a due date and an overdue list.
-5. Treatment journey for international patients: travel plan, open documents and payments. The patient sees only the administrative stage.
-6. Recovery: check-ins after treatment and a list of missed ones.
-7. Second sign-in step for patients.
-8. Going live: `docs/HOSTINGER.md` and `docs/RELEASE.md`. Needs the server order and the contracts from the owner.
+1. **Claude**: enquiries. Form on the website, list for staff with owner, next follow-up, stages (new, contacted, consultation booked, handed over, closed with a reason), then "make a patient of it". Every step in the access log.
+2. Tasks for staff with a person, a due date and an overdue list.
+3. Treatment journey for international patients: travel plan, open documents and payments. The patient sees only the administrative stage.
+4. Recovery: check-ins after treatment and a list of missed ones.
+5. Second sign-in step for patients.
+6. Going live: `docs/HOSTINGER.md` and `docs/RELEASE.md`. Needs the server order and the contracts from the owner.
 
-Steps 3 to 6 come from the specification of Health OS and Growth OS. That document is private and lies on the owner's Mac, not in this repository. Build the functions here as new code. Do not copy code from those projects into this public repository.
+Steps 1 to 4 come from the specification of Health OS and Growth OS. That document is private and lies on the owner's Mac in the folder `GermanSelect-AI-Lab/handoff`, not in this repository. Start there with `START-HERE.md`. Build the functions here as new code. Do not copy code from those projects into this public repository.
 
 ## Rules
 
@@ -86,8 +83,10 @@ Steps 3 to 6 come from the specification of Health OS and Growth OS. That docume
 npx vitest run                      # all tests, database as on Cloudflare
 TEST_DB=sqlite npx vitest run       # the same with the server database
 npx tsc --noEmit                    # about 198 old errors; none in src/ehr, src/platform, src/server, tests
-npm run build:node && tests/journeys/run.sh        # five journeys in a real browser
+npm run build:node && tests/journeys/run.sh        # six journeys in a real browser
 ./test-api.sh http://localhost:3003 && ./test-pages.sh http://localhost:3003
 ```
+
+The last line needs a running server with a clinic already set up, otherwise one check fails.
 
 `tests/live-exchange.test.ts` runs only when real test servers are given; its first lines say how.

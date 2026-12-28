@@ -169,7 +169,9 @@ function createAdmin(helpers) {
       card(L('Technical services'),
         line(s.files ? 'good' : 'bad', s.files ? L('File storage works') : L('File storage is not set up on this server.')), v && line(v.freeGb === null ? 'warn' : v.freeGb < 5 ? 'bad' : 'good', v.freeGb === null ? L('Free disk space is unknown') : L`${v.freeGb.toLocaleString(UI.locale())} GB of disk space free`),
         !s.mail.ready ? line('warn', L('No emails are sent'), L('Patients get no confirmations and reminders.')) : line(s.mail.failed ? 'bad' : 'good', s.mail.failed ? L`${s.mail.failed} emails failed in the last 7 days` : L('Emails are sent'), [s.mail.lastSent && L`last one ${when(s.mail.lastSent)}`, s.mail.waiting && L`${s.mail.waiting} waiting`].filter(Boolean).join(', ')),
-        line(s.videoRelay ? 'good' : 'warn', s.videoRelay ? L('Video relay is set up') : L('No video relay'), s.videoRelay ? '' : L('Some video calls will not connect, for example from company networks.')))),
+        line(s.videoRelay ? 'good' : 'warn', s.videoRelay ? L('Video relay is set up') : L('No video relay'), s.videoRelay ? '' : L('Some video calls will not connect, for example from company networks.')),
+        s.openehr && line(s.openehr.failed ? 'bad' : 'good', s.openehr.failed ? L`openEHR: ${s.openehr.failed} records could not be sent` : L('openEHR server connected'), [s.openehr.host, L`${s.openehr.there} records there`, s.openehr.waiting && L`${s.openehr.waiting} waiting`, s.openehr.last && L`last one ${when(s.openehr.last)}`].filter(Boolean).join(', ')),
+        s.fhir && line('good', L('Reading from another record system is set up'), s.fhir))),
     card(L('Contents'), h('p', {}, L`${s.counts.patients} patients, ${s.counts.files} files (${(s.counts.bytes / 1024 / 1024).toLocaleString(UI.locale(), { maximumFractionDigits: 0 })} MB)`), v && h('p', { class: 'mute' }, L`Running since ${when(v.startedAt)}`), s.version && h('p', { class: 'mute' }, L`Database version: ${s.version}`)))
   }
   return { password, account, importPage, status }
