@@ -31,6 +31,15 @@ export interface Secrets {
   MAIL_FROM?: string
   /** Address of this site for links in emails. Never taken from a request. */
   SITE_URL?: string
+  /** Optional openEHR server that receives chart summaries, and a FHIR server to read from. See docs/EXCHANGE.md. */
+  OPENEHR_URL?: string
+  OPENEHR_USER?: string
+  OPENEHR_PASSWORD?: string
+  FHIR_URL?: string
+  FHIR_CLIENT_ID?: string
+  /** The private key as one line of JSON (JWK), made by scripts/fhir-key.mjs. */
+  FHIR_PRIVATE_KEY?: string
+  FHIR_NAME?: string
   /** Protects /api/jobs/mail. */
   JOB_SECRET?: string
   /** Optional writing services for notes, OpenAI-compatible: full https address, key and model. See docs/CLINICAL_SETUP.md. */

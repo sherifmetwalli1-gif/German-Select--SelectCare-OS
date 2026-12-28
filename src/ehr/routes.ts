@@ -24,6 +24,7 @@ import { matchCode, newSecret, recoveryCode } from './totp'
 import { temporaryPassword } from './recover'
 import { PATIENT_LIST, demographics, identifiers, importRoutes, matches, register, sealIdentifiers } from './registration'
 import { patientFiles, portalRoutes } from './portal'
+import { exchangeRoutes } from './exchange'
 import { statusRoutes } from './status'
 import { vault } from './vault'
 
@@ -349,7 +350,7 @@ ehrRoutes.get('/patients/:id', async (c) => {
 
   let chart: Row = {}
   if (clinical) {
-    const [allergies, problems, prescriptions, orders, observations, notes, devices, history, immunizations, procedures] = await Promise.all([
+    const [allergies, problems, prescriptions, orders, observations, notes, devices, history, immunizations, procedures, outsideMedicines] = await Promise.all([
       all(c, 'SELECT * FROM ehr_allergies WHERE patient_id = ? AND withdrawn_at IS NULL ORDER BY recorded_at DESC', id),
       all(c, 'SELECT * FROM ehr_problems WHERE patient_id = ? AND withdrawn_at IS NULL ORDER BY status, recorded_at DESC', id),
       all(c, 'SELECT r.*, s.name AS prescriber FROM ehr_prescriptions r JOIN ehr_staff s ON s.id = r.prescriber_id WHERE patient_id = ? ORDER BY r.status, prescribed_at DESC', id),
@@ -360,12 +361,13 @@ ehrRoutes.get('/patients/:id', async (c) => {
       all(c, 'SELECT * FROM ehr_history WHERE patient_id = ? AND withdrawn_at IS NULL ORDER BY kind, recorded_at DESC', id),
       all(c, 'SELECT * FROM ehr_immunizations WHERE patient_id = ? AND withdrawn_at IS NULL ORDER BY occurred_on DESC', id),
       all(c, 'SELECT * FROM ehr_procedures WHERE patient_id = ? AND withdrawn_at IS NULL ORDER BY performed_on DESC', id),
+      all(c, 'SELECT * FROM ehr_outside_medicines WHERE patient_id = ? AND withdrawn_at IS NULL ORDER BY recorded_at DESC', id),
     ])
     const v = c.get('vault'), letters = await all(c, 'SELECT l.*, s.name AS author, s.license_no, h.shared_at AS sharedAt, h.opened_at AS openedAt FROM ehr_letters l JOIN ehr_staff s ON s.id = l.author_id LEFT JOIN portal_shares h ON h.item_id = l.id WHERE l.patient_id = ? ORDER BY signed_at DESC', id)
     chart = {
       questionnaires: await Promise.all(appointments.filter((x) => x.questionnaire).map(async (x) => ({ id: x.id, at: x.questionnaire_at, date: x.date, answers: JSON.parse(await v.open('questionnaire:' + x.id, x.questionnaire)) }))),
       letters: await Promise.all(letters.map(async (l) => ({ ...l, recipient: await v.open('letter-to:' + l.id, l.recipient), subject: await v.open('letter-subject:' + l.id, l.subject), body: await v.open('letter:' + l.id, l.body) }))),
-      allergies, problems, observations, devices, history, immunizations, procedures,
+      allergies, problems, observations, devices, history, immunizations, procedures, outsideMedicines,
       prescriptions: prescriptions.map((r) => ({ ...r, alerts: JSON.parse(r.alerts) })), orders,
       // Psychotherapy notes and other people's drafts: shown as existing, content withheld.
       notes: await Promise.all(notes.map(async (n) => ({
@@ -562,7 +564,7 @@ ehrRoutes.post('/patients/:id/coverages', async (c) => {
 
 /** Withdraws a wrong entry. The row and the reason stay in the database. */
 const WITHDRAWABLE = {
-  allergies: 'ehr_allergies', problems: 'ehr_problems', history: 'ehr_history', immunizations: 'ehr_immunizations', procedures: 'ehr_procedures', coverages: 'ehr_coverages',
+  allergies: 'ehr_allergies', problems: 'ehr_problems', history: 'ehr_history', immunizations: 'ehr_immunizations', procedures: 'ehr_procedures', medicines: 'ehr_outside_medicines', coverages: 'ehr_coverages',
 } as const
 for (const [path, table] of Object.entries(WITHDRAWABLE)) {
   ehrRoutes.post(`/${path}/:id/withdraw`, async (c) => {
@@ -674,7 +676,7 @@ async function assess(c: Ctx, p: Row, b: Row) {
   const e = await encounterOf(c, p.id, b)
   const [allergies, activeDrugs] = await Promise.all([
     all(c, 'SELECT substance FROM ehr_allergies WHERE patient_id = ? AND withdrawn_at IS NULL', p.id),
-    all(c, "SELECT drug_name FROM ehr_prescriptions WHERE patient_id = ? AND status = 'active'", p.id),
+    all(c, "SELECT drug_name FROM ehr_prescriptions WHERE patient_id = ? AND status = 'active' UNION SELECT name FROM ehr_outside_medicines WHERE patient_id = ? AND withdrawn_at IS NULL", p.id, p.id),
   ])
   return { e, ...checkPrescription({
     drugName: must(b, 'drugName'), controlled: b.controlled === true, allergyStatus: p.allergy_status,
@@ -802,15 +804,15 @@ ehrRoutes.get('/patients/:id/fhir', async (c) => {
   const id = a.p.id
   const get = (t: string) => all(c, `SELECT * FROM ${t} WHERE patient_id = ?`, id)
   const current = (t: string) => all(c, `SELECT * FROM ${t} WHERE patient_id = ? AND withdrawn_at IS NULL`, id)
-  const [facility, identifiers, allergies, problems, encounters, observations, prescriptions, devices, history, immunizations, procedures, coverages] = await Promise.all([
+  const [facility, identifiers, allergies, problems, encounters, observations, prescriptions, devices, history, immunizations, procedures, coverages, outsideMedicines] = await Promise.all([
     c.env.DB.prepare('SELECT * FROM ehr_facilities WHERE id = ?').bind(a.p.facility_id).first<Row>(),
     openIdentifiers(c, id), current('ehr_allergies'), current('ehr_problems'), get('ehr_encounters'), get('ehr_observations'), get('ehr_prescriptions'), get('ehr_devices'),
-    current('ehr_history'), current('ehr_immunizations'), current('ehr_procedures'), current('ehr_coverages'),
+    current('ehr_history'), current('ehr_immunizations'), current('ehr_procedures'), current('ehr_coverages'), current('ehr_outside_medicines'),
   ])
   await save(c, a, [], 'export', 'fhir_bundle', id)
   c.header('Content-Type', 'application/fhir+json')
   c.header('Content-Disposition', `attachment; filename="${a.p.mrn}.fhir.json"`)
-  return c.body(JSON.stringify(toFhir({ facility: facility!, patient: a.p, identifiers, allergies, problems, encounters, observations, prescriptions, devices, history, immunizations, procedures, coverages }), null, 2))
+  return c.body(JSON.stringify(toFhir({ facility: facility!, patient: a.p, identifiers, allergies, problems, encounters, observations, prescriptions, devices, history, immunizations, procedures, coverages, outsideMedicines }), null, 2))
 })
 
 /** The printout is made in the browser from the open chart. It leaves the system, so it is logged like an export. */
@@ -882,3 +884,4 @@ ehrRoutes.route('/', followUpRoutes)
 ehrRoutes.route('/', portalRoutes)
 ehrRoutes.route('/', importRoutes)
 ehrRoutes.route('/', statusRoutes)
+ehrRoutes.route('/', exchangeRoutes)

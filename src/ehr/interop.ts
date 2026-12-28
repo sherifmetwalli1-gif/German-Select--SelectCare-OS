@@ -16,6 +16,8 @@ export interface Chart {
   encounters: Record<string, any>[]
   observations: Record<string, any>[]
   prescriptions: Record<string, any>[]
+  /** Taken by the patient, prescribed elsewhere. */
+  outsideMedicines: Record<string, any>[]
   devices: Record<string, any>[]
   history: Record<string, any>[]
   immunizations: Record<string, any>[]
@@ -103,6 +105,10 @@ export function toFhir(c: Chart) {
       resourceType: 'MedicationRequest', id: m.id, subject, intent: 'order', status: m.status, encounter: enc(m.encounter_id), authoredOn: m.prescribed_at,
       medicationCodeableConcept: { text: m.drug_name },
       dosageInstruction: [{ text: [m.dose, m.route, m.frequency, m.duration_days && `${m.duration_days} days`, m.instructions].filter(Boolean).join(', ') }],
+    })),
+    ...c.outsideMedicines.map((m) => drop({
+      resourceType: 'MedicationStatement', id: m.id, subject, status: 'active', effectivePeriod: m.since ? { start: m.since } : undefined, dateAsserted: m.recorded_at,
+      medicationCodeableConcept: { text: m.name }, dosage: m.dosage ? [{ text: m.dosage }] : undefined, informationSource: m.source ? { display: m.source } : undefined,
     })),
     ...c.devices.map((d) => drop({
       resourceType: 'Device', id: d.id, patient: subject, manufacturer: d.manufacturer, lotNumber: d.lot, serialNumber: d.serial,

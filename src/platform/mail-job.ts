@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { ApiError, ok, onError, requireJson, requireSetup, type Secrets } from '../ehr/http'
 import { vault } from '../ehr/vault'
+import { syncDue } from '../ehr/openehr'
 import { queueReminders, same, work } from './mail'
 
 /** Called every ten minutes from outside (deploy/cron-worker), because Cloudflare Pages has no timer. */
@@ -15,5 +16,7 @@ mailJob.post('/jobs/mail', async (c) => {
   if (!(await same(v, c.req.header('Authorization') ?? '', 'Bearer ' + secret))) throw new ApiError(403, 'forbidden', 'Wrong key.')
   const reminders = await queueReminders(c.env, v)
   // Small portions: the free plan allows 50 requests per call. "more" asks the caller to come back at once.
-  return ok(c, { reminders, ...(await work(c.env, v, 8, true)) })
+  const mail = await work(c.env, v, 8, true)
+  // An openEHR server that is down must not hold up the emails.
+  return ok(c, { reminders, ...mail, ...(await syncDue(c.env, c.env.SERVER ? 50 : 4)) })
 })

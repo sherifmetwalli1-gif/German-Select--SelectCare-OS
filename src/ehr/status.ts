@@ -2,6 +2,8 @@ import { Hono } from 'hono'
 import { verifyChain } from './audit'
 import { need, type Env } from './context'
 import { all, ago, ok, type Row } from './http'
+import { openEhrStatus } from './openehr'
+import { fhirServer } from './outside'
 import { mailReady } from '../platform/mail'
 
 /** Is the system healthy? For administrators, without any patient data. */
@@ -18,6 +20,6 @@ statusRoutes.get('/status', async (c) => {
   ])
   return ok(c, {
     server: c.env.SERVER?.() ?? null, files: !!c.env.FILES, logIntact: log.intact, logCopy: !!c.env.KV, videoRelay: !!(c.env.TURN_URLS && c.env.TURN_SECRET), demo: c.env.DEMO === 'on', setupTokenLeft: !!c.env.EHR_BOOTSTRAP_TOKEN,
-    mail: { ready: mailReady(c.env), failed: mail?.failed ?? 0, waiting: mail?.waiting ?? 0, lastSent: mail?.lastSent ?? null }, counts, version: updates[0]?.name ?? null,
+    mail: { ready: mailReady(c.env), failed: mail?.failed ?? 0, waiting: mail?.waiting ?? 0, lastSent: mail?.lastSent ?? null }, counts, openehr: await openEhrStatus(c.env, f), fhir: fhirServer(c.env)?.host ?? null, version: updates[0]?.name ?? null,
   })
 })
