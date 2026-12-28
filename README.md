@@ -2,6 +2,8 @@
 
 Website and practice software of [German Select](https://www.germanselect.org): treatments, online booking, video consultations and a clinical record.
 
+Taking over? Start with [docs/HANDOVER.md](docs/HANDOVER.md).
+
 Brand rules: [docs/brand/BRAND_ASSETS.md](docs/brand/BRAND_ASSETS.md). Use only the original logo files.
 
 ## What works

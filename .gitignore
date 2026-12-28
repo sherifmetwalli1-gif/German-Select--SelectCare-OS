@@ -37,3 +37,6 @@ backups/
 # working copies of agents
 .claude/worktrees/
 dist-node/
+
+# local data of the server
+data-local/

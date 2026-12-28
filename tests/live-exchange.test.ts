@@ -7,12 +7,12 @@ import { setup } from './harness'
  *   LIVE_FHIR='url|client id|private key (JWK)'   with a patient Greta Beispiel, born 1980-02-01
  */
 const [ou, on, op] = (process.env.LIVE_OPENEHR ?? '').split('|'), [fu, fi, ...fk] = (process.env.LIVE_FHIR ?? '').split('|')
-let t: any, dr: any
+let t: any, dr: any, id: string
 afterAll(() => t?.mf.dispose())
 const chart = async () => {
   t ??= await setup({ country: 'DE' })
   dr ??= await t.member('physician', 'Dr Live')
-  const id = (await dr.post('/patients', { givenName: 'Greta', familyName: 'Beispiel', birthDate: '1980-02-01', sex: 'female' })).data.id
+  id ??= (await dr.post('/patients', { givenName: 'Greta', familyName: 'Beispiel', birthDate: '1980-02-01', sex: 'female' })).data.id
   return { dr, id }
 }
 it.skipIf(!ou)('openEHR: create, update, remove', async () => {
@@ -32,6 +32,5 @@ it.skipIf(!fu)('FHIR: find the person, propose, take over', async () => {
   const { dr, id } = await chart(); Object.assign(t.env, { FHIR_URL: fu, FHIR_CLIENT_ID: fi, FHIR_PRIVATE_KEY: fk.join('|') })
   const found = await dr.post(`/patients/${id}/import/server`); expect(found.data?.people, JSON.stringify(found.json)).toHaveLength(1)
   const p = await dr.post(`/patients/${id}/import/server`, { record: found.data.people[0].record }); expect(p.data?.items.length, JSON.stringify(p.json)).toBeGreaterThan(3)
-  console.log(p.data.items.map((x: any) => `${x.kind}: ${x.substance ?? x.icd10 + ' ' + x.description ?? x.name} ${x.name ?? ''} ${x.dosage ?? ''}`).join('\n'))
   expect((await dr.post(`/patients/${id}/import`, { source: p.data.source, items: p.data.items.map(({ known: _, ...x }: any) => x) })).status).toBe(201)
 }, 30_000)
