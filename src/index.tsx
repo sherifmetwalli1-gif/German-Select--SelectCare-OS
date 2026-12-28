@@ -23,7 +23,8 @@ import { DOCTORS } from './platform/doctors'
 import { mailJob } from './platform/mail-job'
 import { patientRoutes } from './platform/patients'
 import { freeSlots } from './platform/schedule'
-import { accountPage, bookingPage, medisensePage, videoPage } from './pages/account'
+import { siteBar } from './pages/site-bar'
+import { accountPage, bookingPage, homePage, medisensePage, videoPage } from './pages/account'
 import { impressumPage } from './pages/impressum'
 import { privacyPage } from './pages/privacy'
 
@@ -1852,7 +1853,7 @@ app.post('/api/export/meal-plan', async (c) => {
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>SelectCareOS™ - Personalized Meal Plan</title>
+  <title>Personalized Meal Plan | German Select</title>
   <style>
     body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; color: #1a1a2e; }
     .header { text-align: center; border-bottom: 3px solid #C9A227; padding-bottom: 20px; margin-bottom: 30px; }
@@ -2591,13 +2592,13 @@ const appShell = (content: string, title: string, activeNav: string = 'home') =>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>${title} - SelectCareOS™</title>
+    <title>${title} | German Select</title>
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <script src="/static/vendor/chart.js/chart.umd.min.js"></script>
     <style>
         :root {
-            --navy: #001F3F;
-            --navy-light: #003366;
+            --navy: #1A1A2E;
+            --navy-light: #2B2B4A;
             --gold: #C9A227;
             --gold-light: #E8D5A3;
             --cream: #F8F6F0;
@@ -2635,7 +2636,7 @@ const appShell = (content: string, title: string, activeNav: string = 'home') =>
         .card {
             background: white;
             border-radius: 16px;
-            box-shadow: 0 4px 20px rgba(0, 31, 63, 0.08);
+            box-shadow: 0 4px 20px rgba(26, 26, 46, 0.08);
         }
         
         .card-gold {
@@ -2697,7 +2698,7 @@ const appShell = (content: string, title: string, activeNav: string = 'home') =>
             bottom: 70px;
             left: 0;
             right: 0;
-            background: linear-gradient(180deg, transparent 0%, rgba(0, 31, 63, 0.95) 100%);
+            background: linear-gradient(180deg, transparent 0%, rgba(26, 26, 46, 0.95) 100%);
             padding: 8px 16px 4px;
             z-index: 999;
             display: flex;
@@ -2711,7 +2712,7 @@ const appShell = (content: string, title: string, activeNav: string = 'home') =>
             gap: 6px;
             padding: 8px 16px;
             background: linear-gradient(135deg, #D4A843 0%, #E8C158 100%);
-            color: #001F3F;
+            color: #1A1A2E;
             font-size: 12px;
             font-weight: 700;
             text-decoration: none;
@@ -2744,10 +2745,10 @@ const appShell = (content: string, title: string, activeNav: string = 'home') =>
             left: 0;
             right: 0;
             background: #FFFFFF;
-            border-top: 1px solid rgba(0, 31, 63, 0.08);
+            border-top: 1px solid rgba(26, 26, 46, 0.08);
             padding: 6px 0 max(8px, env(safe-area-inset-bottom));
             z-index: 1000;
-            box-shadow: 0 -4px 20px rgba(0, 31, 63, 0.08);
+            box-shadow: 0 -4px 20px rgba(26, 26, 46, 0.08);
         }
         
         .bottom-nav-container {
@@ -2784,7 +2785,7 @@ const appShell = (content: string, title: string, activeNav: string = 'home') =>
         .nav-item span { white-space: nowrap; letter-spacing: 0.2px; }
         
         .nav-item:hover {
-            color: #001F3F;
+            color: #1A1A2E;
             background: rgba(212, 168, 67, 0.08);
         }
         
@@ -2796,7 +2797,7 @@ const appShell = (content: string, title: string, activeNav: string = 'home') =>
         .nav-item:active { transform: scale(0.95); }
         
         .nav-item.active {
-            color: #001F3F;
+            color: #1A1A2E;
             background: linear-gradient(135deg, rgba(212, 168, 67, 0.15) 0%, rgba(232, 193, 88, 0.08) 100%);
         }
         
@@ -2850,7 +2851,7 @@ const appShell = (content: string, title: string, activeNav: string = 'home') =>
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #001F3F;
+            color: #1A1A2E;
             font-size: 22px;
             box-shadow: 0 4px 20px rgba(212, 168, 67, 0.4), 0 0 0 3px rgba(212, 168, 67, 0.15);
             z-index: 998;
@@ -2883,7 +2884,7 @@ const appShell = (content: string, title: string, activeNav: string = 'home') =>
             transform: translateX(-50%);
             font-size: 9px;
             font-weight: 700;
-            color: #001F3F;
+            color: #1A1A2E;
             white-space: nowrap;
             background: #FFFFFF;
             padding: 2px 6px;
@@ -2949,10 +2950,10 @@ const appShell = (content: string, title: string, activeNav: string = 'home') =>
             .quick-access-bar { bottom: 75px; padding: 10px 24px 6px; gap: 16px; }
             .quick-access-pill { padding: 10px 20px; font-size: 13px; }
             .bottom-nav {
-                background: linear-gradient(90deg, #001F3F 0%, #003366 100%);
+                background: linear-gradient(90deg, #1A1A2E 0%, #2B2B4A 100%);
                 border-top: none;
                 padding: 10px 0 max(12px, env(safe-area-inset-bottom));
-                box-shadow: 0 -4px 30px rgba(0, 31, 63, 0.12);
+                box-shadow: 0 -4px 30px rgba(26, 26, 46, 0.12);
             }
             .bottom-nav-container { max-width: 600px; padding: 0 16px; }
             .nav-item {
@@ -2967,13 +2968,13 @@ const appShell = (content: string, title: string, activeNav: string = 'home') =>
             .nav-item:hover { color: #FFFFFF; background: rgba(212, 168, 67, 0.2); }
             .nav-item:hover i { color: #E8C158; }
             .nav-item.active {
-                color: #001F3F;
+                color: #1A1A2E;
                 background: linear-gradient(135deg, #D4A843 0%, #E8C158 100%);
                 box-shadow: 0 4px 12px rgba(212, 168, 67, 0.35);
             }
-            .nav-item.active i { color: #001F3F; filter: none; }
+            .nav-item.active i { color: #1A1A2E; filter: none; }
             .nav-item.active::after { display: none; }
-            .nav-item .live-dot { border-color: #003366; }
+            .nav-item .live-dot { border-color: #2B2B4A; }
             .floating-connect { bottom: 150px; right: 24px; width: 64px; height: 64px; font-size: 26px; }
             .floating-emergency { bottom: 150px; left: 24px; width: 54px; height: 54px; font-size: 20px; }
         }
@@ -3141,119 +3142,14 @@ const appShell = (content: string, title: string, activeNav: string = 'home') =>
     <link rel="stylesheet" href="/static/site.css">
 </head>
 <body class="bg-cream">
+    ${siteBar((title === 'Care Packages' ? '/packages' : ''))}
     ${content}
     
-    <!-- Emergency Call Button (Left) -->
-    <a href="tel:112" class="floating-emergency" title="Emergency Call 112" aria-label="Emergency Call">
-        <i class="fas fa-phone-alt"></i>
-    </a>
-    
-    <!-- Instant Connect Button (Right - Primary CTA) -->
-    <a href="/instant-connect" class="floating-connect" title="Connect with Doctor Now" aria-label="Instant video consultation">
-        <span class="live-indicator"></span>
-        <i class="fas fa-video"></i>
-        <span class="floating-connect-label">Connect</span>
-    </a>
-    
-    <!-- Quick Access Bar - Treatments & Retreats -->
-    <div class="quick-access-bar" role="navigation" aria-label="Quick access">
-        <a href="/services" class="quick-access-pill" aria-label="View Treatments">
-            <i class="fas fa-procedures"></i>
-            <span>Treatments</span>
-        </a>
-        <a href="/retreats" class="quick-access-pill retreats" aria-label="View Retreats">
-            <i class="fas fa-umbrella-beach"></i>
-            <span>Retreats</span>
-        </a>
-    </div>
-    
-    <!-- Bottom Navigation - Enhanced v3.0 -->
-    <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
-        <div class="bottom-nav-container">
-            <a href="/" class="nav-item ${activeNav === 'home' ? 'active' : ''}" aria-label="Home">
-                <i class="fas fa-home"></i>
-                <span>Home</span>
-            </a>
-            <a href="/dashboard" class="nav-item ${activeNav === 'dashboard' ? 'active' : ''}" aria-label="Dashboard">
-                <i class="fas fa-th-large"></i>
-                <span>Dashboard</span>
-            </a>
-            <a href="/medisense" class="nav-item ${activeNav === 'medisense' ? 'active' : ''}" aria-label="MediSense">
-                <i class="fas fa-brain"></i>
-                <span>MediSense</span>
-            </a>
-            <a href="/instant-connect" class="nav-item connect-btn ${activeNav === 'connect' ? 'active' : ''}" aria-label="Instant Connect">
-                <span class="live-dot"></span>
-                <i class="fas fa-video"></i>
-                <span>Connect</span>
-            </a>
-            <a href="/doctors" class="nav-item ${activeNav === 'doctors' ? 'active' : ''}" aria-label="Doctors">
-                <i class="fas fa-user-md"></i>
-                <span>Doctors</span>
-            </a>
-        </div>
-    </nav>
 </body>
 </html>`
 
 // Home/Dashboard Page (Patient View)
-app.get('/', (c) => {
-  const content = `
-    <header class="gradient-navy px-5 pt-8 pb-8 text-center">
-        <div class="inline-block bg-white rounded-2xl p-4 mb-6"><img src="/static/images/brand/german-select-logo.png" alt="German Select" width="260" height="107"></div>
-        <h1 class="text-white text-2xl font-bold">German doctors. Recovery at the Red Sea.</h1>
-        <p class="text-white/80 mt-2 max-w-xl mx-auto">Book a consultation, talk to a doctor by video and keep your documents in one place.</p>
-        <div class="flex flex-col sm:flex-row justify-center gap-3 mt-6">
-            <a href="/booking" class="btn-gold"><i class="fas fa-calendar-plus mr-2"></i>Book a consultation</a>
-            <a href="/video" class="btn-outline"><i class="fas fa-video mr-2"></i>Video consultation</a>
-        </div>
-    </header>
-
-    <main class="px-5 py-6 space-y-6 max-w-3xl mx-auto">
-        <div class="grid sm:grid-cols-2 gap-4">
-            <a href="/medisense" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
-                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-brain text-gold"></i></span>
-                <span><span class="block font-bold text-navy">Check your symptoms</span><span class="block text-sm text-gray-600">Answer a few questions and see how soon you should get help.</span></span>
-            </a>
-            <a href="/account" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
-                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-user text-gold"></i></span>
-                <span><span class="block font-bold text-navy">My account</span><span class="block text-sm text-gray-600">Your appointments and documents, after you sign in.</span></span>
-            </a>
-            <a href="/doctors" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
-                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-user-md text-gold"></i></span>
-                <span><span class="block font-bold text-navy">Our doctors</span><span class="block text-sm text-gray-600">Training, languages and fees.</span></span>
-            </a>
-            <a href="/services" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
-                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-procedures text-gold"></i></span>
-                <span><span class="block font-bold text-navy">Treatments and prices</span><span class="block text-sm text-gray-600">Operations, treatments and check-ups.</span></span>
-            </a>
-            <a href="/packages" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
-                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-box-open text-gold"></i></span>
-                <span><span class="block font-bold text-navy">Care packages</span><span class="block text-sm text-gray-600">Surgery, stay and follow-up together.</span></span>
-            </a>
-            <a href="/retreats" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
-                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-umbrella-beach text-gold"></i></span>
-                <span><span class="block font-bold text-navy">Retreats and hotels</span><span class="block text-sm text-gray-600">Recovery stays at the Red Sea.</span></span>
-            </a>
-            <a href="/calculators" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
-                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-calculator text-gold"></i></span>
-                <span><span class="block font-bold text-navy">Health calculators</span><span class="block text-sm text-gray-600">BMI, calories and more.</span></span>
-            </a>
-            <a href="/wellness/exercises" class="card p-4 flex items-start space-x-3 hover:shadow-lg transition-all">
-                <span class="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-dumbbell text-gold"></i></span>
-                <span><span class="block font-bold text-navy">Exercise and nutrition</span><span class="block text-sm text-gray-600">Programmes you can read at home.</span></span>
-            </a>
-        </div>
-        <a href="tel:112" class="card p-4 flex items-center space-x-3 border-l-4 border-red-500">
-            <i class="fas fa-phone-alt text-red-600 text-xl"></i>
-            <span class="text-sm text-gray-700"><strong class="text-navy">In an emergency call 112</strong> or your local emergency number. This website is not an emergency service.</span>
-        </a>
-        <p class="text-sm text-gray-600 text-center">Curious how the patient app could look? <a href="/dashboard" class="underline text-navy">See the example dashboard</a>.</p>
-    </main>
-  `
-
-  return c.html(appShell(content, 'Home', 'home'))
-})
+app.get('/', homePage)
 
 // Timeline Page
 app.get('/timeline', (c) => {
@@ -5381,11 +5277,11 @@ app.all('*', (c) => {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Page Not Found - SelectCareOS™</title>
+    <title>Page Not Found | German Select</title>
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <style>
         :root {
-            --navy: #001F3F;
+            --navy: #1A1A2E;
             --gold: #C9A227;
             --cream: #F8F6F0;
         }

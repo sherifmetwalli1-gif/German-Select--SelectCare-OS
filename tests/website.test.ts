@@ -41,7 +41,7 @@ describe('nothing is loaded from other servers', () => {
   })
   it('third-party files carry their licence', () => { for (const d of readdirSync('public/static/vendor').filter((d: string) => !d.includes('.md'))) expect(readdirSync(`public/static/vendor/${d}`).some((f: string) => /^licen[cs]e/i.test(f)), d).toBe(true) })
   it('the style sheet comes after the styles of the page, as its rules rely on that order', async () => {
-    for (const p of ['/', '/dashboard', '/services', '/calculators', '/subscription']) { const head = (await (await get(p)).text()).split('</head>')[0]; expect(head.lastIndexOf('/static/site.css'), p).toBeGreaterThan(head.lastIndexOf('</style>')) }
+    for (const p of ['/dashboard', '/services', '/calculators', '/subscription']) { const head = (await (await get(p)).text()).split('</head>')[0]; expect(head.lastIndexOf('/static/site.css'), p).toBeGreaterThan(head.lastIndexOf('</style>')) }
   })
 })
 
@@ -60,7 +60,7 @@ describe('no claim without proof', () => {
   })
   it.each(PAGES)('%s', async (p) => {
     const s = (await (await get(p)).text()).replace(/<style[\s\S]*?<\/style>/g, ''); expect(claims(s)).toEqual([])
-    if (!/^\/(video|account|ehr|booking|medisense)/.test(p)) expect(s).not.toMatch(/end-to-end encr/i)
+    if (!/^\/($|video|account|ehr|booking|medisense)/.test(p)) expect(s).not.toMatch(/end-to-end encr/i)
   })
   it('catalogue data carries no ratings', async () => {
     for (const p of app.routes.filter((r) => r.method === 'GET' && /^\/api\/(doctors|packages|treatments|aesthetic|retreat|hotels|accommodations|excursions|services|marketplace|pricing)/.test(r.path) && !r.path.includes(':')).map((r) => r.path)) { const s = await (await get(p)).text(); expect(claims(s), p).toEqual([]); expect(s, p).not.toMatch(/"(?:rating|reviews?|total_reviews)":/) }

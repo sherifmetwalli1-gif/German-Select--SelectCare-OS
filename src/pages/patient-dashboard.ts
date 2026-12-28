@@ -268,16 +268,16 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Patient Dashboard - SelectCareOS™</title>
+    <title>Patient Dashboard | German Select</title>
     <meta name="description" content="Your personalized health dashboard with calculators, journey tracking, and real-time vitals monitoring.">
     <link rel="stylesheet" href="/static/vendor/inter/inter.css">
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <script src="/static/vendor/chart.js/chart.umd.min.js"></script>
     <style>
         :root {
-            --navy: #001F3F;
-            --navy-light: #003366;
-            --navy-dark: #001529;
+            --navy: #1A1A2E;
+            --navy-light: #2B2B4A;
+            --navy-dark: #12121F;
             --gold: #D4A843;
             --gold-bright: #E8C158;
             --gold-light: #F5E6C0;
@@ -388,7 +388,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
         }
         
         .glass-navy {
-            background: linear-gradient(135deg, rgba(0, 31, 63, 0.95) 0%, rgba(0, 51, 102, 0.9) 100%);
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.95) 0%, rgba(43, 43, 74, 0.9) 100%);
             backdrop-filter: blur(10px);
             border: 1px solid rgba(212, 168, 67, 0.3);
         }
@@ -397,8 +397,8 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
             background: linear-gradient(180deg, #FFFFFF 0%, #FEFDFB 100%);
             border-radius: 20px;
             box-shadow: 
-                0 4px 20px rgba(0, 31, 63, 0.06),
-                0 1px 3px rgba(0, 31, 63, 0.08),
+                0 4px 20px rgba(26, 26, 46, 0.06),
+                0 1px 3px rgba(26, 26, 46, 0.08),
                 inset 0 1px 0 rgba(255, 255, 255, 0.8);
             border: 1px solid rgba(212, 168, 67, 0.08);
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -406,7 +406,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
         
         .card:hover {
             box-shadow: 
-                0 8px 30px rgba(0, 31, 63, 0.1),
+                0 8px 30px rgba(26, 26, 46, 0.1),
                 0 2px 8px rgba(212, 168, 67, 0.1),
                 inset 0 1px 0 rgba(255, 255, 255, 0.9);
             border-color: rgba(212, 168, 67, 0.2);
@@ -416,7 +416,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
             background: linear-gradient(145deg, #FFFFFF 0%, var(--cream-warm) 100%);
             border-radius: 24px;
             box-shadow: 
-                0 8px 32px rgba(0, 31, 63, 0.08),
+                0 8px 32px rgba(26, 26, 46, 0.08),
                 0 2px 8px rgba(212, 168, 67, 0.08);
             border: 1px solid rgba(212, 168, 67, 0.15);
             position: relative;
@@ -459,7 +459,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
         .calculator-card:hover {
             transform: translateY(-6px) scale(1.01);
             box-shadow: 
-                0 20px 40px rgba(0, 31, 63, 0.12),
+                0 20px 40px rgba(26, 26, 46, 0.12),
                 0 8px 16px rgba(212, 168, 67, 0.1);
             border-color: var(--gold);
         }
@@ -781,12 +781,12 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             border: 2px solid transparent;
             cursor: pointer;
-            box-shadow: 0 4px 15px rgba(0, 31, 63, 0.3);
+            box-shadow: 0 4px 15px rgba(26, 26, 46, 0.3);
         }
         
         .btn-secondary:hover {
             border-color: var(--gold);
-            box-shadow: 0 8px 25px rgba(0, 31, 63, 0.4);
+            box-shadow: 0 8px 25px rgba(26, 26, 46, 0.4);
             transform: translateY(-2px);
         }
         
@@ -797,7 +797,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0, 31, 63, 0.7);
+            background: rgba(26, 26, 46, 0.7);
             z-index: 1000;
             justify-content: center;
             align-items: center;
@@ -852,7 +852,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
             border-image: linear-gradient(90deg, transparent 10%, var(--gold) 50%, transparent 90%) 1;
             padding: 10px 0 max(14px, env(safe-area-inset-bottom));
             z-index: 1000;
-            box-shadow: 0 -4px 20px rgba(0, 31, 63, 0.08), 0 -1px 4px rgba(212, 168, 67, 0.1);
+            box-shadow: 0 -4px 20px rgba(26, 26, 46, 0.08), 0 -1px 4px rgba(212, 168, 67, 0.1);
         }
         .bottom-nav-container {
             display: flex;
@@ -972,7 +972,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                 border-top: none;
                 border-image: none;
                 padding: 12px 0;
-                box-shadow: 0 -4px 30px rgba(0, 31, 63, 0.15);
+                box-shadow: 0 -4px 30px rgba(26, 26, 46, 0.15);
             }
             .bottom-nav-container {
                 max-width: 800px;
@@ -1132,11 +1132,11 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
                             <svg class="progress-ring relative z-10" viewBox="0 0 100 100">
                                 <defs>
                                     <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" style="stop-color:#001F3F;stop-opacity:1" />
-                                        <stop offset="100%" style="stop-color:#003366;stop-opacity:1" />
+                                        <stop offset="0%" style="stop-color:#1A1A2E;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#2B2B4A;stop-opacity:1" />
                                     </linearGradient>
                                 </defs>
-                                <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(0,31,63,0.15)" stroke-width="10"/>
+                                <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(26, 26, 46,0.15)" stroke-width="10"/>
                                 <circle class="progress-ring-circle" cx="50" cy="50" r="40" fill="none" stroke="url(#progressGradient)" stroke-width="10" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="163"/>
                             </svg>
                             <div class="absolute inset-0 flex items-center justify-center">
@@ -4559,7 +4559,7 @@ export const patientDashboardPage = (lang: SupportedLanguage = 'en') => {
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>SelectCareOS™ - Personalized Meal Plan</title>
+    <title>Personalized Meal Plan | German Select</title>
     <style>
         body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; color: #1a1a2e; }
         .header { text-align: center; border-bottom: 3px solid #D4A843; padding-bottom: 20px; margin-bottom: 30px; }

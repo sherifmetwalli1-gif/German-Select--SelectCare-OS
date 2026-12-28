@@ -1,0 +1,2 @@
+/** Home-screen icon and app name. The icons are the original emblem on German Navy. No service worker: nothing is kept offline. */
+export const appHead = (app: 'ehr' | 'patient') => `<link rel="manifest" href="/static/app/${app}.webmanifest"><link rel="icon" type="image/png" href="/static/app/icon-192.png"><link rel="apple-touch-icon" href="/static/app/icon-180.png"><meta name="theme-color" content="#1a1a2e">`

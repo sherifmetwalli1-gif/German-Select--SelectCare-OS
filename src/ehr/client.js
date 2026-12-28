@@ -81,7 +81,7 @@
     }
     const askCode = (d) => screen(L('Two-step login'), h('p', {}, L('Enter the 6-digit code from your authenticator app, or one of your recovery codes.')),
       form([['code', L('Code'), { auto: 'one-time-code' }]], L('Continue'), async (x) => { await api('/auth/login', 'POST', { ...d, code: x.code }); await start() }, ''))
-    screen(L('Clinical record'), message ? h('p', { class: 'err' }, message) : null,
+    screen('Global Select EHR', message ? h('p', { class: 'err' }, message) : null,
       form([['email', L('Email'), { type: 'email', auto: 'username' }], ['password', L('Password'), { type: 'password', auto: 'current-password' }]], L('Sign in'), enter, ''))
   }
   async function setUpMfa() {
@@ -122,18 +122,21 @@
     if (active !== 'connect') clearInterval(connectTimer)
     if (live && active !== 'call') { live.view.remove(); live.view.classList.add('mini'); document.body.append(live.view) } // the call goes on while the chart is open
     const nav = (id, label, fn, show = true) => show && h('button', { 'aria-current': active === id ? 'page' : null, onclick: guard(fn) }, label)
-    root.replaceChildren(
-      h('header', { class: 'top' },
-        h('img', { src: '/static/images/brand/german-select-emblem.png', alt: 'German Select' }),
-        h('nav', { class: 'row', 'aria-label': L('Main') },
-          nav('work', L('My work'), worklist, can('clinical:read')), nav('patients', L('Patients'), () => patients(), can('patient:read')), nav('followups', L('Follow-ups'), () => care.page(), can('patient:read')),
-          nav('bookings', L('Calendar'), () => bookings(), can('patient:read')), nav('waitlist', L('Waiting list'), waitlist, can('patient:read')), nav('connect', L('Video'), connect, can('prescribe')),
-          nav('billing', L('Invoices'), () => bills.overview(), can('billing:pay') || can('billing:totals')),
-          nav('texts', L('Text modules'), textModules, can('clinical:write')), nav('recall', L('Batch recall'), recall, can('clinical:read')), nav('exchange', L('Exchange'), exchange, can('hie:read') && !!me.hie),
-          nav('staff', L('Staff'), staffPage, can('staff:manage')), nav('setup', L('Hours and visit types'), () => setup(), can('patient:write')), nav('audit', me.emergenciesToReview ? L`Access log (${me.emergenciesToReview} to review)` : L('Access log'), () => audit(), can('audit:read')), nav('compliance', L('Data protection'), compliance, can('audit:read')), nav('status', L('System'), () => admin.status(), can('staff:manage'))),
-        h('button', { class: 'who', title: L('Change password'), onclick: () => admin.account(start) }, me.name, h('br'), `${nice(me.role)}, ${me.facility}`), langs(),
-        h('button', { onclick: guard(async () => { if (!(await SCRIBE.flush())) return; await api('/auth/logout', 'POST'); leave(); login() }) }, L('Sign out'))),
+    const group = (title, ...links) => links.some(Boolean) && h('div', { class: 'group', role: 'group', 'aria-label': title }, h('span', {}, title), links)
+    const rail = h('header', { class: 'top rail' },
+      h('img', { src: '/static/images/brand/german-select-emblem.png', alt: 'German Select' }), h('span', { class: 'app' }, 'Global Select EHR'),
+      h('button', { class: 'menu', 'aria-expanded': 'false', 'aria-controls': 'menu', onclick: (e) => e.currentTarget.setAttribute('aria-expanded', String(rail.classList.toggle('open'))) }, L('Menu')),
+      h('div', { class: 'inner', id: 'menu' },
+        h('nav', { 'aria-label': L('Main') },
+          group(L('Today'), nav('work', L('My work'), worklist, can('clinical:read')), nav('bookings', L('Calendar'), () => bookings(), can('patient:read')), nav('connect', L('Video'), connect, can('prescribe')), nav('waitlist', L('Waiting list'), waitlist, can('patient:read'))),
+          group(L('Patients and records'), nav('patients', L('Patients'), () => patients(), can('patient:read')), nav('followups', L('Follow-ups'), () => care.page(), can('patient:read')), nav('recall', L('Batch recall'), recall, can('clinical:read')), nav('exchange', L('Exchange'), exchange, can('hie:read') && !!me.hie)),
+          group(L('Practice'), nav('billing', L('Invoices'), () => bills.overview(), can('billing:pay') || can('billing:totals')), nav('texts', L('Text modules'), textModules, can('clinical:write')), nav('setup', L('Hours and visit types'), () => setup(), can('patient:write'))),
+          group(L('Administration'), nav('staff', L('Staff'), staffPage, can('staff:manage')), nav('audit', me.emergenciesToReview ? L`Access log (${me.emergenciesToReview} to review)` : L('Access log'), () => audit(), can('audit:read')), nav('compliance', L('Data protection'), compliance, can('audit:read')), nav('status', L('System'), () => admin.status(), can('staff:manage')))),
+        h('div', { class: 'foot' }, h('button', { class: 'who', title: L('Change password'), onclick: () => admin.account(start) }, me.name, h('br'), `${nice(me.role)}, ${me.facility}`),
+          h('div', { class: 'row' }, langs(), h('button', { onclick: guard(async () => { if (!(await SCRIBE.flush())) return; await api('/auth/logout', 'POST'); leave(); login() }) }, L('Sign out'))))))
+    root.replaceChildren(rail,
       h('main', {}, content))
+    rail.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })
     window.scrollTo(0, 0)
   }
   async function start() {

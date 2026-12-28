@@ -10,8 +10,8 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: { DEFAULT: brand('navy', '#001F3F'), light: brand('navy-light', '#003366') },
-        navy: { DEFAULT: brand('navy', '#001F3F'), light: brand('navy-light', '#003366'), dark: brand('navy-dark', '#001529') },
+        primary: { DEFAULT: brand('navy', '#1A1A2E'), light: brand('navy-light', '#2B2B4A') },
+        navy: { DEFAULT: brand('navy', '#1A1A2E'), light: brand('navy-light', '#2B2B4A'), dark: brand('navy-dark', '#12121F') },
         gold: { DEFAULT: brand('gold', '#C9A227'), light: brand('gold-light', '#E8D5A3'), dark: brand('gold-dark', '#B8922B'), bright: brand('gold-bright', '#E8C158'), warm: brand('gold-warm', '#B8941F'), soft: brand('gold-soft', '#D4AF37') },
         cream: { DEFAULT: brand('cream', '#FAF8F5'), warm: brand('cream-warm', '#FDF8EC'), dark: brand('cream-dark', '#F5F0E8') },
       },

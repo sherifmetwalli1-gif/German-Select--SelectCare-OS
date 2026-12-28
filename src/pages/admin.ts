@@ -17,18 +17,18 @@ export const adminPage = (c: Context) => {
     <script src="/static/vendor/chart.js/chart.umd.min.js"></script>
     <style>
         :root {
-            --navy: #001F3F;
-            --navy-light: #003366;
+            --navy: #1A1A2E;
+            --navy-light: #2B2B4A;
             --gold: #C9A227;
             --gold-light: #E8D5A3;
             --cream: #FAF8F5;
         }
         body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-        .gradient-header { background: linear-gradient(135deg, #001F3F 0%, #003366 100%); }
+        .gradient-header { background: linear-gradient(135deg, #1A1A2E 0%, #2B2B4A 100%); }
         .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); border: 1px solid rgba(201,162,39,0.1); }
         .stat-card { transition: transform 0.2s; }
         .stat-card:hover { transform: translateY(-2px); }
-        .sidebar { background: linear-gradient(180deg, #001F3F 0%, #001530 100%); }
+        .sidebar { background: linear-gradient(180deg, #1A1A2E 0%, #12121F 100%); }
         .menu-item { transition: all 0.2s; }
         .menu-item:hover { background: rgba(201, 162, 39, 0.15); }
         .menu-item.active { background: rgba(201, 162, 39, 0.25); border-left: 3px solid #C9A227; }

@@ -78,3 +78,20 @@ body[data-page=medisense] button[aria-pressed=true]{background:var(--navy);color
 @media print{.letter.bill{font-size:9.5pt;line-height:1.35}.letter.bill img{width:46mm}.bill h2{font-size:13pt;margin:4mm 0 2mm}.bill p{margin:2mm 0}.letter.bill .to{margin:6mm 0}.bill .ends dl{margin-top:6mm}.bill .scroll{overflow:visible}.bill th,.bill td{padding:1mm 1.5mm;border-color:#bbb;color:#000}.bill tr{break-inside:avoid}.bill .from{color:#000}.bill .giro svg{width:30mm}.bill .pay{margin:2mm 0}}
 .viewer{width:min(1200px,96vw);height:94vh;max-width:none;max-height:none;border:0;border-radius:12px;padding:14px}.viewer[open]{display:flex;flex-direction:column;gap:12px}.viewer::backdrop{background:#1a1a2ecc}.viewer .frame{flex:1;min-height:0;width:100%;border:1px solid var(--line);border-radius:8px;overflow:auto;background:#f3f1ec}.viewer .sheet{position:relative;margin:auto}.viewer img{position:absolute;left:50%;top:50%;max-width:none}.item .item{border:0;padding:6px 0 0}
 label[hidden]{display:none}
+/* Staff workspace: navy rail beside the page from 1000px, a bar with a menu below that. */
+.app{font-size:14px;font-weight:600}
+.rail .menu{margin-inline-start:auto;border-color:#ffffff55}.rail .inner{display:none;flex-direction:column;width:100%;gap:14px}.rail.open .inner{display:flex}
+.top.rail nav{order:0;display:grid;gap:14px;overflow:visible}.group{display:grid;gap:2px}.group>span{color:#b9b7cc;font-size:13px;padding:0 12px 2px}
+.rail nav button{text-align:start;border:0;border-inline-start:3px solid transparent;border-radius:0 8px 8px 0;padding:7px 12px}.rail nav button:hover{background:#ffffff14}.rail nav button[aria-current=page]{background:#ffffff1f;border-color:var(--gold);font-weight:600}
+.foot{display:grid;gap:8px;border-top:1px solid #ffffff2e;padding-top:12px}.top .foot .who{margin:0;text-align:start}.foot .lang{margin:0}
+@media (min-width:1000px){#app:has(>.rail){padding-inline-start:236px}
+.rail{position:fixed;inset-block:0;inset-inline-start:0;width:236px;z-index:5;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;padding:16px 14px 12px}.rail>img{width:88px;margin:0 auto 4px}.rail>.app{text-align:center;margin-bottom:10px}.rail .menu{display:none}.rail nav button{min-height:32px;padding-block:4px}.foot .row{flex-wrap:nowrap;justify-content:space-between}.rail .inner{display:flex;flex:1;min-height:0}.rail nav{flex:1;align-content:start;overflow-y:auto!important}
+#app:has(>.rail)>main{width:100%;padding:28px 32px}#app:has(>.rail)~.legal{padding-inline-start:236px}}
+@media print{.rail{display:none!important}#app:has(>.rail),#app:has(>.rail)~.legal{padding:0!important}}
+@media (min-width:900px){.login>div:has(form){display:grid;grid-template-columns:auto 400px;gap:0 72px;align-items:center}.login>div:has(form) img{width:420px;margin:0}.login .center{grid-column:2}}
+/* Patient home */
+.hero{background:var(--navy);color:#fff;padding:36px 20px 64px}.hero>div{max-width:1100px;margin:0 auto;display:grid;gap:36px 72px;align-items:center}.hero img{width:min(420px,100%);height:auto}.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.15;text-wrap:balance}.hero p{font-size:18px;max-width:34em;margin:16px 0 28px;color:#e6e4ee}
+.hero a.button{border-color:#ffffff80;padding:12px 22px}.hero a.gold{background:var(--gold);border-color:var(--gold);color:#1a1a2e;font-weight:700}
+.ways{display:grid;gap:12px 72px;max-width:1100px;margin:28px auto}.ways h2{font-size:20px;margin:0;padding-bottom:12px;border-bottom:2px solid var(--gold)}.ways a{display:grid;gap:2px;padding:14px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.ways a:hover strong{text-decoration:underline}.ways .mute{font-size:15px}[data-page=home] .box{max-width:1100px;margin:0 auto}
+@media (min-width:820px){.hero>div{grid-template-columns:minmax(280px,420px) 1fr}.ways{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.site nav.links{flex-wrap:wrap;column-gap:14px;row-gap:0}.site .lang{margin-inline-start:auto}.site .who{margin-inline-start:auto}}

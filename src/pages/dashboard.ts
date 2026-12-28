@@ -12,7 +12,7 @@ export function dashboardPage(c: Context): string {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enterprise Dashboard | SelectCareOS™</title>
+    <title>Enterprise Dashboard | German Select</title>
     <meta name="description" content="Enterprise analytics dashboard for SelectCareOS medical tourism platform">
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <script src="/static/vendor/chart.js/chart.umd.min.js"></script>
@@ -23,9 +23,9 @@ export function dashboardPage(c: Context): string {
            SelectCareOS™ Brand System - Navy, Gold, Cream
            ═══════════════════════════════════════════════════════════════════ */
         :root {
-            --navy: #001F3F;
-            --navy-light: #003366;
-            --navy-dark: #001530;
+            --navy: #1A1A2E;
+            --navy-light: #2B2B4A;
+            --navy-dark: #12121F;
             --gold: #C9A227;
             --gold-light: #E8D5A3;
             --gold-dark: #B8922B;
@@ -173,7 +173,7 @@ export function dashboardPage(c: Context): string {
             padding: 1.5rem;
             position: relative;
             overflow: hidden;
-            border: 1px solid rgba(0, 31, 63, 0.08);
+            border: 1px solid rgba(26, 26, 46, 0.08);
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
         
@@ -191,7 +191,7 @@ export function dashboardPage(c: Context): string {
         
         .stat-card:hover {
             transform: translateY(-4px);
-            box-shadow: 0 20px 40px rgba(0, 31, 63, 0.12);
+            box-shadow: 0 20px 40px rgba(26, 26, 46, 0.12);
         }
         
         .stat-card:hover::before {
@@ -246,8 +246,8 @@ export function dashboardPage(c: Context): string {
             background: white;
             border-radius: 24px;
             padding: 1.5rem;
-            box-shadow: 0 4px 20px rgba(0, 31, 63, 0.06);
-            border: 1px solid rgba(0, 31, 63, 0.06);
+            box-shadow: 0 4px 20px rgba(26, 26, 46, 0.06);
+            border: 1px solid rgba(26, 26, 46, 0.06);
         }
         
         .chart-header {
@@ -312,12 +312,12 @@ export function dashboardPage(c: Context): string {
             border-radius: 16px;
             margin-bottom: 12px;
             transition: all 0.3s ease;
-            border: 1px solid rgba(0, 31, 63, 0.08);
+            border: 1px solid rgba(26, 26, 46, 0.08);
         }
         
         .doctor-card:hover {
             transform: translateX(8px);
-            box-shadow: 0 8px 24px rgba(0, 31, 63, 0.1);
+            box-shadow: 0 8px 24px rgba(26, 26, 46, 0.1);
             border-color: var(--gold);
         }
         
@@ -1143,8 +1143,8 @@ export function dashboardPage(c: Context): string {
         
         // Navy/Gold color scheme
         const colors = {
-            navy: '#001F3F',
-            navyLight: '#003366',
+            navy: '#1A1A2E',
+            navyLight: '#2B2B4A',
             gold: '#C9A227',
             goldLight: '#E8D5A3',
             blue: '#3B82F6',
@@ -1226,7 +1226,7 @@ export function dashboardPage(c: Context): string {
                     y: {
                         beginAtZero: true,
                         grid: {
-                            color: 'rgba(0, 31, 63, 0.05)',
+                            color: 'rgba(26, 26, 46, 0.05)',
                             drawBorder: false
                         },
                         ticks: {
@@ -1348,7 +1348,7 @@ export function dashboardPage(c: Context): string {
                 particleCount: 100,
                 spread: 70,
                 origin: { y: 0.6 },
-                colors: ['#C9A227', '#001F3F', '#10B981']
+                colors: ['#C9A227', '#1A1A2E', '#10B981']
             });
             
             alert('Exporting dashboard data...');

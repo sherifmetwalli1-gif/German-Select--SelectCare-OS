@@ -8,6 +8,7 @@
  * - Multi-language support
  */
 
+import { siteBar } from './site-bar'
 import { Context } from 'hono'
 
 // Complete German Select Medical Team for Instant Consultations
@@ -248,14 +249,14 @@ export function instantDoctorPage(c: Context): string {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${tr.title} - SelectCareOS™</title>
+    <title>${tr.title} | German Select</title>
     <meta name="description" content="${tr.subtitle}">
     <link rel="stylesheet" href="/static/vendor/inter/inter.css">
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <style>
         :root {
-            --navy: #001F3F;
-            --navy-light: #003366;
+            --navy: #1A1A2E;
+            --navy-light: #2B2B4A;
             --gold: #C9A227;
             --gold-light: #E8D5A3;
             --cream: #F8F6F0;
@@ -276,7 +277,7 @@ export function instantDoctorPage(c: Context): string {
         .border-gold { border-color: var(--gold); }
         
         .gradient-navy {
-            background: linear-gradient(135deg, var(--navy) 0%, #002244 50%, #001530 100%);
+            background: linear-gradient(135deg, var(--navy) 0%, #22223D 50%, #12121F 100%);
         }
         
         .gradient-gold {
@@ -291,7 +292,7 @@ export function instantDoctorPage(c: Context): string {
         }
         
         .glass-dark {
-            background: rgba(0, 31, 63, 0.8);
+            background: rgba(26, 26, 46, 0.8);
             backdrop-filter: blur(10px);
             border: 1px solid rgba(201, 162, 39, 0.2);
         }
@@ -300,12 +301,12 @@ export function instantDoctorPage(c: Context): string {
         .card {
             background: white;
             border-radius: 20px;
-            box-shadow: 0 4px 20px rgba(0, 31, 63, 0.08);
+            box-shadow: 0 4px 20px rgba(26, 26, 46, 0.08);
             transition: all 0.3s ease;
         }
         
         .card:hover {
-            box-shadow: 0 8px 30px rgba(0, 31, 63, 0.15);
+            box-shadow: 0 8px 30px rgba(26, 26, 46, 0.15);
             transform: translateY(-4px);
         }
         
@@ -534,26 +535,7 @@ export function instantDoctorPage(c: Context): string {
     <link rel="stylesheet" href="/static/site.css">
 </head>
 <body class="bg-cream">
-    <!-- Navigation -->
-    <nav class="bg-navy py-4 px-6 sticky top-0 z-50 shadow-lg">
-        <div class="max-w-7xl mx-auto flex items-center justify-between">
-            <a href="/" class="text-white text-xl font-bold">
-                SelectCare<span class="text-gold">OS</span>™
-            </a>
-            <div class="flex items-center gap-4">
-                <!-- Language Selector -->
-                <select id="langSelect" onchange="changeLang(this.value)" class="bg-white/10 text-white border border-white/20 rounded-lg px-3 py-2 text-sm">
-                    <option value="en" ${lang === 'en' ? 'selected' : ''}>🇬🇧 EN</option>
-                    <option value="de" ${lang === 'de' ? 'selected' : ''}>🇩🇪 DE</option>
-                    <option value="ar" ${lang === 'ar' ? 'selected' : ''}>🇸🇦 AR</option>
-                    <option value="fr" ${lang === 'fr' ? 'selected' : ''}>🇫🇷 FR</option>
-                </select>
-                <a href="/booking" class="btn-gold text-sm py-2 px-4">
-                    <i class="fas fa-calendar-check ${isRTL ? 'ml-2' : 'mr-2'}"></i>Book
-                </a>
-            </div>
-        </div>
-    </nav>
+    ${siteBar()}
 
     <main>
         <!-- Hero Section with Live Stats -->
@@ -723,26 +705,6 @@ export function instantDoctorPage(c: Context): string {
         </section>
     </main>
 
-    <!-- Bottom Navigation -->
-    <nav class="bottom-nav">
-        <div class="flex justify-around items-center max-w-md mx-auto">
-            <a href="/" class="nav-item">
-                <i class="fas fa-home"></i>
-            </a>
-            <a href="/services" class="nav-item">
-                <i class="fas fa-concierge-bell"></i>
-            </a>
-            <a href="/instant-doctor" class="nav-item active">
-                <i class="fas fa-video"></i>
-            </a>
-            <a href="/doctors" class="nav-item">
-                <i class="fas fa-user-md"></i>
-            </a>
-            <a href="/" class="nav-item">
-                <i class="fas fa-user"></i>
-            </a>
-        </div>
-    </nav>
 
     <script>
         const LANG = '${['en', 'de', 'ar', 'fr'].includes(lang) ? lang : 'en'}';

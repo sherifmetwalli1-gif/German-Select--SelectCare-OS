@@ -39,9 +39,9 @@ export type ActivePage =
 
 // German Select Brand Colors
 const COLORS = {
-  navy: '#001F3F',
-  navyLight: '#003366',
-  navyDark: '#001530',
+  navy: '#1A1A2E',
+  navyLight: '#2B2B4A',
+  navyDark: '#12121F',
   gold: '#D4A843',
   goldBright: '#E8C158',
   goldLight: '#F5E6C0',
@@ -91,7 +91,7 @@ export const bottomNavStyles = `
     font-weight: 600;
     text-decoration: none;
     border-radius: 24px;
-    box-shadow: 0 2px 8px rgba(0, 31, 63, 0.1), 0 1px 2px rgba(0, 31, 63, 0.06);
+    box-shadow: 0 2px 8px rgba(26, 26, 46, 0.1), 0 1px 2px rgba(26, 26, 46, 0.06);
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     border: 1.5px solid ${COLORS.gold};
     min-height: 40px;
@@ -110,13 +110,13 @@ export const bottomNavStyles = `
 .quick-access-pill:hover,
 .quick-access-pill:focus {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(212, 168, 67, 0.3), 0 2px 4px rgba(0, 31, 63, 0.1);
+    box-shadow: 0 4px 12px rgba(212, 168, 67, 0.3), 0 2px 4px rgba(26, 26, 46, 0.1);
     background: linear-gradient(135deg, ${COLORS.goldLight} 0%, ${COLORS.white} 100%);
 }
 
 .quick-access-pill:active {
     transform: scale(0.97);
-    box-shadow: 0 1px 4px rgba(0, 31, 63, 0.1);
+    box-shadow: 0 1px 4px rgba(26, 26, 46, 0.1);
 }
 
 .quick-access-pill.highlight {
@@ -149,10 +149,10 @@ export const bottomNavStyles = `
     left: 0;
     right: 0;
     background: ${COLORS.white};
-    border-top: 1px solid rgba(0, 31, 63, 0.06);
+    border-top: 1px solid rgba(26, 26, 46, 0.06);
     padding: 4px 0 max(6px, env(safe-area-inset-bottom));
     z-index: 1000;
-    box-shadow: 0 -2px 16px rgba(0, 31, 63, 0.06);
+    box-shadow: 0 -2px 16px rgba(26, 26, 46, 0.06);
 }
 
 .unified-nav-container {
@@ -484,7 +484,7 @@ main {
         background: linear-gradient(90deg, ${COLORS.navy} 0%, ${COLORS.navyLight} 100%);
         border-top: none;
         padding: 8px 0 max(10px, env(safe-area-inset-bottom));
-        box-shadow: 0 -4px 24px rgba(0, 31, 63, 0.12);
+        box-shadow: 0 -4px 24px rgba(26, 26, 46, 0.12);
     }
     
     .unified-nav-container {

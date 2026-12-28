@@ -9,6 +9,7 @@
  * - Booking integration
  */
 
+import { siteBar } from './site-bar'
 import { Context } from 'hono'
 
 export function retreatsHotelsPage(c: Context): string {
@@ -19,13 +20,13 @@ export function retreatsHotelsPage(c: Context): string {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Medical Retreats & Hotels - SelectCareOS™</title>
+    <title>Medical Retreats & Hotels | German Select</title>
     <link rel="stylesheet" href="/static/vendor/inter/inter.css">
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <style>
         :root {
-            --navy: #001F3F;
-            --navy-light: #003366;
+            --navy: #1A1A2E;
+            --navy-light: #2B2B4A;
             --gold: #C9A227;
             --gold-soft: #D4AF37;
             --gold-light: #F5E6C8;
@@ -256,17 +257,10 @@ export function retreatsHotelsPage(c: Context): string {
     <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
+    ${siteBar('/retreats')}
     <!-- Header -->
     <header class="german-gradient px-4 pt-12 pb-8">
         <div class="max-w-7xl mx-auto">
-            <div class="flex justify-between items-center mb-6">
-                <a href="/" class="text-xl font-bold text-white">
-                    SelectCare<span class="text-gold-soft">OS</span>™
-                </a>
-                <a href="/booking" class="bg-white/10 backdrop-blur text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-white/20 transition">
-                    <i class="fas fa-calendar-plus mr-2"></i>Book Now
-                </a>
-            </div>
             
             <h1 class="text-3xl font-bold text-white mb-2">
                 <i class="fas fa-spa mr-3" style="color: var(--gold-soft)"></i>
@@ -380,32 +374,6 @@ export function retreatsHotelsPage(c: Context): string {
         <i class="fas fa-phone-alt"></i>
     </a>
     
-    <!-- Bottom Navigation -->
-    <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
-        <div class="bottom-nav-container">
-            <a href="/" class="nav-item" aria-label="Home">
-                <i class="fas fa-home"></i>
-                <span>Home</span>
-            </a>
-            <a href="/medisense" class="nav-item" aria-label="MediSense">
-                <i class="fas fa-brain"></i>
-                <span>MediSense</span>
-            </a>
-            <a href="/instant-connect" class="nav-item connect-btn" aria-label="Instant Connect">
-                <span class="live-dot"></span>
-                <i class="fas fa-video"></i>
-                <span>Connect</span>
-            </a>
-            <a href="/doctors" class="nav-item" aria-label="Doctors">
-                <i class="fas fa-user-md"></i>
-                <span>Doctors</span>
-            </a>
-            <a href="/" class="nav-item" aria-label="My Profile">
-                <i class="fas fa-user"></i>
-                <span>Profile</span>
-            </a>
-        </div>
-    </nav>
     
     <script>
         let retreatsData = [];
@@ -467,7 +435,7 @@ export function retreatsHotelsPage(c: Context): string {
             grid.innerHTML = retreats.map(retreat => \`
                 <div class="card overflow-hidden cursor-pointer" onclick="showRetreatDetail('\${retreat.id}')">
                     <div class="h-48 bg-gradient-to-br from-navy/20 to-gold/20 relative">
-                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-spa text-6xl" style="color:rgba(201,162,39,.4)"></i></div>
+                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#1A1A2E,#2B2B4A)" aria-hidden="true"><i class="fas fa-spa text-6xl" style="color:rgba(201,162,39,.4)"></i></div>
                         <div class="absolute top-4 left-4">
                             <span class="category-pill category-\${retreat.category}">\${formatCategory(retreat.category)}</span>
                         </div>
@@ -530,7 +498,7 @@ export function retreatsHotelsPage(c: Context): string {
             grid.innerHTML = hotels.map(hotel => \`
                 <div class="card overflow-hidden cursor-pointer" onclick="showHotelDetail('\${hotel.id}')">
                     <div class="h-48 bg-gradient-to-br from-navy/20 to-gold/20 relative">
-                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-hotel text-6xl" style="color:rgba(201,162,39,.4)"></i></div>
+                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#1A1A2E,#2B2B4A)" aria-hidden="true"><i class="fas fa-hotel text-6xl" style="color:rgba(201,162,39,.4)"></i></div>
                         <div class="absolute top-4 left-4">
                             <span class="category-pill hotel-category-\${hotel.category}">\${formatCategory(hotel.category)}</span>
                         </div>
@@ -648,7 +616,7 @@ export function retreatsHotelsPage(c: Context): string {
             content.innerHTML = \`
                 <div class="relative">
                     <div class="h-64 bg-gradient-to-br from-navy to-navy-light relative">
-                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-spa text-6xl" style="color:rgba(201,162,39,.4)"></i></div>
+                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#1A1A2E,#2B2B4A)" aria-hidden="true"><i class="fas fa-spa text-6xl" style="color:rgba(201,162,39,.4)"></i></div>
                         <div class="absolute inset-0 bg-gradient-to-t from-navy/80 to-transparent"></div>
                         <button onclick="closeModal('retreat-modal')" class="absolute top-4 right-4 w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center text-white hover:bg-white/30 transition">
                             <i class="fas fa-times"></i>
@@ -741,7 +709,7 @@ export function retreatsHotelsPage(c: Context): string {
             content.innerHTML = \`
                 <div class="relative">
                     <div class="h-64 bg-gradient-to-br from-navy to-navy-light relative">
-                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-hotel text-6xl" style="color:rgba(201,162,39,.4)"></i></div>
+                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#1A1A2E,#2B2B4A)" aria-hidden="true"><i class="fas fa-hotel text-6xl" style="color:rgba(201,162,39,.4)"></i></div>
                         <div class="absolute inset-0 bg-gradient-to-t from-navy/80 to-transparent"></div>
                         <button onclick="closeModal('hotel-modal')" class="absolute top-4 right-4 w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center text-white hover:bg-white/30 transition">
                             <i class="fas fa-times"></i>

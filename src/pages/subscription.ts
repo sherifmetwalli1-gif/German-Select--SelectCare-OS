@@ -2,6 +2,7 @@
  * SelectCareOS™ Premium Subscription Tiers
  * Prices and contents of the plans
  */
+import { siteBar } from './site-bar'
 
 export const SUBSCRIPTION_TIERS = {
   free: {
@@ -159,13 +160,13 @@ export const subscriptionPage = () => `
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Premium Plans - SelectCareOS™</title>
+    <title>Premium Plans | German Select</title>
     <link rel="stylesheet" href="/static/vendor/inter/inter.css">
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <style>
         :root {
-            --navy: #001F3F;
-            --navy-light: #003366;
+            --navy: #1A1A2E;
+            --navy-light: #2B2B4A;
             --gold: #C9A227;
             --gold-light: #E8D5A3;
             --cream: #F8F6F0;
@@ -176,8 +177,8 @@ export const subscriptionPage = () => `
         .text-navy { color: var(--navy); }
         .text-gold { color: var(--gold); }
         .gradient-navy { background: linear-gradient(180deg, var(--navy) 0%, var(--navy-light) 100%); }
-        .card { background: white; border-radius: 20px; box-shadow: 0 10px 40px rgba(0, 31, 63, 0.1); transition: all 0.3s; }
-        .card:hover { transform: translateY(-8px); box-shadow: 0 20px 60px rgba(0, 31, 63, 0.15); }
+        .card { background: white; border-radius: 20px; box-shadow: 0 10px 40px rgba(26, 26, 46, 0.1); transition: all 0.3s; }
+        .card:hover { transform: translateY(-8px); box-shadow: 0 20px 60px rgba(26, 26, 46, 0.15); }
         .card-popular { border: 3px solid var(--gold); position: relative; }
         .card-popular::before { content: 'RECOMMENDED'; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: var(--gold); color: var(--navy); padding: 4px 20px; border-radius: 20px; font-size: 11px; font-weight: 700; }
         .btn-gold { background: var(--gold); color: var(--navy); padding: 14px 32px; border-radius: 12px; font-weight: 600; transition: all 0.2s; }
@@ -219,6 +220,7 @@ export const subscriptionPage = () => `
     <link rel="stylesheet" href="/static/site.css">
 </head>
 <body class="min-h-screen">
+    ${siteBar()}
     <!-- Header -->
     <header class="gradient-navy px-6 pt-16 pb-24 text-center">
         <a href="/" class="text-gold mb-6 inline-block"><i class="fas fa-arrow-left mr-2"></i>Back to Dashboard</a>
@@ -407,31 +409,6 @@ export const subscriptionPage = () => `
         }
     </script>
     
-    <!-- Bottom Navigation -->
-    <nav class="bottom-nav">
-        <div class="flex justify-around items-center max-w-md mx-auto">
-            <a href="/" class="nav-item">
-                <i class="fas fa-home"></i>
-                <span>Home</span>
-            </a>
-            <a href="/wellness" class="nav-item">
-                <i class="fas fa-heart"></i>
-                <span>Wellness</span>
-            </a>
-            <a href="/subscription" class="nav-item active">
-                <i class="fas fa-crown"></i>
-                <span>Plans</span>
-            </a>
-            <a href="/marketplace" class="nav-item">
-                <i class="fas fa-store"></i>
-                <span>Shop</span>
-            </a>
-            <a href="/" class="nav-item">
-                <i class="fas fa-user"></i>
-                <span>Profile</span>
-            </a>
-        </div>
-    </nav>
 </body>
 </html>
 `;

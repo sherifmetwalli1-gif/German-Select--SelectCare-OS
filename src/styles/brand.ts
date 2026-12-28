@@ -14,9 +14,9 @@
 
 export const BRAND_COLORS = {
   // Primary Navy Palette
-  navy: '#001F3F',
-  navyLight: '#003366',
-  navyDark: '#001529',
+  navy: '#1A1A2E',
+  navyLight: '#2B2B4A',
+  navyDark: '#12121F',
   
   // Premium Gold Palette
   gold: '#D4A843',
@@ -78,9 +78,9 @@ export const UNIFIED_CSS = `
     /* ─────────────────────────────────────────────────────────────────────────
        COLOR TOKENS
        ───────────────────────────────────────────────────────────────────────── */
-    --navy: #001F3F;
-    --navy-light: #003366;
-    --navy-dark: #001529;
+    --navy: #1A1A2E;
+    --navy-light: #2B2B4A;
+    --navy-dark: #12121F;
     --gold: #D4A843;
     --gold-bright: #E8C158;
     --gold-light: #F5E6C0;
@@ -103,11 +103,11 @@ export const UNIFIED_CSS = `
     /* ─────────────────────────────────────────────────────────────────────────
        SHADOW SYSTEM - Visual Depth Layers
        ───────────────────────────────────────────────────────────────────────── */
-    --shadow-xs: 0 1px 2px rgba(0, 31, 63, 0.04);
-    --shadow-sm: 0 2px 8px rgba(0, 31, 63, 0.06);
-    --shadow-md: 0 4px 16px rgba(0, 31, 63, 0.08);
-    --shadow-lg: 0 8px 32px rgba(0, 31, 63, 0.12);
-    --shadow-xl: 0 16px 48px rgba(0, 31, 63, 0.16);
+    --shadow-xs: 0 1px 2px rgba(26, 26, 46, 0.04);
+    --shadow-sm: 0 2px 8px rgba(26, 26, 46, 0.06);
+    --shadow-md: 0 4px 16px rgba(26, 26, 46, 0.08);
+    --shadow-lg: 0 8px 32px rgba(26, 26, 46, 0.12);
+    --shadow-xl: 0 16px 48px rgba(26, 26, 46, 0.16);
     --shadow-glow: 0 0 24px rgba(212, 168, 67, 0.25);
     --shadow-gold: 0 8px 24px rgba(212, 168, 67, 0.35);
     
@@ -209,9 +209,9 @@ export const UNIFIED_CSS = `
   .gradient-mesh {
     background: 
       radial-gradient(at 40% 20%, rgba(212, 168, 67, 0.12) 0px, transparent 50%),
-      radial-gradient(at 80% 0%, rgba(0, 51, 102, 0.08) 0px, transparent 50%),
+      radial-gradient(at 80% 0%, rgba(43, 43, 74, 0.08) 0px, transparent 50%),
       radial-gradient(at 0% 50%, rgba(212, 168, 67, 0.08) 0px, transparent 50%),
-      radial-gradient(at 80% 50%, rgba(0, 31, 63, 0.06) 0px, transparent 50%),
+      radial-gradient(at 80% 50%, rgba(26, 26, 46, 0.06) 0px, transparent 50%),
       radial-gradient(at 0% 100%, rgba(212, 168, 67, 0.1) 0px, transparent 50%);
   }
 
@@ -227,7 +227,7 @@ export const UNIFIED_CSS = `
   }
   
   .glass-dark {
-    background: rgba(0, 31, 63, 0.85);
+    background: rgba(26, 26, 46, 0.85);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border: 1px solid rgba(212, 168, 67, 0.2);
@@ -389,7 +389,7 @@ export const UNIFIED_CSS = `
     justify-content: space-between;
     margin-bottom: var(--spacing-lg);
     padding-bottom: var(--spacing-md);
-    border-bottom: 2px solid rgba(0, 31, 63, 0.06);
+    border-bottom: 2px solid rgba(26, 26, 46, 0.06);
     position: relative;
   }
   
@@ -544,7 +544,7 @@ export const UNIFIED_CSS = `
     border-image: linear-gradient(90deg, transparent 10%, var(--gold) 50%, transparent 90%) 1;
     padding: 10px 0 max(14px, env(safe-area-inset-bottom));
     z-index: 1000;
-    box-shadow: 0 -4px 20px rgba(0, 31, 63, 0.08), 0 -1px 4px rgba(212, 168, 67, 0.1);
+    box-shadow: 0 -4px 20px rgba(26, 26, 46, 0.08), 0 -1px 4px rgba(212, 168, 67, 0.1);
   }
   
   .bottom-nav-container {
@@ -637,7 +637,7 @@ export const UNIFIED_CSS = `
       border-top: none;
       border-image: none;
       padding: 12px 0;
-      box-shadow: 0 -4px 30px rgba(0, 31, 63, 0.15);
+      box-shadow: 0 -4px 30px rgba(26, 26, 46, 0.15);
     }
     
     .bottom-nav-container {
@@ -822,7 +822,7 @@ export const UNIFIED_CSS = `
 export const BRAND_HEAD = `
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#001F3F">
+  <meta name="theme-color" content="#1A1A2E">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="/static/vendor/inter/inter.css">

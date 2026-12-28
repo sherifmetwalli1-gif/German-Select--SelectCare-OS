@@ -3,6 +3,7 @@
  * Commission-Based Partner Monetization
  */
 
+import { siteBar } from './site-bar'
 import { bottomNavStyles, getUnifiedBottomNav } from '../components/bottom-nav'
 
 export const MARKETPLACE_PRODUCTS = {
@@ -30,12 +31,12 @@ export const marketplacePage = () => `
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Health Marketplace - SelectCareOS™</title>
+    <title>Health Marketplace | German Select</title>
     <link rel="stylesheet" href="/static/vendor/inter/inter.css">
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <style>
         :root {
-            --navy: #001F3F;
+            --navy: #1A1A2E;
             --gold: #C9A227;
             --cream: #F8F6F0;
         }
@@ -44,13 +45,14 @@ export const marketplacePage = () => `
         .bg-gold { background-color: var(--gold); }
         .text-navy { color: var(--navy); }
         .text-gold { color: var(--gold); }
-        .card { background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 31, 63, 0.08); overflow: hidden; }
+        .card { background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(26, 26, 46, 0.08); overflow: hidden; }
         .product-card:hover { transform: translateY(-4px); transition: transform 0.2s; }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
     </style>
     <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
+    ${siteBar()}
     <!-- Header -->
     <header class="bg-navy px-5 pt-12 pb-6">
         <div class="flex justify-between items-center mb-4">

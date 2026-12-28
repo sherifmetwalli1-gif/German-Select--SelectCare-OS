@@ -15,6 +15,7 @@
  * Updated: Unified branding with UNIFIED_CSS from brand.ts
  */
 
+import { siteBar } from './site-bar'
 import { UNIFIED_CSS, BRAND_HEAD, getUnifiedBottomNav } from '../styles/brand'
 
 // Static data for services page - Market-researched pricing (2025)
@@ -373,14 +374,14 @@ export const servicesPage = () => `<!DOCTYPE html>
 <html lang="en">
 <head>
     ${BRAND_HEAD}
-    <title>Our Services - SelectCareOS™ | German Select Medical Tourism</title>
+    <title>Our Services | German Select</title>
     <meta name="description" content="German-quality healthcare in Egypt. German trained surgeons, Red Sea recovery, complete digital guidance. Save up to 70% compared to German hospitals.">
     <style>
         ${UNIFIED_CSS}
         
         /* Page-specific hero enhancement */
         .gradient-hero {
-            background: linear-gradient(135deg, var(--navy) 0%, #0A2E4F 40%, var(--navy) 100%);
+            background: linear-gradient(135deg, var(--navy) 0%, #2B2B4A 40%, var(--navy) 100%);
             position: relative;
             overflow: hidden;
         }
@@ -602,24 +603,7 @@ export const servicesPage = () => `<!DOCTYPE html>
     <link rel="stylesheet" href="/static/site.css">
 </head>
 <body class="bg-cream">
-    <!-- Navigation -->
-    <nav class="bg-navy py-4 px-6 sticky top-0 z-50 shadow-lg">
-        <div class="max-w-7xl mx-auto flex items-center justify-between">
-            <a href="/" class="text-white text-xl font-bold">
-                SelectCare<span class="text-gold">OS</span>™
-            </a>
-            <div class="hidden md:flex items-center space-x-6">
-                <a href="/" class="text-white/80 hover:text-white transition">Home</a>
-                <a href="/services" class="text-gold font-semibold">Services</a>
-                <a href="/packages" class="text-white/80 hover:text-white transition">Packages</a>
-                <a href="/doctors" class="text-white/80 hover:text-white transition">Doctors</a>
-                <a href="/booking" class="btn-gold text-sm py-2 px-4">Book Consultation</a>
-            </div>
-            <button id="mobile-menu-btn" class="md:hidden text-white text-xl" onclick="toggleMobileMenu()">
-                <i class="fas fa-bars"></i>
-            </button>
-        </div>
-    </nav>
+    ${siteBar('/services')}
     
     <!-- Mobile Menu -->
     <div id="mobile-menu" class="mobile-menu">
@@ -689,8 +673,7 @@ export const servicesPage = () => `<!DOCTYPE html>
                 <div class="lg:w-1/2">
                     <!-- Hero Image/Video placeholder -->
                     <div class="relative">
-                        <div class="bg-gradient-to-br from-blue-400 to-blue-600 rounded-2xl aspect-video flex items-center justify-center overflow-hidden shadow-2xl">
-                            <div class="absolute inset-0 bg-gradient-to-br from-cyan-400/30 to-blue-600/50"></div>
+                        <div class="bg-navy border border-white/10 rounded-2xl aspect-video flex items-center justify-center overflow-hidden shadow-2xl">
                             <div class="relative z-10 text-center p-8">
                                 <i class="fas fa-umbrella-beach text-white text-6xl mb-4 opacity-80"></i>
                                 <p class="text-white font-semibold">Recovery at the Red Sea</p>
@@ -1347,9 +1330,7 @@ export const servicesPage = () => `<!DOCTYPE html>
         <div class="max-w-7xl mx-auto">
             <div class="grid md:grid-cols-4 gap-8 mb-8">
                 <div>
-                    <h3 class="text-white font-bold text-lg mb-4">
-                        SelectCare<span class="text-gold">OS</span>™
-                    </h3>
+                    <img src="/static/images/brand/german-select-logo.png" alt="German Select" width="1000" height="410" style="width:240px;height:auto;margin-bottom:16px">
                     <p class="text-white/60 text-sm">
                         German Medical Excellence, Egyptian Hospitality, Red Sea Recovery.
                     </p>

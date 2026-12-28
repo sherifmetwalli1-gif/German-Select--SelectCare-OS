@@ -2,6 +2,7 @@
  * Doctor Profile Page - SelectCareOS™ Premium Design
  * Individual doctor detail view with booking capability
  */
+import { siteBar } from './site-bar'
 
 export function doctorProfilePage(doctorId: string): string {
   return `<!DOCTYPE html>
@@ -9,16 +10,16 @@ export function doctorProfilePage(doctorId: string): string {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doctor Profile - SelectCareOS™</title>
+    <title>Doctor Profile | German Select</title>
     <link rel="stylesheet" href="/static/vendor/inter/inter.css">
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <style>
         :root {
             /* SelectCareOS™ Brand Colors */
-            --navy: #001F3F;
-            --navy-light: #003366;
-            --primary: #001F3F;
-            --primary-light: #003366;
+            --navy: #1A1A2E;
+            --navy-light: #2B2B4A;
+            --primary: #1A1A2E;
+            --primary-light: #2B2B4A;
             --gold: #C9A227;
             --gold-light: #E8D5A3;
             --coral: #FF6B35;
@@ -41,25 +42,25 @@ export function doctorProfilePage(doctorId: string): string {
         
         /* Hero Background */
         .hero-bg { 
-            background: linear-gradient(135deg, rgba(0,31,63,0.95), rgba(0,51,102,0.90)), #001F3F;
+            background: linear-gradient(135deg, rgba(26, 26, 46,0.95), rgba(43, 43, 74,0.90)), #1A1A2E;
             background-size: cover;
             background-position: center;
         }
         
         /* Gradients */
-        .gradient-primary { background: linear-gradient(135deg, #001F3F 0%, #003366 100%); }
+        .gradient-primary { background: linear-gradient(135deg, #1A1A2E 0%, #2B2B4A 100%); }
         .gradient-gold { background: linear-gradient(135deg, #C9A227 0%, #E8D5A3 100%); }
         .gradient-coral { background: linear-gradient(135deg, #FF6B35 0%, #F77F00 100%); }
         .gradient-success { background: linear-gradient(135deg, #06D6A0 0%, #2D6A4F 100%); }
         
         /* Badges */
         .badge-german {
-            background: linear-gradient(135deg, #001F3F 0%, #003366 100%);
-            box-shadow: 0 4px 12px rgba(0,51,102,0.3);
+            background: linear-gradient(135deg, #1A1A2E 0%, #2B2B4A 100%);
+            box-shadow: 0 4px 12px rgba(43, 43, 74,0.3);
         }
         .badge-premium {
             background: linear-gradient(135deg, #C9A227 0%, #E8D5A3 100%);
-            color: #001F3F;
+            color: #1A1A2E;
             box-shadow: 0 6px 16px rgba(212,175,55,0.4);
         }
         .badge-verified {
@@ -89,14 +90,14 @@ export function doctorProfilePage(doctorId: string): string {
         
         /* Buttons */
         .btn-primary {
-            background: linear-gradient(135deg, #001F3F 0%, #003366 100%);
+            background: linear-gradient(135deg, #1A1A2E 0%, #2B2B4A 100%);
             color: white;
             font-weight: 600;
             transition: all 0.3s ease;
         }
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 24px rgba(0,51,102,0.35);
+            box-shadow: 0 12px 24px rgba(43, 43, 74,0.35);
         }
         
         .btn-gold {
@@ -108,7 +109,7 @@ export function doctorProfilePage(doctorId: string): string {
         }
         .btn-gold:hover {
             background: linear-gradient(135deg, #E8D5A3 0%, #C9A227 100%);
-            color: #001F3F;
+            color: #1A1A2E;
             transform: translateY(-2px) scale(1.02);
             box-shadow: 0 16px 32px rgba(201,162,39,0.5);
         }
@@ -234,32 +235,7 @@ export function doctorProfilePage(doctorId: string): string {
     <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="bg-white shadow-sm sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="flex justify-between items-center h-16">
-                <div class="flex items-center gap-4">
-                    <a href="/doctors" class="text-gray-500 hover:text-primary transition">
-                        <i class="fas fa-arrow-left text-xl"></i>
-                    </a>
-                    <a href="/" class="flex items-center space-x-3">
-                        <div class="w-10 h-10 gradient-gold rounded-xl flex items-center justify-center shadow-md">
-                            <i class="fas fa-plus text-white text-lg"></i>
-                        </div>
-                        <span class="text-xl font-bold text-gray-800 hidden sm:block">SelectCare<span class="text-gold">OS</span>™</span>
-                    </a>
-                </div>
-                <div class="flex items-center gap-3">
-                    <button class="p-2 text-gray-500 hover:text-primary transition" onclick="shareDoctor()">
-                        <i class="fas fa-share-alt text-xl"></i>
-                    </button>
-                    <button class="p-2 text-gray-500 hover:text-red-500 transition" onclick="toggleFavorite()">
-                        <i class="far fa-heart text-xl" id="favorite-icon"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </nav>
+    ${siteBar('/doctors')}
 
     <!-- Doctor Profile Content -->
     <div id="doctor-profile">

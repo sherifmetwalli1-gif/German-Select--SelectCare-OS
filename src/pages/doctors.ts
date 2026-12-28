@@ -2,6 +2,7 @@
  * Doctors Page - SelectCareOS™ Premium Design
  * Unified branding with patient dashboard and health calculators
  */
+import { siteBar } from './site-bar'
 import { Context } from 'hono'
 import { UNIFIED_CSS, BRAND_HEAD } from '../styles/brand'
 
@@ -10,7 +11,7 @@ export function doctorsPage(c: Context): string {
 <html lang="en">
 <head>
     ${BRAND_HEAD}
-    <title>Our Medical Specialists - SelectCareOS™</title>
+    <title>Our Medical Specialists | German Select</title>
     <style>
         ${UNIFIED_CSS}
         
@@ -38,20 +39,20 @@ export function doctorsPage(c: Context): string {
         
         /* Hero Background */
         .hero-bg { 
-            background: linear-gradient(135deg, rgba(30,58,95,0.92), rgba(74,144,164,0.85)), #001F3F;
+            background: linear-gradient(135deg, rgba(30,58,95,0.92), rgba(74,144,164,0.85)), #1A1A2E;
             background-size: cover;
             background-position: center;
         }
         
         /* Gradients */
-        .gradient-primary { background: linear-gradient(135deg, #001F3F 0%, #003366 100%); }
+        .gradient-primary { background: linear-gradient(135deg, #1A1A2E 0%, #2B2B4A 100%); }
         .gradient-gold { background: linear-gradient(135deg, #C9A227 0%, #E8D5A3 100%); }
         .gradient-coral { background: linear-gradient(135deg, #FF6B35 0%, #F77F00 100%); }
         .gradient-success { background: linear-gradient(135deg, #06D6A0 0%, #2D6A4F 100%); }
         
         /* Badges */
         .badge-german {
-            background: linear-gradient(135deg, #001F3F 0%, #0066CC 100%);
+            background: linear-gradient(135deg, #1A1A2E 0%, #2B2B4A 100%);
             box-shadow: 0 4px 12px rgba(0,102,204,0.3);
         }
         .badge-medical {
@@ -60,7 +61,7 @@ export function doctorsPage(c: Context): string {
         }
         .badge-premium {
             background: linear-gradient(135deg, #C9A227 0%, #E8D5A3 100%);
-            color: #001530;
+            color: #12121F;
             box-shadow: 0 6px 16px rgba(212,175,55,0.4);
         }
         
@@ -94,13 +95,13 @@ export function doctorsPage(c: Context): string {
         
         /* Buttons */
         .btn-primary {
-            background: linear-gradient(135deg, #001F3F 0%, #0066CC 100%);
+            background: linear-gradient(135deg, #1A1A2E 0%, #2B2B4A 100%);
             color: white;
             font-weight: 600;
             transition: all 0.3s ease;
         }
         .btn-primary:hover {
-            background: linear-gradient(135deg, #001530 0%, #0066CC 100%);
+            background: linear-gradient(135deg, #12121F 0%, #2B2B4A 100%);
             transform: translateY(-2px);
             box-shadow: 0 12px 24px rgba(0,102,204,0.35);
         }
@@ -114,7 +115,7 @@ export function doctorsPage(c: Context): string {
         }
         .btn-gold:hover {
             background: linear-gradient(135deg, #E8D5A3 0%, #C9A227 100%);
-            color: #001530;
+            color: #12121F;
             transform: translateY(-2px) scale(1.02);
             box-shadow: 0 16px 32px rgba(212,175,55,0.5);
         }
@@ -327,31 +328,7 @@ export function doctorsPage(c: Context): string {
     <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="bg-white shadow-sm sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="flex justify-between items-center h-16">
-                <a href="/" class="flex items-center space-x-3">
-                    <div class="w-10 h-10 gradient-gold rounded-xl flex items-center justify-center shadow-md">
-                        <i class="fas fa-plus text-white text-lg"></i>
-                    </div>
-                    <span class="text-xl font-bold text-gray-800">SelectCare<span class="text-gold">OS</span>™</span>
-                </a>
-                <div class="hidden md:flex items-center space-x-6">
-                    <a href="/" class="text-gray-600 hover:text-primary transition">Home</a>
-                    <a href="/services" class="text-gray-600 hover:text-primary transition">Services</a>
-                    <a href="/doctors" class="text-primary font-semibold">Doctors</a>
-                    <a href="/booking" class="text-gray-600 hover:text-primary transition">Book Now</a>
-                    <a href="/account" class="btn-coral text-white px-5 py-2 rounded-lg text-sm">
-                        <i class="fas fa-user-md mr-2"></i>Patient Portal
-                    </a>
-                </div>
-                <button class="md:hidden text-gray-600 p-2">
-                    <i class="fas fa-bars text-xl"></i>
-                </button>
-            </div>
-        </div>
-    </nav>
+    ${siteBar('/doctors')}
 
     <!-- Hero Section -->
     <section class="hero-bg text-white py-20">
@@ -442,12 +419,7 @@ export function doctorsPage(c: Context): string {
         <div class="max-w-7xl mx-auto px-4">
             <div class="grid md:grid-cols-4 gap-8 mb-8">
                 <div>
-                    <div class="flex items-center space-x-3 mb-4">
-                        <div class="w-10 h-10 gradient-gold rounded-xl flex items-center justify-center">
-                            <i class="fas fa-plus text-white"></i>
-                        </div>
-                        <span class="text-xl font-bold">SelectCareOS™</span>
-                    </div>
+                    <img src="/static/images/brand/german-select-logo.png" alt="German Select" width="1000" height="410" style="width:240px;height:auto;margin-bottom:16px">
                     <p class="text-white/70 text-sm">German medical excellence with Red Sea recovery. Your health transformation journey starts here.</p>
                 </div>
                 <div>
@@ -637,32 +609,6 @@ export function doctorsPage(c: Context): string {
         <i class="fas fa-phone-alt"></i>
     </a>
     
-    <!-- Bottom Navigation - Healthcare-First (Option A) -->
-    <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
-        <div class="bottom-nav-container">
-            <a href="/" class="nav-item" aria-label="Home">
-                <i class="fas fa-home"></i>
-                <span>Home</span>
-            </a>
-            <a href="/medisense" class="nav-item" aria-label="MediSense">
-                <i class="fas fa-brain"></i>
-                <span>MediSense</span>
-            </a>
-            <a href="/instant-connect" class="nav-item connect-btn" aria-label="Instant Connect">
-                <span class="live-dot"></span>
-                <i class="fas fa-video"></i>
-                <span>Connect</span>
-            </a>
-            <a href="/doctors" class="nav-item active" aria-label="Doctors">
-                <i class="fas fa-user-md"></i>
-                <span>Doctors</span>
-            </a>
-            <a href="/" class="nav-item" aria-label="My Profile">
-                <i class="fas fa-user"></i>
-                <span>Profile</span>
-            </a>
-        </div>
-    </nav>
 </body>
 </html>`
 }

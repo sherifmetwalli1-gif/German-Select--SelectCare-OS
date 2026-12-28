@@ -4,6 +4,7 @@
  * Enhanced with German Select medical tourism specific tools
  */
 
+import { siteBar } from './site-bar'
 import { Hono } from 'hono'
 
 const calculatorsRouter = new Hono()
@@ -363,7 +364,7 @@ const getCalculatorsPage = () => {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Health Calculators | SelectCareOS™</title>
+    <title>Health Calculators | German Select</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="/static/vendor/inter/inter.css">
@@ -371,9 +372,9 @@ const getCalculatorsPage = () => {
     <script src="/static/vendor/canvas-confetti/confetti.browser.js"></script>
     <style>
         :root {
-            --navy: #001F3F;
-            --navy-light: #003366;
-            --navy-dark: #001529;
+            --navy: #1A1A2E;
+            --navy-light: #2B2B4A;
+            --navy-dark: #12121F;
             --gold: #D4A843;
             --gold-bright: #E8C158;
             --gold-light: #F5E6C0;
@@ -390,10 +391,10 @@ const getCalculatorsPage = () => {
             --spacing-2xl: 48px;
             --spacing-3xl: 64px;
             /* UX Enhancement: Visual depth layers */
-            --shadow-sm: 0 2px 8px rgba(0, 31, 63, 0.06);
-            --shadow-md: 0 4px 16px rgba(0, 31, 63, 0.08);
-            --shadow-lg: 0 8px 32px rgba(0, 31, 63, 0.12);
-            --shadow-xl: 0 16px 48px rgba(0, 31, 63, 0.16);
+            --shadow-sm: 0 2px 8px rgba(26, 26, 46, 0.06);
+            --shadow-md: 0 4px 16px rgba(26, 26, 46, 0.08);
+            --shadow-lg: 0 8px 32px rgba(26, 26, 46, 0.12);
+            --shadow-xl: 0 16px 48px rgba(26, 26, 46, 0.16);
             --shadow-glow: 0 0 24px rgba(212, 168, 67, 0.25);
             /* UX Enhancement: Transition presets */
             --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
@@ -456,18 +457,18 @@ const getCalculatorsPage = () => {
         }
         
         /* Modern Gradient Backgrounds */
-        .gradient-navy { background: linear-gradient(135deg, #001F3F 0%, #003366 50%, #001F3F 100%); }
+        .gradient-navy { background: linear-gradient(135deg, #1A1A2E 0%, #2B2B4A 50%, #1A1A2E 100%); }
         .gradient-gold { background: linear-gradient(135deg, #D4A843 0%, #D4AF37 50%, #E5C04B 100%); }
         .gradient-mesh {
             background: 
                 radial-gradient(at 40% 20%, rgba(212, 168, 67, 0.15) 0px, transparent 50%),
-                radial-gradient(at 80% 0%, rgba(0, 51, 102, 0.1) 0px, transparent 50%),
+                radial-gradient(at 80% 0%, rgba(43, 43, 74, 0.1) 0px, transparent 50%),
                 radial-gradient(at 0% 50%, rgba(212, 168, 67, 0.1) 0px, transparent 50%),
-                radial-gradient(at 80% 50%, rgba(0, 31, 63, 0.08) 0px, transparent 50%),
+                radial-gradient(at 80% 50%, rgba(26, 26, 46, 0.08) 0px, transparent 50%),
                 radial-gradient(at 0% 100%, rgba(212, 168, 67, 0.12) 0px, transparent 50%);
         }
         .gradient-hero {
-            background: linear-gradient(135deg, #001F3F 0%, #0A2E4F 40%, #001F3F 100%);
+            background: linear-gradient(135deg, #1A1A2E 0%, #2B2B4A 40%, #1A1A2E 100%);
             position: relative;
             overflow: hidden;
         }
@@ -511,7 +512,7 @@ const getCalculatorsPage = () => {
             border: 1px solid rgba(255, 255, 255, 0.3);
         }
         .glass-dark {
-            background: rgba(0, 31, 63, 0.8);
+            background: rgba(26, 26, 46, 0.8);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
         }
@@ -829,7 +830,7 @@ const getCalculatorsPage = () => {
             z-index: 1;
         }
         .category-tab.active .tab-count {
-            background: rgba(0, 31, 63, 0.15);
+            background: rgba(26, 26, 46, 0.15);
             color: var(--navy);
         }
         
@@ -881,7 +882,7 @@ const getCalculatorsPage = () => {
             cursor: pointer;
         }
         .btn-secondary:hover {
-            background: #003366;
+            background: #2B2B4A;
             transform: translateY(-2px);
         }
         
@@ -892,7 +893,7 @@ const getCalculatorsPage = () => {
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0, 31, 63, 0.8);
+            background: rgba(26, 26, 46, 0.8);
             backdrop-filter: blur(8px);
             z-index: 1000;
             justify-content: center;
@@ -1054,7 +1055,7 @@ const getCalculatorsPage = () => {
         .stat-card .stat-number {
             font-size: 2.75rem;
             font-weight: 800;
-            background: linear-gradient(135deg, var(--navy), #003366);
+            background: linear-gradient(135deg, var(--navy), #2B2B4A);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -1118,7 +1119,7 @@ const getCalculatorsPage = () => {
             border-image: linear-gradient(90deg, transparent 10%, var(--gold) 50%, transparent 90%) 1;
             padding: 10px 0 max(14px, env(safe-area-inset-bottom));
             z-index: 1000;
-            box-shadow: 0 -4px 20px rgba(0, 31, 63, 0.08), 0 -1px 4px rgba(212, 168, 67, 0.1);
+            box-shadow: 0 -4px 20px rgba(26, 26, 46, 0.08), 0 -1px 4px rgba(212, 168, 67, 0.1);
         }
         .bottom-nav-container {
             display: flex;
@@ -1238,7 +1239,7 @@ const getCalculatorsPage = () => {
                 border-top: none;
                 border-image: none;
                 padding: 12px 0;
-                box-shadow: 0 -4px 30px rgba(0, 31, 63, 0.15);
+                box-shadow: 0 -4px 30px rgba(26, 26, 46, 0.15);
             }
             .bottom-nav-container {
                 max-width: 800px;
@@ -1286,7 +1287,7 @@ const getCalculatorsPage = () => {
             justify-content: space-between;
             margin-bottom: 24px;
             padding-bottom: 16px;
-            border-bottom: 2px solid rgba(0, 31, 63, 0.06);
+            border-bottom: 2px solid rgba(26, 26, 46, 0.06);
             position: relative;
         }
         .section-header::after {
@@ -1360,7 +1361,7 @@ const getCalculatorsPage = () => {
             position: relative;
             height: 1px;
             margin: 48px 0;
-            background: linear-gradient(90deg, transparent, rgba(0, 31, 63, 0.08), transparent);
+            background: linear-gradient(90deg, transparent, rgba(26, 26, 46, 0.08), transparent);
         }
         .visual-divider::before {
             content: '';
@@ -1399,7 +1400,7 @@ const getCalculatorsPage = () => {
             border-radius: 20px;
             padding: 24px;
             box-shadow: var(--shadow-sm);
-            border: 1px solid rgba(0, 31, 63, 0.04);
+            border: 1px solid rgba(26, 26, 46, 0.04);
             transition: all 0.3s var(--ease-spring);
         }
         .info-card:hover {
@@ -1421,7 +1422,7 @@ const getCalculatorsPage = () => {
             background: linear-gradient(145deg, white, var(--cream));
             border-radius: 24px;
             box-shadow: var(--shadow-md);
-            border: 1px solid rgba(0, 31, 63, 0.04);
+            border: 1px solid rgba(26, 26, 46, 0.04);
             overflow: hidden;
         }
         .quick-widget-header {
@@ -1543,7 +1544,7 @@ const getCalculatorsPage = () => {
             position: relative;
             border-radius: 32px;
             overflow: hidden;
-            box-shadow: 0 25px 80px rgba(0, 31, 63, 0.3), 0 10px 30px rgba(212, 168, 67, 0.15);
+            box-shadow: 0 25px 80px rgba(26, 26, 46, 0.3), 0 10px 30px rgba(212, 168, 67, 0.15);
             transform: perspective(1000px) rotateY(-5deg) rotateX(2deg);
             transition: transform 0.5s ease;
         }
@@ -1558,7 +1559,7 @@ const getCalculatorsPage = () => {
         .hero-image-overlay {
             position: absolute;
             inset: 0;
-            background: linear-gradient(135deg, rgba(0, 31, 63, 0.3) 0%, transparent 50%, rgba(212, 168, 67, 0.2) 100%);
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.3) 0%, transparent 50%, rgba(212, 168, 67, 0.2) 100%);
         }
         
         /* Morphing blob animation */
@@ -1605,7 +1606,7 @@ const getCalculatorsPage = () => {
         .category-card-visual .visual-overlay {
             position: absolute;
             inset: 0;
-            background: linear-gradient(to top, rgba(0, 31, 63, 0.9) 0%, rgba(0, 31, 63, 0.3) 50%, transparent 100%);
+            background: linear-gradient(to top, rgba(26, 26, 46, 0.9) 0%, rgba(26, 26, 46, 0.3) 50%, transparent 100%);
         }
         .category-card-visual .content {
             padding: 20px;
@@ -1726,6 +1727,7 @@ const getCalculatorsPage = () => {
     <link rel="stylesheet" href="/static/site.css">
 </head>
 <body class="bg-cream animated-bg gradient-mesh">
+    ${siteBar('/calculators')}
     <!-- Noise Overlay for Premium Feel -->
     <div class="noise-overlay"></div>
     
@@ -1745,24 +1747,6 @@ const getCalculatorsPage = () => {
         <!-- Morphing Blobs -->
         <div class="morph-blob absolute top-0 right-0 w-96 h-96 bg-gold/20 opacity-30"></div>
         <div class="morph-blob absolute bottom-0 left-1/4 w-64 h-64 bg-blue-500/20 opacity-20" style="animation-delay: -5s;"></div>
-        
-        <div class="max-w-7xl mx-auto px-4 py-6 relative z-10">
-            <div class="flex justify-between items-center">
-                <div class="flex items-center space-x-4">
-                    <a href="/" class="text-2xl font-bold text-white group">
-                        SelectCare<span class="text-gold group-hover:text-yellow-300 transition-colors">OS</span>™
-                    </a>
-                    <span class="hidden sm:flex px-4 py-1.5 glass-dark text-gold text-sm rounded-full font-medium items-center border border-gold/20">
-                        <i class="fas fa-calculator mr-2 icon-pulse"></i> Health Calculators
-                    </span>
-                </div>
-                <div class="flex items-center space-x-3">
-                    <a href="/" class="text-white/80 hover:text-white text-sm flex items-center gap-2 px-4 py-2 rounded-full hover:bg-white/10 transition-all border border-white/10">
-                        <i class="fas fa-arrow-left"></i> Dashboard
-                    </a>
-                </div>
-            </div>
-        </div>
         
         <!-- Hero Content Inside Header -->
         <div class="max-w-7xl mx-auto px-4 py-12 lg:py-20 relative z-10">
@@ -1804,7 +1788,7 @@ const getCalculatorsPage = () => {
                 <!-- Hero Visual -->
                 <div class="lg:w-1/2 relative stagger-in stagger-delay-5">
                     <div class="hero-image-container">
-                        <div class="h-72 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-calculator text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
+                        <div class="h-72 flex items-center justify-center" style="background:linear-gradient(135deg,#1A1A2E,#2B2B4A)" aria-hidden="true"><i class="fas fa-calculator text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                         <div class="hero-image-overlay"></div>
                         
                     </div>
@@ -2060,7 +2044,7 @@ const getCalculatorsPage = () => {
                 <!-- BMI Calculator - Featured Card with Visual -->
                 <div class="category-card-visual spotlight-card cursor-pointer stagger-in stagger-delay-1" onclick="openCalculator('bmi')" data-category="essential" onmousemove="updateSpotlight(event, this)">
                     <div class="visual-bg">
-                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-weight text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
+                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#1A1A2E,#2B2B4A)" aria-hidden="true"><i class="fas fa-weight text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                         <div class="visual-overlay"></div>
                         <div class="absolute bottom-3 left-3 text-white">
                             <div class="text-xs opacity-75">Essential Health</div>
@@ -2090,7 +2074,7 @@ const getCalculatorsPage = () => {
                 <!-- Surgery Eligibility - Featured Card with Visual -->
                 <div class="category-card-visual spotlight-card cursor-pointer stagger-in stagger-delay-2" onclick="openCalculator('bariatric-eligibility')" data-category="bariatric" onmousemove="updateSpotlight(event, this)">
                     <div class="visual-bg">
-                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-stethoscope text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
+                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#1A1A2E,#2B2B4A)" aria-hidden="true"><i class="fas fa-stethoscope text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                         <div class="visual-overlay"></div>
                         <div class="absolute bottom-3 left-3 text-white">
                             <div class="text-xs opacity-75">Bariatric</div>
@@ -2118,7 +2102,7 @@ const getCalculatorsPage = () => {
                 <!-- Weight Loss Projection - Featured Card with Visual -->
                 <div class="category-card-visual spotlight-card cursor-pointer stagger-in stagger-delay-3" onclick="openCalculator('weight-loss-projection')" data-category="bariatric" onmousemove="updateSpotlight(event, this)">
                     <div class="visual-bg">
-                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-chart-line text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
+                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#1A1A2E,#2B2B4A)" aria-hidden="true"><i class="fas fa-chart-line text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                         <div class="visual-overlay"></div>
                         <div class="absolute bottom-3 left-3 text-white">
                             <div class="text-xs opacity-75">Forecast</div>
@@ -2146,7 +2130,7 @@ const getCalculatorsPage = () => {
                 <!-- Cost Comparison - Featured Card with Visual -->
                 <div class="category-card-visual spotlight-card cursor-pointer stagger-in stagger-delay-4" onclick="openCalculator('cost-comparison')" data-category="financial" onmousemove="updateSpotlight(event, this)">
                     <div class="visual-bg">
-                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-euro-sign text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
+                        <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#1A1A2E,#2B2B4A)" aria-hidden="true"><i class="fas fa-euro-sign text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                         <div class="visual-overlay"></div>
                         <div class="absolute bottom-3 left-3 text-white">
                             <div class="text-xs opacity-75">Financial</div>
@@ -2198,7 +2182,7 @@ const getCalculatorsPage = () => {
                     <!-- Category Visual Card -->
                     <div class="md:w-1/3">
                         <div class="relative h-48 rounded-2xl overflow-hidden shadow-lg">
-                            <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-heart-pulse text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
+                            <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#1A1A2E,#2B2B4A)" aria-hidden="true"><i class="fas fa-heart-pulse text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                             <div class="absolute inset-0 bg-gradient-to-t from-red-900/90 via-red-900/50 to-transparent"></div>
                             <div class="absolute bottom-4 left-4 right-4">
                                 <div class="flex items-center gap-3">
@@ -2280,7 +2264,7 @@ const getCalculatorsPage = () => {
                     <!-- Category Visual Card -->
                     <div class="md:w-1/3">
                         <div class="relative h-48 rounded-2xl overflow-hidden shadow-lg">
-                            <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-stethoscope text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
+                            <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#1A1A2E,#2B2B4A)" aria-hidden="true"><i class="fas fa-stethoscope text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                             <div class="absolute inset-0 bg-gradient-to-t from-purple-900/90 via-purple-900/50 to-transparent"></div>
                             <div class="absolute bottom-4 left-4 right-4">
                                 <div class="flex items-center gap-3">
@@ -2346,7 +2330,7 @@ const getCalculatorsPage = () => {
                     <!-- Category Visual Card -->
                     <div class="md:w-1/3">
                         <div class="relative h-48 rounded-2xl overflow-hidden shadow-lg">
-                            <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-user-doctor text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
+                            <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#1A1A2E,#2B2B4A)" aria-hidden="true"><i class="fas fa-user-doctor text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                             <div class="absolute inset-0 bg-gradient-to-t from-blue-900/90 via-blue-900/50 to-transparent"></div>
                             <div class="absolute bottom-4 left-4 right-4">
                                 <div class="flex items-center gap-3">
@@ -2401,7 +2385,7 @@ const getCalculatorsPage = () => {
                     <!-- Category Visual Card -->
                     <div class="md:w-1/3">
                         <div class="relative h-48 rounded-2xl overflow-hidden shadow-lg">
-                            <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-apple-whole text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
+                            <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#1A1A2E,#2B2B4A)" aria-hidden="true"><i class="fas fa-apple-whole text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                             <div class="absolute inset-0 bg-gradient-to-t from-green-900/90 via-green-900/50 to-transparent"></div>
                             <div class="absolute bottom-4 left-4 right-4">
                                 <div class="flex items-center gap-3">
@@ -2466,7 +2450,7 @@ const getCalculatorsPage = () => {
                     <!-- Category Visual Card -->
                     <div class="md:w-1/3">
                         <div class="relative h-48 rounded-2xl overflow-hidden shadow-lg">
-                            <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#001F3F,#003366)" aria-hidden="true"><i class="fas fa-euro-sign text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
+                            <div class="absolute inset-0 flex items-center justify-center" style="background:linear-gradient(135deg,#1A1A2E,#2B2B4A)" aria-hidden="true"><i class="fas fa-euro-sign text-7xl" style="color:rgba(201,162,39,.35)"></i></div>
                             <div class="absolute inset-0 bg-gradient-to-t from-yellow-900/90 via-yellow-900/50 to-transparent"></div>
                             <div class="absolute bottom-4 left-4 right-4">
                                 <div class="flex items-center gap-3">
@@ -3297,31 +3281,6 @@ const getCalculatorsPage = () => {
         <i class="fas fa-phone"></i>
     </a>
     
-    <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
-        <div class="bottom-nav-container">
-            <a href="/" class="nav-item">
-                <i class="fas fa-home"></i>
-                <span>Home</span>
-            </a>
-            <a href="/medisense" class="nav-item">
-                <i class="fas fa-brain"></i>
-                <span>MediSense</span>
-            </a>
-            <a href="/instant-connect" class="nav-item connect-btn">
-                <i class="fas fa-video"></i>
-                <span class="live-dot"></span>
-                <span>Connect</span>
-            </a>
-            <a href="/doctors" class="nav-item">
-                <i class="fas fa-user-doctor"></i>
-                <span>Doctors</span>
-            </a>
-            <a href="/" class="nav-item active">
-                <i class="fas fa-user"></i>
-                <span>Profile</span>
-            </a>
-        </div>
-    </nav>
     
     <script>
         // Health Profile Management (localStorage)

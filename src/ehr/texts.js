@@ -1347,4 +1347,9 @@ Row {0}: {1}|Zeile {0}: {1}
 Technical services|Technik
 Hint|Hinweis
 This account uses another email than the record. Ask the patient whether it is theirs. If not, disconnect it.|Dieses Konto nutzt eine andere E-Mail als die Akte. Fragen Sie den Patienten, ob es seines ist. Wenn nicht, trennen Sie es.
+Menu|Menü
+Today|Heute
+Patients and records|Patienten und Akten
+Practice|Praxis
+Administration|Verwaltung
 `.split('\n').filter(Boolean).map((l) => l.replace(/\\n/g, '\n').split('|'))) }

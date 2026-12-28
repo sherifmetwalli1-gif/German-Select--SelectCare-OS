@@ -23,3 +23,9 @@ Both files were taken from the live website (`germanselect.org/wp-content/upload
 ## Palette (from `docs/BRANDING_CONCEPT_MEDICAL_SHOP.md`)
 
 German Navy `#1a1a2e` · Primary Gold `#C9A227` · Warm Cream `#faf8f5`
+
+## In the app
+
+- Staff app: called "Global Select EHR" in plain text. Emblem on the navy side rail, full logo on the sign-in page, letters and invoices.
+- Patient pages (home, booking, video, MediSense, account): `src/platform/site-header.js`. Information pages: `src/pages/site-bar.ts`. Change the header there, not page by page.
+- Home-screen icons in `public/static/app/`: the original emblem, unchanged, centred on German Navy.

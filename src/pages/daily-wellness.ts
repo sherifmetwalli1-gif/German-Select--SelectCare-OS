@@ -21,12 +21,12 @@ export const dailyWellnessPage = (lang: SupportedLanguage = 'en') => {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daily Wellness - SelectCareOS™</title>
+    <title>Daily Wellness | German Select</title>
     <link rel="stylesheet" href="/static/vendor/inter/inter.css">
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <style>
         :root {
-            --navy: #001F3F;
+            --navy: #1A1A2E;
             --gold: #C9A227;
             --cream: #F8F6F0;
         }
@@ -35,7 +35,7 @@ export const dailyWellnessPage = (lang: SupportedLanguage = 'en') => {
         .bg-gold { background-color: var(--gold); }
         .text-navy { color: var(--navy); }
         .text-gold { color: var(--gold); }
-        .card { background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 31, 63, 0.08); }
+        .card { background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(26, 26, 46, 0.08); }
         .progress-ring { transform: rotate(-90deg); }
         .metric-card { transition: transform 0.2s; }
         .metric-card:hover { transform: scale(1.02); }

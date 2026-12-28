@@ -183,7 +183,7 @@ ehrRoutes.post('/auth/mfa/start', async (c) => {
   const secret = newSecret()
   await commit(c.env.DB, [c.env.DB.prepare('UPDATE ehr_staff SET mfa_secret = ? WHERE id = ? AND mfa_on = 0').bind(await c.get('vault').seal('mfa:' + s.id, secret), s.id)], entry(c, 'mfa_start', 'staff', { resourceId: s.id }))
   const qr = QRCode(0, 'M')
-  qr.addData(`otpauth://totp/${encodeURIComponent('SelectCare OS:' + s.email)}?secret=${secret}&issuer=${encodeURIComponent('SelectCare OS')}`)
+  qr.addData(`otpauth://totp/${encodeURIComponent('Global Select EHR:' + s.email)}?secret=${secret}&issuer=${encodeURIComponent('Global Select EHR')}`)
   qr.make()
   const n = qr.getModuleCount()
   return ok(c, { secret, qr: Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) => (qr.isDark(y, x) ? '1' : '0')).join('')) })

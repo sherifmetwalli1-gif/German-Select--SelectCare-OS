@@ -386,15 +386,15 @@ export function doctorDashboardPage(c: Context): string {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${t.title} - SelectCareOS™</title>
+    <title>${t.title} | German Select</title>
     <link rel="stylesheet" href="/static/vendor/inter/inter.css">
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <script src="/static/vendor/chart.js/chart.umd.min.js"></script>
     
     <style>
         :root {
-            --navy: #001F3F;
-            --navy-light: #003366;
+            --navy: #1A1A2E;
+            --navy-light: #2B2B4A;
             --gold: #C9A227;
             --gold-light: #E8D5A3;
             --cream: #FAF8F5;
@@ -1507,7 +1507,7 @@ export function doctorDashboardPage(c: Context): string {
             bottom: 70px;
             left: 0;
             right: 0;
-            background: linear-gradient(180deg, transparent 0%, rgba(0, 31, 63, 0.95) 100%);
+            background: linear-gradient(180deg, transparent 0%, rgba(26, 26, 46, 0.95) 100%);
             padding: 8px 16px 4px;
             z-index: 999;
             display: flex;
@@ -1548,10 +1548,10 @@ export function doctorDashboardPage(c: Context): string {
             left: 0;
             right: 0;
             background: white;
-            border-top: 1px solid rgba(0, 31, 63, 0.08);
+            border-top: 1px solid rgba(26, 26, 46, 0.08);
             padding: 6px 0 max(8px, env(safe-area-inset-bottom));
             z-index: 1000;
-            box-shadow: 0 -4px 20px rgba(0, 31, 63, 0.08);
+            box-shadow: 0 -4px 20px rgba(26, 26, 46, 0.08);
         }
         
         .unified-nav-container {

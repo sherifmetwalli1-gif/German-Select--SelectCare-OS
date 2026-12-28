@@ -12,11 +12,9 @@
   const STEPS = ['start', 'person', 'symptoms', 'details', 'result']
   function page(...kids) {
     const n = STEPS.indexOf(S.step), title = h('h1', { tabindex: '-1' }, 'MediSense')
-    root.replaceChildren(h('header', { class: 'top' }, h('a', { href: '/' }, h('img', { src: '/static/images/brand/german-select-emblem.png', alt: 'German Select' })),
-      h('nav', { class: 'row links', 'aria-label': L('Main') }, h('a', { href: '/medisense', 'aria-current': 'page' }, 'MediSense'), h('a', { href: '/booking' }, L('Book an appointment')), h('a', { href: '/video' }, L('Video consultation'))),
-      h('span', { class: 'who' }, languages([['de', 'Deutsch'], ['en', 'English'], ['ar', 'العربية']], show))),
+    root.replaceChildren(UI.siteHeader('medisense', show),
     h('main', { class: 'narrow' }, title, n > 0 && n < 4 && h('p', { class: 'mute' }, L`Step ${n} of 3`), kids))
-    document.title = 'MediSense | SelectCare OS'
+    document.title = 'MediSense | German Select'
   }
   const go = (step) => { S.step = step; show(); scrollTo(0, 0); root.querySelector('h1').focus({ preventScroll: true }) }
   const nav = (back, label, next) => h('div', { class: 'row' }, back && h('button', { onclick: () => go(back) }, L('Back')), next && h('button', { class: 'main', onclick: next }, label))

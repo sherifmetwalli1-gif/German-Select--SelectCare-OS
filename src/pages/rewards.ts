@@ -52,12 +52,12 @@ export const rewardsPage = (lang: SupportedLanguage = 'en') => {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SelectPoints Rewards - SelectCareOS™</title>
+    <title>SelectPoints Rewards | German Select</title>
     <link rel="stylesheet" href="/static/vendor/inter/inter.css">
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <style>
         :root {
-            --navy: #001F3F;
+            --navy: #1A1A2E;
             --gold: #C9A227;
             --cream: #F8F6F0;
         }
@@ -66,7 +66,7 @@ export const rewardsPage = (lang: SupportedLanguage = 'en') => {
         .bg-gold { background-color: var(--gold); }
         .text-navy { color: var(--navy); }
         .text-gold { color: var(--gold); }
-        .card { background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 31, 63, 0.08); }
+        .card { background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(26, 26, 46, 0.08); }
         .tier-badge { padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; }
         .tier-bronze { background: linear-gradient(135deg, #CD7F32, #8B4513); color: white; }
         .tier-silver { background: linear-gradient(135deg, #C0C0C0, #A8A8A8); color: #333; }

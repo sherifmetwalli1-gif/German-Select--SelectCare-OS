@@ -5,6 +5,7 @@
  * Modern, responsive pages for browsing exercise programs and nutrition plans
  * with filtering, search, and detailed views
  */
+import { siteBar } from './site-bar'
 
 import { 
   EXERCISE_PROGRAMS_DATABASE, 
@@ -14,35 +15,7 @@ import {
 
 // Common header HTML for SelectCareOS branding
 const getHeaderHTML = (activePage: 'exercises' | 'nutrition' | 'wellness') => `
-  <header class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 py-4">
-      <div class="flex items-center justify-between">
-        <a href="/" class="flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-navy to-gold flex items-center justify-center">
-            <i class="fas fa-heartbeat text-white"></i>
-          </div>
-          <div>
-            <div class="font-bold text-navy">SelectCareOS™</div>
-            <div class="text-xs text-gray-500">Wellness Hub</div>
-          </div>
-        </a>
-        <nav class="hidden md:flex items-center space-x-6">
-          <a href="/wellness/exercises" class="text-sm font-medium ${activePage === 'exercises' ? 'text-gold' : 'text-gray-600 hover:text-navy'}">
-            <i class="fas fa-dumbbell mr-1"></i>Exercise Programs
-          </a>
-          <a href="/wellness/nutrition" class="text-sm font-medium ${activePage === 'nutrition' ? 'text-gold' : 'text-gray-600 hover:text-navy'}">
-            <i class="fas fa-utensils mr-1"></i>Meal Plans
-          </a>
-          <a href="/medisense" class="text-sm font-medium text-gray-600 hover:text-navy">
-            <i class="fas fa-brain mr-1"></i>Symptom check
-          </a>
-        </nav>
-        <a href="/medisense" class="btn-primary-sm">
-          <i class="fas fa-stethoscope mr-2"></i>Check your symptoms
-        </a>
-      </div>
-    </div>
-  </header>
+  ${siteBar()}
 `;
 
 // Common footer HTML
@@ -50,7 +23,7 @@ const getFooterHTML = () => `
   <footer class="bg-navy text-white py-8 mt-12">
     <div class="max-w-7xl mx-auto px-4">
       <div class="text-center">
-        <div class="text-xl font-bold mb-2">SelectCareOS™ <span class="text-gold">Wellness</span></div>
+        <img src="/static/images/brand/german-select-logo.png" alt="German Select" width="1000" height="410" style="width:240px;height:auto;margin:0 auto 16px">
         <p class="text-sm text-gold-soft mb-4">Exercise and nutrition</p>
         <p class="text-gray-400 text-xs">© ${new Date().getFullYear()} German Select. Consult your doctor before starting any exercise or diet program.</p>
       </div>
@@ -65,39 +38,13 @@ const getBottomNavHTML = (activePage: 'exercises' | 'nutrition' | 'wellness') =>
     <i class="fas fa-phone-alt"></i>
   </a>
   
-  <!-- Bottom Navigation - Healthcare-First (Option A) -->
-  <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
-    <div class="bottom-nav-container">
-      <a href="/" class="nav-item" aria-label="Home">
-        <i class="fas fa-home"></i>
-        <span>Home</span>
-      </a>
-      <a href="/medisense" class="nav-item" aria-label="MediSense">
-        <i class="fas fa-brain"></i>
-        <span>MediSense</span>
-      </a>
-      <a href="/instant-connect" class="nav-item connect-btn" aria-label="Instant Connect">
-        <span class="live-dot"></span>
-        <i class="fas fa-video"></i>
-        <span>Connect</span>
-      </a>
-      <a href="/doctors" class="nav-item" aria-label="Doctors">
-        <i class="fas fa-user-md"></i>
-        <span>Doctors</span>
-      </a>
-      <a href="/" class="nav-item" aria-label="My Profile">
-        <i class="fas fa-user"></i>
-        <span>Profile</span>
-      </a>
-    </div>
-  </nav>
 `;
 
 // Common CSS styles
 const getStylesCSS = () => `
   <style>
     :root {
-      --navy: #003366;
+      --navy: #2B2B4A;
       --navy-light: #004080;
       --gold: #C9A227;
       --gold-soft: #D4AF37;
@@ -137,7 +84,7 @@ const getStylesCSS = () => `
     
     .btn-primary-sm:hover {
       transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0, 51, 102, 0.3);
+      box-shadow: 0 4px 12px rgba(43, 43, 74, 0.3);
     }
     
     .card {
@@ -598,7 +545,7 @@ export function exerciseProgramsPage(lang: string = 'en'): string {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Exercise Programs | SelectCareOS™ Wellness</title>
+  <title>Exercise Programs | German Select</title>
   <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="/static/vendor/inter/inter.css">
   ${getStylesCSS()}
@@ -908,7 +855,7 @@ export function nutritionPlansPage(lang: string = 'en'): string {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nutrition & Meal Plans | SelectCareOS™ Wellness</title>
+  <title>Nutrition & Meal Plans | German Select</title>
   <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="/static/vendor/inter/inter.css">
   ${getStylesCSS()}
@@ -918,7 +865,7 @@ export function nutritionPlansPage(lang: string = 'en'): string {
   ${getHeaderHTML('nutrition')}
   
   <!-- Hero Section -->
-  <div class="hero-section" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">
+  <div class="hero-section" style="background: linear-gradient(135deg, #1A1A2E 0%, #2B2B4A 100%);">
     <div class="relative z-10 max-w-4xl mx-auto">
       <div class="inline-flex items-center px-4 py-2 bg-white/10 backdrop-blur rounded-full mb-4">
         <i class="fas fa-apple-alt text-gold mr-2"></i>

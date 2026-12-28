@@ -33,7 +33,7 @@ const PDF_STYLES = `
   }
   
   body {
-    color: #001F3F;
+    color: #1A1A2E;
     line-height: 1.6;
     font-size: 11pt;
     margin: 0;
@@ -49,7 +49,7 @@ const PDF_STYLES = `
     justify-content: center;
     align-items: center;
     text-align: center;
-    background: linear-gradient(135deg, #001F3F 0%, #003366 100%);
+    background: linear-gradient(135deg, #1A1A2E 0%, #2B2B4A 100%);
     color: white;
     margin: -40px;
     padding: 60px;
@@ -138,7 +138,7 @@ const PDF_STYLES = `
   h1 {
     font-size: 24pt;
     font-weight: 800;
-    color: #001F3F;
+    color: #1A1A2E;
     margin: 32px 0 16px;
     padding-bottom: 8px;
     border-bottom: 3px solid #D4A843;
@@ -147,7 +147,7 @@ const PDF_STYLES = `
   h2 {
     font-size: 18pt;
     font-weight: 700;
-    color: #001F3F;
+    color: #1A1A2E;
     margin: 28px 0 12px;
     padding-left: 12px;
     border-left: 4px solid #D4A843;
@@ -156,14 +156,14 @@ const PDF_STYLES = `
   h3 {
     font-size: 14pt;
     font-weight: 600;
-    color: #003366;
+    color: #2B2B4A;
     margin: 20px 0 10px;
   }
   
   h4 {
     font-size: 12pt;
     font-weight: 600;
-    color: #001F3F;
+    color: #1A1A2E;
     margin: 16px 0 8px;
   }
   
@@ -181,7 +181,7 @@ const PDF_STYLES = `
   }
   
   th {
-    background: #001F3F;
+    background: #1A1A2E;
     color: white;
     padding: 10px 12px;
     text-align: left;
@@ -280,7 +280,7 @@ const PDF_STYLES = `
   }
   
   .doc-footer strong {
-    color: #001F3F;
+    color: #1A1A2E;
   }
   
   /* Phones */
@@ -303,7 +303,7 @@ const PDF_STYLES = `
     }
     
     a {
-      color: #001F3F;
+      color: #1A1A2E;
       text-decoration: none;
     }
   }

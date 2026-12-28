@@ -12,6 +12,7 @@
  * - Multiple document formats
  */
 
+import { siteBar } from './site-bar'
 import { bottomNavStyles, getUnifiedBottomNav } from '../components/bottom-nav';
 
 // Document metadata
@@ -32,7 +33,7 @@ const DOCUMENTS = [
     version: 'v1.0',
     pages: '94+',
     icon: 'file-alt',
-    color: '#001F3F',
+    color: '#1A1A2E',
     description: 'Comprehensive MVP specification including Executive Summary, Platform Analysis, Functional Specification (FSD), Technical Specification (TSD), Development Roadmap, and Developer Handoff Package.',
     sections: [
       'Executive Summary & Vision',
@@ -145,13 +146,13 @@ export function documentationPortalPage(): string {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Documentation Portal - SelectCareOS™</title>
+    <title>Documentation Portal | German Select</title>
     <link rel="stylesheet" href="/static/vendor/inter/inter.css">
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <style>
         :root {
-            --navy: #001F3F;
-            --navy-light: #003366;
+            --navy: #1A1A2E;
+            --navy-light: #2B2B4A;
             --gold: #D4A843;
             --gold-light: #F5E6C0;
             --cream: #FDFBF7;
@@ -263,13 +264,13 @@ export function documentationPortalPage(): string {
             background: white;
             border-radius: 16px;
             padding: 24px;
-            box-shadow: 0 4px 20px rgba(0, 31, 63, 0.08);
+            box-shadow: 0 4px 20px rgba(26, 26, 46, 0.08);
             transition: all 0.3s ease;
         }
         
         .doc-card:hover {
             transform: translateY(-4px);
-            box-shadow: 0 12px 40px rgba(0, 31, 63, 0.12);
+            box-shadow: 0 12px 40px rgba(26, 26, 46, 0.12);
         }
         
         .doc-header {
@@ -496,6 +497,7 @@ export function documentationPortalPage(): string {
     <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
+    ${siteBar()}
     <!-- Hero Section -->
     <header class="hero">
         <div class="hero-badge">

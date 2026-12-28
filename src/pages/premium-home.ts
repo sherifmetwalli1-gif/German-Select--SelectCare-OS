@@ -27,14 +27,14 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SelectCareOS™ - Your Health Command Center</title>
+    <title>Your Health Command Center | German Select</title>
     <link rel="stylesheet" href="/static/vendor/inter/inter.css">
     <link rel="stylesheet" href="/static/vendor/fontawesome/css/all.min.css">
     <script src="/static/vendor/chart.js/chart.umd.min.js"></script>
     <style>
         :root {
-            --navy: #001F3F;
-            --navy-light: #003366;
+            --navy: #1A1A2E;
+            --navy-light: #2B2B4A;
             --gold: #C9A227;
             --gold-light: #E8D5A3;
             --cream: #F8F6F0;
@@ -60,13 +60,13 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
         
         .gradient-navy { background: linear-gradient(180deg, var(--navy) 0%, var(--navy-light) 100%); }
         .gradient-gold { background: linear-gradient(135deg, var(--gold) 0%, #D4AF37 50%, var(--gold-light) 100%); }
-        .gradient-premium { background: linear-gradient(135deg, #001F3F 0%, #003366 50%, #004080 100%); }
+        .gradient-premium { background: linear-gradient(135deg, #1A1A2E 0%, #2B2B4A 50%, #004080 100%); }
         
         /* Card System */
         .card {
             background: white;
             border-radius: 20px;
-            box-shadow: 0 4px 24px rgba(0, 31, 63, 0.08);
+            box-shadow: 0 4px 24px rgba(26, 26, 46, 0.08);
             transition: all 0.3s ease;
         }
         
@@ -137,7 +137,7 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
             border-radius: 12px;
         }
         
-        .nav-item:hover { color: var(--navy); background: rgba(0, 31, 63, 0.05); }
+        .nav-item:hover { color: var(--navy); background: rgba(26, 26, 46, 0.05); }
         .nav-item.active { color: var(--gold); background: rgba(201, 162, 39, 0.1); }
         .nav-item i { font-size: 24px; }
         
@@ -350,8 +350,8 @@ export const premiumHomePage = (userTier: string = 'plus', lang: SupportedLangua
             <div class="flex items-center gap-5">
                 <div class="relative w-24 h-24">
                     <svg class="progress-ring w-24 h-24" viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(0,31,63,0.2)" stroke-width="8"/>
-                        <circle class="progress-ring-circle" cx="50" cy="50" r="42" fill="none" stroke="#001F3F" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="66"/>
+                        <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(26, 26, 46,0.2)" stroke-width="8"/>
+                        <circle class="progress-ring-circle" cx="50" cy="50" r="42" fill="none" stroke="#1A1A2E" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="66"/>
                     </svg>
                     <div class="absolute inset-0 flex flex-col items-center justify-center">
                         <span class="text-navy text-2xl font-bold">75%</span>

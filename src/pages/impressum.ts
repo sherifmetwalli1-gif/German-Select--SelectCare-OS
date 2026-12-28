@@ -31,7 +31,7 @@ export function legalPage(c: Context<any>, path: string, title: [string, string]
   const de = c.req.query('lang') !== 'en', name = title[de ? 0 : 1]
   c.header('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
   return c.html(html`<!DOCTYPE html>
-<html lang="${de ? 'de' : 'en'}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${name} | SelectCare OS</title>
+<html lang="${de ? 'de' : 'en'}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${name} | German Select</title>
 <style>body{margin:0;background:#faf8f5;color:#1a1a2e;font:16px/1.6 system-ui,sans-serif}header{background:#1a1a2e;padding:12px 20px}header img{width:64px;height:auto;display:block}main{max-width:680px;margin:0 auto;padding:24px 20px 64px}h2{font-size:18px;margin:28px 0 4px}p{margin:4px 0}a{color:inherit}.note{background:#fff5dc;border:1px solid #c9a227;border-radius:8px;padding:12px 16px;margin-top:28px}</style></head>
 <body><header><a href="/"><img src="/static/images/brand/german-select-emblem.png" alt="German Select"></a></header>
 <main><p><a href="${path}${de ? '?lang=en' : ''}">${de ? 'English' : 'Deutsch'}</a></p>

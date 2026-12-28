@@ -25,11 +25,8 @@
   }
   const card = (title, ...kids) => h('section', { class: 'card' }, title && h('h2', {}, title), kids)
   const page = (...kids) => {
-    const link = (id, href, text) => h('a', { href, 'aria-current': which === id ? 'page' : null }, text)
-    root.replaceChildren(h('header', { class: 'top' }, h('a', { href: '/' }, h('img', { src: '/static/images/brand/german-select-emblem.png', alt: 'German Select' })),
-      h('nav', { class: 'row links', 'aria-label': L('Main') }, link('booking', '/booking', L('Book an appointment')), link('video', '/video', L('Video consultation')), link('account', '/account', L('My account'))),
-      h('span', { class: 'who' }, languages([['de', 'Deutsch'], ['en', 'English'], ['ar', 'العربية']], () => run()))), h('main', {}, kids))
-    document.title = { booking: L('Book an appointment'), video: L('Video consultation'), account: L('My account') }[which] + ' | SelectCare OS'
+    root.replaceChildren(UI.siteHeader(which, () => run()), h('main', {}, kids))
+    document.title = { booking: L('Book an appointment'), video: L('Video consultation'), account: L('My account') }[which] + ' | German Select'
   }
   const note = (title, message, ...more) => page(card(title, h('p', {}, message), more))
   const inEmergency = () => h('p', { class: 'box bad' }, L('In an emergency do not wait here. Call 112 (Germany and Europe), 123 (Egypt) or 998 (UAE).'))
@@ -47,7 +44,7 @@
     const t = (x) => b.date.replace(/-/g, '') + 'T' + x.replace(':', '') + '00', esc = (s) => String(s).replace(/([\\;,])/g, '\\$1')
     const text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SelectCare OS//DE', 'BEGIN:VEVENT', `UID:${b.id}@selectcare`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART:${t(b.time)}`, `DTEND:${t(b.end)}`,
       // The calendar may be shared with others, so it does not say why.
-      `SUMMARY:${esc(L('Appointment') + ', ' + b.doctorName)}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:SelectCare OS', 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
+      `SUMMARY:${esc(L('Appointment') + ', ' + b.doctorName)}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:German Select', 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
     const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/calendar' })), download: 'termin.ics' }); document.body.append(a); a.click(); a.remove()
   }
   function booking(b, headers, code, reload) {
