@@ -1485,4 +1485,18 @@ This colleague cannot work on enquiries.|Diese Person kann keine Anfragen bearbe
 The next contact is in the past.|Der nächste Kontakt liegt in der Vergangenheit.
 Say when to get in touch again, or close the enquiry.|Geben Sie an, wann der nächste Kontakt ist, oder schließen Sie die Anfrage ab.
 Only a closed enquiry can be opened again.|Nur eine abgeschlossene Anfrage kann wieder geöffnet werden.
+Team tasks|Team-Aufgaben
+Cancel task|Aufgabe streichen
+For me|Für mich
+Whole team|Ganzes Team
+For everything that belongs to no patient. Write no patient names here, use follow-ups in the record for that.|Für alles, was zu keinem Patienten gehört. Schreiben Sie hier keine Patientennamen, dafür gibt es Wiedervorlagen in der Akte.
+Nothing to do.|Nichts zu tun.
+New task|Neue Aufgabe
+Overdue since {0}|Überfällig seit {0}
+{0} overdue|{0} überfällig
+This colleague cannot work on tasks.|Diese Person kann keine Aufgaben bearbeiten.
+Someone else has just changed this task. Open the list again.|Jemand anderes hat diese Aufgabe gerade geändert. Öffnen Sie die Liste erneut.
+This task is already finished.|Diese Aufgabe ist schon abgeschlossen.
+This task is still open.|Diese Aufgabe ist noch offen.
+Give a reason.|Geben Sie einen Grund an.
 `.split('\n').filter(Boolean).map((l) => l.replace(/\\n/g, '\n').split('|'))) }
