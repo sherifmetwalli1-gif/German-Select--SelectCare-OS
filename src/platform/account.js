@@ -175,7 +175,7 @@
     page(card(L`Hello ${me.name}`, h('p', { class: 'mute' }, [me.email, me.phone].filter(Boolean).join(', ')),
       me.mail && !me.emailConfirmed && h('div', { class: 'box plain row' }, L('Your email address is not confirmed yet. You can ask for a link.'), h('button', { class: 'small', onclick: async () => { try { await api('/account/confirm/send', 'POST', { language: UI.lang() }); toast(L('Link sent')) } catch (e) { toast(E(e.message)) } } }, L('Send me a link'))),
       h('button', { onclick: async () => { await api('/account/logout', 'POST').catch(() => {}); signIn(L('You are signed out.')) } }, L('Sign out'))),
-    card(L('My bookings'), me.bookings.length ? me.bookings.map((b) => booking(b, {}, null, account)) : h('p', { class: 'mute' }, L('No bookings yet. Bookings you make while signed in appear here.'))), documents(records),
+    card(L('My bookings'), me.bookings.length ? me.bookings.map((b) => booking(b, {}, null, account)) : h('p', { class: 'mute' }, L('No bookings yet. Bookings you make while signed in appear here.'))), records.records.filter((r) => r.journey).map((r) => journey(r, records.records.length > 1)), documents(records),
     h('div', { class: 'two' }, card(L('Change password'), form([['current', L('Current password'), 'password', 'current-password'], ['next', L('New password (at least 12 characters)'), 'password', 'new-password']], L('Change password'), async (d) => { await api('/account/password', 'POST', { ...d, language: UI.lang() }); toast(L('Password changed')); await account() })),
       card(L('My data'), h('p', {}, h('a', { href: '/api/account/export', download: true }, L('Download everything stored in this account'))), h('details', {}, h('summary', {}, L('Delete account')), h('p', {}, L('Your login is deleted and future bookings are cancelled. The clinic keeps past appointments and your medical record as the law requires.')),
         form([['password', L('Password'), 'password', 'current-password']], L('Delete account for good'), async (d) => { await api('/account/delete', 'POST', d); signIn(L('Your account is deleted.')) })))))
@@ -192,6 +192,14 @@
     page(card(l.subject, h('p', { class: 'mute' }, `${l.author}, ${l.facility}, ${shortDay(l.date)}`), h('p', { class: 'pre' }, l.body),
       h('div', { class: 'row' }, h('button', { class: 'main', onclick: () => { document.body.append(paper); addEventListener('afterprint', () => paper.remove(), { once: true }); window.print() } }, L('Print')), h('button', { onclick: () => account() }, L('Back to my account')))))
     scrollTo(0, 0)
+  }
+  /** The organisation of a stay, as far as the clinic released it. */
+  function journey(r, several) {
+    const j = r.journey, STAGE = { planning: L('We are planning your stay.'), offer: L('You have our offer.'), confirmed: L('Your treatment is confirmed.'), travel: L('Your travel is booked.'), arrived: L('You have arrived. Welcome.'), aftercare: L('You are back home. We stay in touch.') }
+    const KIND = { document: L('Document'), payment: L('Payment'), booking: L('To arrange') }, rows = [[L('Arrival'), [j.arrivesOn && shortDay(j.arrivesOn), j.arrival]], [L('Departure'), [j.leavesOn && shortDay(j.leavesOn), j.departure]], [L('Hotel'), [j.hotel]], [L('Transfer'), [j.transfer]], [L('Travels with you'), [j.companion]], [L('Your contact'), [j.contact]]].map(([t, x]) => [t, x.filter(Boolean).join(', ')]).filter(([, x]) => x)
+    return card(several ? L`Your stay: ${r.name}` : L('Your stay'), h('p', {}, h('strong', {}, STAGE[j.stage])), j.message && h('p', { class: 'pre box plain' }, j.message),
+      rows.map(([t, x]) => h('div', { class: 'item row' }, h('strong', {}, t), h('span', {}, x))),
+      j.items.length > 0 && [h('h3', {}, L('What is still needed')), j.items.map((i) => h('div', { class: 'item row' }, h('span', { class: 'tag ' + (i.done ? 'good' : '') }, i.done ? L('Done') : KIND[i.kind]), h('span', {}, i.title, i.amount ? ', ' + new Intl.NumberFormat(UI.locale(), { style: 'currency', currency: i.currency }).format(i.amount / 100) : ''), !i.done && i.dueOn && h('span', { class: 'mute' }, L`until ${shortDay(i.dueOn)}`)))])
   }
   function documents({ ready, records }) {
     const line = (r) => (d) => h('div', { class: 'item row' }, h('div', {}, h('strong', {}, d.title), d.isNew && [' ', h('span', { class: 'tag good' }, L('New'))], h('div', { class: 'mute' }, [d.documentDate && shortDay(d.documentDate), d.sent ? L`sent by you on ${shortDay(d.at.slice(0, 10))}` : L`from the clinic, ${shortDay(d.at.slice(0, 10))}`].filter(Boolean).join(' · '))),

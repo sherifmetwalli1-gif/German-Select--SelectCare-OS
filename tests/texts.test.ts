@@ -23,7 +23,7 @@ const holes = (s: string) => [...s.matchAll(/\{\d\}/g)].map((m) => m[0]).sort().
 describe('translations', () => {
   const patient = load('src/platform/texts.js', 'TEXTS'), staff = load('src/ehr/texts.js', 'EHR_TEXTS')
   it.each(['de', 'ar'])('patient pages are complete in %s', (lang) => { expect(marked('src/platform/account.js', 'src/platform/medisense.js', 'src/platform/home.js', 'src/platform/enquiry.js', 'src/platform/site-header.js', 'src/platform/ui.js', 'src/platform/call.js').filter((k) => !patient[lang][k])).toEqual([]) })
-  it('the staff workspace is complete in German', () => { expect(marked('src/ehr/client.js', 'src/ehr/scribe-client.js', 'src/ehr/billing-ui.js', 'src/ehr/care-client.js', 'src/ehr/exchange-client.js', 'src/ehr/enquiry-client.js', 'src/ehr/task-client.js', 'src/ehr/admin-client.js', 'src/platform/ui.js', 'src/platform/call.js').filter((k) => !staff.de[k])).toEqual([]) })
+  it('the staff workspace is complete in German', () => { expect(marked('src/ehr/client.js', 'src/ehr/scribe-client.js', 'src/ehr/billing-ui.js', 'src/ehr/care-client.js', 'src/ehr/exchange-client.js', 'src/ehr/enquiry-client.js', 'src/ehr/task-client.js', 'src/ehr/journey-client.js', 'src/ehr/admin-client.js', 'src/platform/ui.js', 'src/platform/call.js').filter((k) => !staff.de[k])).toEqual([]) })
   it('no placeholder is lost', () => { for (const d of [patient.de, patient.ar, staff.de]) for (const [k, v] of Object.entries(d)) expect(holes(v), k).toBe(holes(k)) })
   it('patients get no English answers from their own routes', () => {
     const s = ['src/platform/patients.ts', 'src/platform/schedule.ts', 'src/platform/account-mail.ts', 'src/platform/records.ts'].map(read).join('\n')

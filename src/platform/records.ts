@@ -1,6 +1,7 @@
 import { Hono, type Context } from 'hono'
 import { commit } from '../ehr/audit'
 import { deliver, receive } from '../ehr/files'
+import { forPatient } from '../ehr/journeys'
 import { GUESSES } from '../ehr/portal'
 import { ApiError, ago, all, dateField, insert, must, now, ok, readBody, type Row, type Secrets } from '../ehr/http'
 import type { Vault } from '../ehr/vault'
@@ -59,9 +60,9 @@ const linked = (c: C, accountId: string) => all(c, 'SELECT p.id, p.given_name, p
 
 recordRoutes.get('/account/records', async (c) => {
   const a = signedIn(c)
-  return ok(c, { ready: !!c.env.FILES, records: await Promise.all((await linked(c, a.id)).map(async (p) => ({ id: p.id, name: `${p.given_name} ${p.family_name}`, documents: await documents(c, p.id, a.id) }))) })
+  return ok(c, { ready: !!c.env.FILES, records: await Promise.all((await linked(c, a.id)).map(async (p) => ({ id: p.id, name: `${p.given_name} ${p.family_name}`, journey: await forPatient(c.env.DB, c.get('vault'), p.id), documents: await documents(c, p.id, a.id) }))) })
 })
-export const exportRecords = async (c: C, accountId: string) => Promise.all((await linked(c, accountId)).map(async (p) => ({ record: `${p.given_name} ${p.family_name}`, documents: (await documents(c, p.id, accountId)).map(({ title, category, documentDate, at, sent }) => ({ title, category, documentDate, at, sentByYou: sent })) })))
+export const exportRecords = async (c: C, accountId: string) => Promise.all((await linked(c, accountId)).map(async (p) => ({ record: `${p.given_name} ${p.family_name}`, journey: await forPatient(c.env.DB, c.get('vault'), p.id), documents: (await documents(c, p.id, accountId)).map(({ title, category, documentDate, at, sent }) => ({ title, category, documentDate, at, sentByYou: sent })) })))
 
 const opened = (c: C, id: string) => c.env.DB.prepare('UPDATE portal_shares SET opened_at = ? WHERE item_id = ? AND opened_at IS NULL').bind(now(), id)
 

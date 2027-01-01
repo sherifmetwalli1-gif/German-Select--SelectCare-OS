@@ -1499,4 +1499,57 @@ Someone else has just changed this task. Open the list again.|Jemand anderes hat
 This task is already finished.|Diese Aufgabe ist schon abgeschlossen.
 This task is still open.|Diese Aufgabe ist noch offen.
 Give a reason.|Geben Sie einen Grund an.
+Journey|Reise
+Treatment journeys|Behandlungsreisen
+Planning|In Planung
+Offer sent|Angebot verschickt
+Travel is booked|Reise ist gebucht
+Back home, aftercare|Zu Hause, Nachsorge
+Document|Dokument
+Payment|Zahlung
+To book or arrange|Zu buchen oder zu klären
+Payment overdue|Zahlung überfällig
+Document overdue|Dokument überfällig
+Booking overdue|Buchung überfällig
+Arrival date has passed|Anreisetag ist vorbei
+Arrives soon, points still open|Reist bald an, noch Punkte offen
+No change for a week|Seit einer Woche unverändert
+Nobody|Niemand
+Current|Laufend
+Travel, open documents and payments. A new journey is started in the patient record.|Reise, offene Dokumente und Zahlungen. Eine neue Reise legen Sie in der Patientenakte an.
+Arrival|Anreise
+Departure|Abreise
+Open points|Offene Punkte
+Patient sees it|Für Patienten sichtbar
+What is missing|Was fehlt
+The patient sees this point|Der Punkt ist für den Patienten sichtbar
+Treatment journey|Behandlungsreise
+For patients who travel to the treatment: travel plan, open documents and payments in one place.|Für Patienten, die zur Behandlung anreisen: Reiseplan, offene Dokumente und Zahlungen an einem Ort.
+Start a journey|Reise anlegen
+Patient sees the plan|Plan für Patienten sichtbar
+Only for the team|Nur für das Team
+This patient has no connected account yet, so nobody sees the plan. Create a code under "Online access".|Noch ist kein Patientenkonto verbunden, deshalb sieht niemand den Plan. Erstellen Sie unter „Online-Zugang“ einen Code.
+Arrival: flight and time|Anreise: Flug und Uhrzeit
+Departure: flight and time|Abreise: Flug und Uhrzeit
+Hotel|Hotel
+Transfer|Transfer
+Travels with|Begleitung
+Contact during the journey|Ansprechpartner während der Reise
+Message to the patient. Nothing medical.|Nachricht an den Patienten. Nichts Medizinisches.
+Internal note, never shown to the patient|Interne Notiz, nie für den Patienten sichtbar
+The patient sees stage, travel plan and message in their account|Stand, Reiseplan und Nachricht im Patientenkonto zeigen
+Nothing is open.|Nichts ist offen.
+Payments here are reminders. Invoices are written under "Invoices".|Zahlungen sind hier nur Merkposten. Rechnungen schreiben Sie unter „Rechnungen“.
+Add a point|Punkt hinzufügen
+Finish the journey|Reise abschließen
+How did it end?|Wie ging es aus?
+Finished as planned|Wie geplant beendet
+Reason, if cancelled|Grund, falls abgesagt
+Earlier journeys|Frühere Reisen
+This patient already has an open journey.|Für diesen Patienten läuft schon eine Reise.
+This journey is finished.|Diese Reise ist abgeschlossen.
+Someone else has just changed this journey. Open it again.|Jemand anderes hat diese Reise gerade geändert. Öffnen Sie sie erneut.
+The departure is before the arrival.|Die Abreise liegt vor der Anreise.
+This colleague cannot work on journeys.|Diese Person kann keine Reisen bearbeiten.
+The amount is not clear. Write it like 1250.50.|Der Betrag ist nicht eindeutig. Schreiben Sie ihn so: 1250,50.
 `.split('\n').filter(Boolean).map((l) => l.replace(/\\n/g, '\n').split('|'))) }

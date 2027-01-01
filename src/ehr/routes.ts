@@ -26,6 +26,7 @@ import { PATIENT_LIST, demographics, identifiers, importRoutes, matches, registe
 import { patientFiles, portalRoutes } from './portal'
 import { enquiryRoutes } from './enquiries'
 import { exchangeRoutes } from './exchange'
+import { journeyRoutes } from './journeys'
 import { taskRoutes } from './tasks'
 import { statusRoutes } from './status'
 import { vault } from './vault'
@@ -889,3 +890,4 @@ ehrRoutes.route('/', statusRoutes)
 ehrRoutes.route('/', exchangeRoutes)
 ehrRoutes.route('/', enquiryRoutes)
 ehrRoutes.route('/', taskRoutes)
+ehrRoutes.route('/', journeyRoutes)

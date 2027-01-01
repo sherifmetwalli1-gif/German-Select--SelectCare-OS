@@ -3,7 +3,7 @@
   const { L, E, h, toast, languages, locale, day, copy } = UI
   UI.begin(EHR_TEXTS)
   const root = document.getElementById('app')
-  let me = null, staff = [], tab = 'overview', bills = null, care = null, links = null, asks = null, jobs = null, admin = null
+  let me = null, staff = [], tab = 'overview', bills = null, care = null, links = null, asks = null, jobs = null, trips = null, admin = null
 
   const can = (p) => me.permissions.includes(p)
   const when = (s) => (s ? new Date(s).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' }) : '')
@@ -129,7 +129,7 @@
       h('div', { class: 'inner', id: 'menu' },
         h('nav', { 'aria-label': L('Main') },
           group(L('Today'), nav('work', L('My work'), worklist, can('clinical:read')), nav('bookings', L('Calendar'), () => bookings(), can('patient:read')), nav('connect', L('Video'), connect, can('prescribe')), nav('tasks', L('Team tasks'), () => jobs.page(), can('patient:write')), nav('enquiries', L('Enquiries'), () => asks.page(), can('patient:write')), nav('waitlist', L('Waiting list'), waitlist, can('patient:read'))),
-          group(L('Patients and records'), nav('patients', L('Patients'), () => patients(), can('patient:read')), nav('followups', L('Follow-ups'), () => care.page(), can('patient:read')), nav('recall', L('Batch recall'), recall, can('clinical:read')), nav('exchange', L('Exchange'), exchange, can('hie:read') && !!me.hie)),
+          group(L('Patients and records'), nav('patients', L('Patients'), () => patients(), can('patient:read')), nav('followups', L('Follow-ups'), () => care.page(), can('patient:read')), nav('journeys', L('Treatment journeys'), () => trips.page(), can('patient:write')), nav('recall', L('Batch recall'), recall, can('clinical:read')), nav('exchange', L('Exchange'), exchange, can('hie:read') && !!me.hie)),
           group(L('Practice'), nav('billing', L('Invoices'), () => bills.overview(), can('billing:pay') || can('billing:totals')), nav('texts', L('Text modules'), textModules, can('clinical:write')), nav('setup', L('Hours and visit types'), () => setup(), can('patient:write'))),
           group(L('Administration'), nav('staff', L('Staff'), staffPage, can('staff:manage')), nav('audit', me.emergenciesToReview ? L`Access log (${me.emergenciesToReview} to review)` : L('Access log'), () => audit(), can('audit:read')), nav('compliance', L('Data protection'), compliance, can('audit:read')), nav('status', L('System'), () => admin.status(), can('staff:manage')))),
         h('div', { class: 'foot' }, h('button', { class: 'who', title: L('Change password'), onclick: () => admin.account(start) }, me.name, h('br'), `${nice(me.role)}, ${me.facility}`),
@@ -148,6 +148,7 @@
     staff = await api('/staff')
     await SCRIBE.begin({ api, guard, form, card, tag, when, nice, can, expand, inCall: () => !!live }, me.id)
     bills = createBilling({ me, api, guard, form, table, cells, card, fold, tag, empty, can, shell, patient, newTab: (t) => { tab = t } })
+    trips = createJourneys({ api, guard, form, card, table, cells, fold, tag, empty, can, shell, patient, staff: () => staff, newTab: (t) => { tab = t } })
     jobs = createTasks({ me, api, guard, form, card, fold, tag, empty, when, shell, staff: () => staff })
     asks = createEnquiries({ me, api, guard, form, card, table, cells, fold, tag, empty, when, shell, patient, nice, staff: () => staff })
     links = createExchange({ api, guard, form, card, tag, empty, can, when, nice })
@@ -395,7 +396,7 @@
     const withdraw = (path, x) => fold(L('Entered by mistake'), () => form([['reason', L('Reason'), { required: true }]], L('Withdraw entry'), post(`/${path}/${x.id}/withdraw`, L('Entry withdrawn'))))
     const age = Math.floor((Date.now() - new Date(p.birth_date)) / 31556952000)
 
-    const tabs = { overview, ...(d.clinical ? { background, vitals, notes, medication, orders, files: () => care.files(id), implants, letters } : can('patient:write') ? { files: () => care.files(id) } : {}), 'follow-ups': () => care.inRecord(id), ...(can('patient:write') ? { 'online access': () => care.online(id) } : {}), ...(d.clinical ? { 'other systems': () => links.inRecord(id, reload) } : {}), ...(can('billing:write') ? { invoices: () => bills.inRecord(id) } : {}), privacy, details }
+    const tabs = { overview, ...(d.clinical ? { background, vitals, notes, medication, orders, files: () => care.files(id), implants, letters } : can('patient:write') ? { files: () => care.files(id) } : {}), 'follow-ups': () => care.inRecord(id), ...(can('patient:write') ? { journey: () => trips.inRecord(id), 'online access': () => care.online(id) } : {}), ...(d.clinical ? { 'other systems': () => links.inRecord(id, reload) } : {}), ...(can('billing:write') ? { invoices: () => bills.inRecord(id) } : {}), privacy, details }
     if (!tabs[tab]) tab = 'overview'
     const allergy = !d.clinical ? null : p.allergy_status === 'recorded' ? tag(L('Allergies: ') + d.allergies.map((a) => a.substance).join(', '), 'bad') : p.allergy_status === 'none_known' ? tag(L('No known allergies'), 'good') : tag(L('Allergy status not recorded'), 'warn')
 
