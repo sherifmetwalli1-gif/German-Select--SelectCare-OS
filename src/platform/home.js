@@ -16,6 +16,7 @@
         link('/calculators', L('Health calculators'), L('BMI, calories and more.')),
         link('/wellness/exercises', L('Exercise and nutrition'), L('Programmes you can read at home.'))),
       h('section', {}, h('h2', {}, L('Plan a treatment')),
+        link('/enquiry', L('Ask us a question'), L('Before you decide. No account needed.')),
         link('/doctors', L('Our doctors'), L('Training, languages and fees.')),
         link('/services', L('Treatments and prices'), L('Operations, treatments and check-ups.')),
         link('/packages', L('Care packages'), L('Surgery, stay and follow-up together.')),

@@ -3,7 +3,7 @@
   const { L, E, h, toast, languages, locale, day, copy } = UI
   UI.begin(EHR_TEXTS)
   const root = document.getElementById('app')
-  let me = null, staff = [], tab = 'overview', bills = null, care = null, links = null, admin = null
+  let me = null, staff = [], tab = 'overview', bills = null, care = null, links = null, asks = null, admin = null
 
   const can = (p) => me.permissions.includes(p)
   const when = (s) => (s ? new Date(s).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' }) : '')
@@ -128,7 +128,7 @@
       h('button', { class: 'menu', 'aria-expanded': 'false', 'aria-controls': 'menu', onclick: (e) => e.currentTarget.setAttribute('aria-expanded', String(rail.classList.toggle('open'))) }, L('Menu')),
       h('div', { class: 'inner', id: 'menu' },
         h('nav', { 'aria-label': L('Main') },
-          group(L('Today'), nav('work', L('My work'), worklist, can('clinical:read')), nav('bookings', L('Calendar'), () => bookings(), can('patient:read')), nav('connect', L('Video'), connect, can('prescribe')), nav('waitlist', L('Waiting list'), waitlist, can('patient:read'))),
+          group(L('Today'), nav('work', L('My work'), worklist, can('clinical:read')), nav('bookings', L('Calendar'), () => bookings(), can('patient:read')), nav('connect', L('Video'), connect, can('prescribe')), nav('enquiries', L('Enquiries'), () => asks.page(), can('patient:write')), nav('waitlist', L('Waiting list'), waitlist, can('patient:read'))),
           group(L('Patients and records'), nav('patients', L('Patients'), () => patients(), can('patient:read')), nav('followups', L('Follow-ups'), () => care.page(), can('patient:read')), nav('recall', L('Batch recall'), recall, can('clinical:read')), nav('exchange', L('Exchange'), exchange, can('hie:read') && !!me.hie)),
           group(L('Practice'), nav('billing', L('Invoices'), () => bills.overview(), can('billing:pay') || can('billing:totals')), nav('texts', L('Text modules'), textModules, can('clinical:write')), nav('setup', L('Hours and visit types'), () => setup(), can('patient:write'))),
           group(L('Administration'), nav('staff', L('Staff'), staffPage, can('staff:manage')), nav('audit', me.emergenciesToReview ? L`Access log (${me.emergenciesToReview} to review)` : L('Access log'), () => audit(), can('audit:read')), nav('compliance', L('Data protection'), compliance, can('audit:read')), nav('status', L('System'), () => admin.status(), can('staff:manage')))),
@@ -148,6 +148,7 @@
     staff = await api('/staff')
     await SCRIBE.begin({ api, guard, form, card, tag, when, nice, can, expand, inCall: () => !!live }, me.id)
     bills = createBilling({ me, api, guard, form, table, cells, card, fold, tag, empty, can, shell, patient, newTab: (t) => { tab = t } })
+    asks = createEnquiries({ me, api, guard, form, card, table, cells, fold, tag, empty, when, shell, patient, nice, staff: () => staff })
     links = createExchange({ api, guard, form, card, tag, empty, can, when, nice })
     care = createCare({ me, api, guard, form, card, fold, tag, empty, can, when, shell, patient, staff: () => staff, newTab: (t) => { tab = t } })
     await (can('clinical:read') ? worklist() : can('patient:read') ? patients() : audit())

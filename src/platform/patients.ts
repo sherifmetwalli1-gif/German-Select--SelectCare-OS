@@ -5,6 +5,7 @@ import {
   type Row, type Secrets,
 } from '../ehr/http'
 import { DUMMY_HASH, IDLE_SECONDS, checkPassword, countMiss, createSession, hashPassword, readSession } from '../ehr/security'
+import { newEnquiry } from '../ehr/enquiries'
 import { vault, type Vault } from '../ehr/vault'
 import { accountMailRoutes, sendConfirmation, tellChanged } from './account-mail'
 import { DOCTORS } from './doctors'
@@ -37,7 +38,7 @@ export function patientRoutes() {
     if (a && Date.now() / 1000 - s.iat > 60) await startSession(c, s)
     await next()
   }
-  for (const p of ['/account/*', '/bookings', '/bookings/*', '/video/*']) r.use(p, guard)
+  for (const p of ['/account/*', '/bookings', '/bookings/*', '/video/*', '/enquiries']) r.use(p, guard)
 
   const startSession = async (c: Ctx, s: { sub: string; v: number; start?: number }) => setCookie(c, 'patient_session', await createSession('patient', s, c.env.JWT_SECRET), {
     httpOnly: true, secure: true, sameSite: 'Strict', path: '/api', maxAge: IDLE_SECONDS,
@@ -50,7 +51,7 @@ export function patientRoutes() {
   const details = async (c: Ctx, a: Row): Promise<Row> => JSON.parse(await c.get('vault').open('account:' + a.id, a.details))
 
   /** Counts recent rows from the same address, so one visitor cannot fill the calendar or the account list. */
-  async function limit(c: Ctx, table: 'patient_accounts' | 'bookings' | 'waitlist' | 'video_visits', max: number): Promise<string | null> {
+  async function limit(c: Ctx, table: 'patient_accounts' | 'bookings' | 'waitlist' | 'video_visits' | 'enquiries', max: number): Promise<string | null> {
     const ip = c.req.header('CF-Connecting-IP')
     if (!ip) return null
     const hash = await c.get('vault').blind('ip', ip)
@@ -252,6 +253,13 @@ export function patientRoutes() {
       id, facility_id: f.id, account_id: c.get('account')?.id, doctor_id: d.id, doctor_name: d.name, visit_type_id: v.id,
       details: await c.get('vault').seal('waitlist:' + id, JSON.stringify(plain)), ip_hash: await limit(c, 'waitlist', 3), created_at: now(),
     }).run()
+    return ok(c, null, 201)
+  })
+
+  /** A question before booking. Staff answer it under "Enquiries". */
+  r.post('/enquiries', async (c) => {
+    const f = await clinic(c), b = await readBody(c), campaign = text(b, 'campaign', 60)?.replace(/[^\p{L}\p{N} ._-]/gu, '') || null
+    await insert(c, 'enquiries', await newEnquiry(c.get('vault'), f.id, b, { source: 'website', campaign, ip_hash: await limit(c, 'enquiries', 5) })).run()
     return ok(c, null, 201)
   })
 

@@ -11,7 +11,7 @@ import type { Context, Next } from 'hono'
 type Kind = 'guarded' | 'public' | 'sample'
 
 const RULES: [Kind, string, RegExp][] = [
-  ['guarded', '*', /^\/api\/(ehr|account|bookings|video)(\/|$)/],
+  ['guarded', '*', /^\/api\/(ehr|account|bookings|video|enquiries)(\/|$)/],
 
   ['guarded', 'POST', /^\/api\/jobs\/mail$/], // own secret
 

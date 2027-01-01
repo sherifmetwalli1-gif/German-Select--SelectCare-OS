@@ -9,6 +9,7 @@ Brand rules: [docs/brand/BRAND_ASSETS.md](docs/brand/BRAND_ASSETS.md). Use only 
 ## What works
 
 - `/booking`: visit type, doctor, free times from the real calendar, waiting list. No account needed.
+- `/enquiry`: a question before booking. Staff answer it under "Enquiries".
 - `/video`: waiting room and encrypted call in the browser, by appointment or while a doctor takes requests.
 - `/account`: own bookings, questionnaire, data export, deletion.
 - `/medisense`: symptom check. It says how soon to see a doctor and why. It makes no diagnosis.

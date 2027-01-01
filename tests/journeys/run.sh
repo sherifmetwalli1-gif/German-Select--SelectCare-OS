@@ -16,5 +16,5 @@ one() {
   kill $server
   if grep -qE '^[A-Z0-9]+ OK$' "$dir/log.txt"; then echo "ok    $name"; else echo "FAIL  $name, see $dir/log.txt"; return 1; fi
 }
-for n in ${@:-care chart comp exchange ops practice}; do one "$n" "$port" & pids+=($!); port=$((port + 1)); done
+for n in ${@:-care chart comp enquiries exchange ops practice}; do one "$n" "$port" & pids+=($!); port=$((port + 1)); done
 bad=0; for p in "${pids[@]}"; do wait "$p" || bad=1; done; echo "Output: $OUT"; exit $bad

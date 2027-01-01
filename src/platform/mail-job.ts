@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { ApiError, ok, onError, requireJson, requireSetup, type Secrets } from '../ehr/http'
 import { vault } from '../ehr/vault'
+import { purgeEnquiries } from '../ehr/enquiries'
 import { syncDue } from '../ehr/openehr'
 import { queueReminders, same, work } from './mail'
 
@@ -17,6 +18,7 @@ mailJob.post('/jobs/mail', async (c) => {
   const reminders = await queueReminders(c.env, v)
   // Small portions: the free plan allows 50 requests per call. "more" asks the caller to come back at once.
   const mail = await work(c.env, v, 8, true)
+  await c.env.DB.batch(purgeEnquiries(c.env.DB))
   // An openEHR server that is down must not hold up the emails.
   return ok(c, { reminders, ...mail, ...(await syncDue(c.env, c.env.SERVER ? 50 : 4)) })
 })

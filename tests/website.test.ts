@@ -60,7 +60,7 @@ describe('no claim without proof', () => {
   })
   it.each(PAGES)('%s', async (p) => {
     const s = (await (await get(p)).text()).replace(/<style[\s\S]*?<\/style>/g, ''); expect(claims(s)).toEqual([])
-    if (!/^\/($|video|account|ehr|booking|medisense)/.test(p)) expect(s).not.toMatch(/end-to-end encr/i)
+    if (!/^\/($|video|account|ehr|booking|medisense|enquiry)/.test(p)) expect(s).not.toMatch(/end-to-end encr/i)
   })
   it('catalogue data carries no ratings', async () => {
     for (const p of app.routes.filter((r) => r.method === 'GET' && /^\/api\/(doctors|packages|treatments|aesthetic|retreat|hotels|accommodations|excursions|services|marketplace|pricing)/.test(r.path) && !r.path.includes(':')).map((r) => r.path)) { const s = await (await get(p)).text(); expect(claims(s), p).toEqual([]); expect(s, p).not.toMatch(/"(?:rating|reviews?|total_reviews)":/) }

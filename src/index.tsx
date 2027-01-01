@@ -24,7 +24,7 @@ import { mailJob } from './platform/mail-job'
 import { patientRoutes } from './platform/patients'
 import { freeSlots } from './platform/schedule'
 import { siteBar } from './pages/site-bar'
-import { accountPage, bookingPage, homePage, medisensePage, videoPage } from './pages/account'
+import { accountPage, bookingPage, enquiryPage, homePage, medisensePage, videoPage } from './pages/account'
 import { impressumPage } from './pages/impressum'
 import { privacyPage } from './pages/privacy'
 
@@ -3541,6 +3541,7 @@ app.get('/profile', (c) => {
 
 // Booking Page - Intelligent Booking System
 app.get('/booking', bookingPage)
+app.get('/enquiry', enquiryPage)
 app.get('/video', videoPage)
 app.get('/sprechstunde', (c) => c.redirect('/video' + new URL(c.req.url).search))
 

@@ -1424,4 +1424,65 @@ This is not a FHIR bundle.|Das ist kein FHIR-Bundle.
 This file holds several patients. Export one patient only.|Diese Datei enthält mehrere Personen. Exportieren Sie nur eine.
 This file holds more than 300 entries.|Diese Datei enthält mehr als 300 Einträge.
 Unexpected error|Unerwarteter Fehler
+Enquiries|Anfragen
+Operation|Operation
+Weight and metabolism|Gewicht und Stoffwechsel
+Aesthetic treatment|Ästhetische Behandlung
+Teeth|Zähne
+Recovery stay|Erholungsaufenthalt
+Second opinion|Zweitmeinung
+New enquiry|Neue Anfrage
+In contact|In Kontakt
+Consultation booked|Beratung gebucht
+Now a patient|Jetzt in Behandlung
+Website|Website
+WhatsApp or other message|WhatsApp oder andere Nachricht
+Event|Veranstaltung
+Recommendation|Empfehlung
+Treatment not possible|Behandlung nicht möglich
+Too expensive|Zu teuer
+Chose someone else|Anderswo entschieden
+Does not answer|Meldet sich nicht
+Not now|Nicht jetzt
+Entered twice|Doppelt erfasst
+People who want an answer before they book. New ones come from the form on the website.|Menschen, die vor einer Buchung eine Antwort möchten. Neue Anfragen kommen über das Formular der Website.
+What about|Thema
+Stage|Stand
+Next contact|Nächster Kontakt
+Nothing is waiting.|Nichts wartet.
+Enter an enquiry|Anfrage eintragen
+Came by|Kam über
+Country|Land
+Question|Frage
+Numbers of the last 90 days|Zahlen der letzten 90 Tage
+Campaign|Kampagne
+Not answered yet|Noch nicht beantwortet
+Why closed: |Gründe für den Abschluss: 
+The enquiry now belongs to a patient record|Die Anfrage gehört jetzt zu einer Patientenakte
+Date of birth|Geburtsdatum
+This is a different person|Das ist eine andere Person
+Create patient record|Patientenakte anlegen
+Existing record|Vorhandene Akte
+This is the person|Das ist die Person
+Back to the list|Zurück zur Liste
+Enquiry|Anfrage
+Open patient record|Patientenakte öffnen
+What was said|Was besprochen wurde
+Next step|Nächster Schritt
+Becomes a patient|Behandlung beginnt
+Creates the record and closes the enquiry. The question and the notes stay here and are deleted after twelve months.|Legt die Akte an und schließt die Anfrage ab. Frage und Notizen bleiben hier und werden nach zwölf Monaten gelöscht.
+Make a patient of it|In eine Patientenakte überführen
+Close enquiry|Anfrage abschließen
+Open again|Wieder öffnen
+Delete this enquiry for good? Do this when the person asks for it.|Diese Anfrage endgültig löschen? Tun Sie das, wenn die Person es verlangt.
+Deleted|Gelöscht
+{0}, {1}|{0}, {1}
+campaign {0}|Kampagne {0}
+Please give a phone number or an email address.|Bitte geben Sie eine Telefonnummer oder E-Mail-Adresse an.
+This enquiry is closed.|Diese Anfrage ist abgeschlossen.
+Someone else has just changed this enquiry. Open it again.|Jemand anderes hat diese Anfrage gerade geändert. Öffnen Sie sie erneut.
+This colleague cannot work on enquiries.|Diese Person kann keine Anfragen bearbeiten.
+The next contact is in the past.|Der nächste Kontakt liegt in der Vergangenheit.
+Say when to get in touch again, or close the enquiry.|Geben Sie an, wann der nächste Kontakt ist, oder schließen Sie die Anfrage ab.
+Only a closed enquiry can be opened again.|Nur eine abgeschlossene Anfrage kann wieder geöffnet werden.
 `.split('\n').filter(Boolean).map((l) => l.replace(/\\n/g, '\n').split('|'))) }

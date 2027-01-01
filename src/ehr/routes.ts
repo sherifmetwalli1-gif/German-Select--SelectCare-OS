@@ -24,6 +24,7 @@ import { matchCode, newSecret, recoveryCode } from './totp'
 import { temporaryPassword } from './recover'
 import { PATIENT_LIST, demographics, identifiers, importRoutes, matches, register, sealIdentifiers } from './registration'
 import { patientFiles, portalRoutes } from './portal'
+import { enquiryRoutes } from './enquiries'
 import { exchangeRoutes } from './exchange'
 import { statusRoutes } from './status'
 import { vault } from './vault'
@@ -885,3 +886,4 @@ ehrRoutes.route('/', portalRoutes)
 ehrRoutes.route('/', importRoutes)
 ehrRoutes.route('/', statusRoutes)
 ehrRoutes.route('/', exchangeRoutes)
+ehrRoutes.route('/', enquiryRoutes)

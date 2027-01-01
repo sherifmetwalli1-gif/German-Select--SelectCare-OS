@@ -2,6 +2,7 @@ import type { Context } from 'hono'
 import call from '../platform/call.js?raw'
 import client from '../platform/account.js?raw'
 import texts from '../platform/texts.js?raw'
+import enquiry from '../platform/enquiry.js?raw'
 import home from '../platform/home.js?raw'
 import medisense from '../platform/medisense.js?raw'
 import triage from '../platform/triage.js?raw'
@@ -25,7 +26,7 @@ export const MEDISENSE_DATA = {
 const data = `const MEDISENSE_DATA = ${JSON.stringify(MEDISENSE_DATA).replace(/</g, '\\u003c')}`
 
 /** Patient pages: account, booking, video and MediSense. Same strict rules as the clinical record: no foreign scripts, text-only rendering. */
-const page = (name: 'home' | 'account' | 'booking' | 'video' | 'medisense', title: string) => (c: Context<any>) => {
+const page = (name: 'home' | 'account' | 'booking' | 'video' | 'medisense' | 'enquiry', title: string) => (c: Context<any>) => {
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))))
   c.header('Content-Security-Policy', [
     "default-src 'none'", `script-src 'nonce-${nonce}'`, `style-src 'nonce-${nonce}'`, "img-src 'self'", "manifest-src 'self'", "connect-src 'self'", "media-src 'self' blob: mediastream:",
@@ -36,13 +37,14 @@ const page = (name: 'home' | 'account' | 'booking' | 'video' | 'medisense', titl
   return c.html(`<!DOCTYPE html>
 <html lang="de"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-${name === 'home' || name === 'booking' || name === 'medisense' ? '' : '<meta name="robots" content="noindex">'}<meta name="referrer" content="no-referrer"><title>${title} | German Select</title>
+${name === 'home' || name === 'booking' || name === 'medisense' || name === 'enquiry' ? '' : '<meta name="robots" content="noindex">'}<meta name="referrer" content="no-referrer"><title>${title} | German Select</title>
 ${appHead('patient')}
 <style nonce="${nonce}">${css}</style>
 </head><body data-page="${name}"><div id="app"></div><footer class="legal"><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a></footer><div id="toast" role="status" aria-live="polite"></div>
-<script nonce="${nonce}">${[ui, texts, siteHeader, ...(name === 'home' ? [home] : name === 'medisense' ? [data, triage, medisense] : name === 'video' ? [call, client] : [client])].join('\n;\n')}</script></body></html>`)
+<script nonce="${nonce}">${[ui, texts, siteHeader, ...(name === 'home' ? [home] : name === 'enquiry' ? [enquiry] : name === 'medisense' ? [data, triage, medisense] : name === 'video' ? [call, client] : [client])].join('\n;\n')}</script></body></html>`)
 }
 export const homePage = page('home', 'Deutsche Ärzte, Erholung am Roten Meer')
+export const enquiryPage = page('enquiry', 'Anfrage')
 export const accountPage = page('account', 'Mein Konto')
 export const bookingPage = page('booking', 'Termin buchen')
 export const videoPage = page('video', 'Videosprechstunde')

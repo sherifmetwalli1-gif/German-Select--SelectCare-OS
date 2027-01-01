@@ -66,6 +66,7 @@ test_moved "/doctor-dashboard?id=dr-metwalli&tab=schedule" "/ehr" "Doctor Dashbo
 echo ""
 echo "--- Booking & Consultation ---"
 test_page "/booking" "Booking page"
+test_page "/enquiry" "Enquiry page"
 test_page "/impressum" "Impressum"
 test_page "/video" "Video consultation"
 test_page "/instant-doctor" "Instant Doctor"
